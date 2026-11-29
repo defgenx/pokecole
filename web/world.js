@@ -372,7 +372,7 @@ const Wild = {
     const traps = known.filter((x) => !inName.has(x.toLowerCase())).sort(() => Math.random() - 0.5);
     const tray = [...p.syllables, ...traps.slice(0, p.syllables.length >= 3 ? 2 : 1)].sort(() => Math.random() - 0.5);
     const trayEl = el('div', { class: 'tray' });
-    const word = el('div', { class: 'word arcade-word wild-name' }, p.name);
+    const word = el('div', { class: 'word arcade-word wild-name' }, sylColored(p.syllables, p.name));
     const flee = el('button', { class: 'btn btn-ghost', onclick: () => this.again() }, '🏃 Fuir');
 
     tray.forEach((syl) => {

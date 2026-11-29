@@ -384,8 +384,15 @@ body::after {
   padding: 16px 36px;
   line-height: 1.18;
 }
-.word .syl:nth-child(odd), .sylcol > .syl:nth-child(odd) { color: var(--blue); }
-.word .syl:nth-child(even), .sylcol > .syl:nth-child(even) { color: var(--red); }
+/* Text to read is never plain black (README « Les syllabes en couleur »):
+   web/reading.js gives every syllable its colour class; a lone sound or
+   syllable on a tile is blue, and tiles in a row alternate. */
+.syl.syl-a { color: var(--blue); }
+.syl.syl-b { color: var(--red); }
+.tile:not(.sprite):not(.ico):not(.emoji), .tray > .syl-btn { color: var(--blue); }
+.grid > .tile:not(.sprite):not(.ico):not(.emoji):nth-child(even), .tray > .syl-btn:nth-child(even),
+.grid > .tile:nth-child(even) > .sylcol > .syl:only-child { color: var(--red); }
+.slot.filled:nth-child(even) { color: var(--red); }
 /* Silent letters (README « Les lettres muettes »): written, not said. */
 .mute { color: #b4b9c3; }
 
@@ -988,6 +995,7 @@ body::after {
   max-width: 560px;
 }
 .chase-hole {
+  touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
   aspect-ratio: 1;
   min-height: 100px;
   border: none;

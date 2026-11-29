@@ -912,21 +912,33 @@ la vitesse d'un enfant de 5 ans.
   pas un mot « bien écrit », donc il n'y a toujours qu'une bonne réponse) ; la voix lit le bon mot
   une fois trouvé. Repli sur la question normale quand un mot n'a pas deux
   copies possibles.
-- **Les syllabes en couleur** : partout où un mot écrit s'affiche et que ses
-  syllabes sont connues — « Lis le mot », ses copies, les examens, le mot du
-  combat, « Lis et attrape », l'atelier, les noms du « Pokémon mystère », les
-  paires — elles alternent **bleu / rouge**, comme au CP. Exception : le
-  tambour, où les couleurs donneraient le nombre de syllabes demandé (il les
-  colore après la réponse). Les mots des phrases restent d'un bloc : leurs
-  syllabes ne sont pas décrites dans le contenu.
-- **Les lettres muettes en gris** : sur les mêmes mots, plus les phrases (« Lis
-  la phrase », « Mon livre », révisions, examens) et le son manquant, ce qui
-  s'écrit sans se dire est grisé, comme au CP : le **e final** (`Rag`e,
-  `Mélofé`e, `Ail`es — mais pas `le`, `de`, `que`, `les`, dont c'est la seule
-  voyelle) et le **h** qui ne fait pas `ch`/`ph`/`sh`/`th` (`H`uit,
-  `R`h`inocorne`, `Lok`h`lass`). Règle unique : `muteMask` (`web/app.js`).
-  Les autres lettres muettes (t, s, d finaux) n'ont pas de règle : les règles
-  de contenu les tiennent hors des mots à lire.
+- **Les syllabes en couleur** : ce qui se lit n'est **jamais en noir**. Tout
+  texte à lire passe par `readNodes` (`web/reading.js`) : chaque syllabe en
+  **bleu puis rouge**, comme au CP — les mots, leurs copies, les examens, le mot
+  du combat, les mini-jeux, le nom d'un Pokémon sauvage, et **les phrases**
+  (« Lis la phrase », « Mon livre », révisions), où les couleurs continuent
+  d'un mot au suivant. Le découpage est celui du contenu quand il existe
+  (`syllables`) ; sinon `syllabifyWord` coupe le mot écrit : les groupes de
+  voyelles restent entiers (ou, eau, oi, ui, ie…), une consonne seule ouvre la
+  syllabe suivante, deux se séparent sauf celles qui vont ensemble (bl, tr,
+  ch…, et les doubles, que le jeu enseigne comme un seul son : `A-tta-que`),
+  la syllabe finale en « -e » s'écrit (`cou-pe`, comme les mots du cours).
+  Cette règle retrouve 391 des 479 découpages du contenu. Une syllabe ou un
+  son seul sur une tuile est bleu, et les tuiles d'une rangée alternent. Le
+  tambour n'écrit le mot qu'après la réponse : les couleurs donneraient le
+  nombre de syllabes demandé.
+- **Les lettres muettes en gris** : dans tout ce même texte, ce qui s'écrit
+  sans se dire est grisé (`muteMask`, `web/reading.js`) :
+  - le **e final** après une voyelle prononcée (`Rag`e, `Mélofé`e, `Ail`es —
+    pas `le`, `de`, `que`, `les`, dont c'est la seule voyelle) ;
+  - le **h**, sauf dans `ch`, `ph`, `sh` — donc aussi celui de `th` et `rh`
+    (`H`uit, `Élect`h`or`, `R`h`inocorne`) ;
+  - les **finales muettes de quelques noms**, par liste (`SILENT_ENDS`) :
+    Aspico`t`, Osselai`t`, Feunar`d`, Ptitar`d`, Roucou`ps`… Une liste et non
+    une règle, parce que la plupart des noms de Pokémon prononcent leur
+    dernière consonne (Caninos, Onix, Parasect, Wattouat) : **un nouveau nom
+    à finale muette s'ajoute à cette liste**.
+  `internal/curriculum/reading_test.go` vérifie ces règles (avec node).
 - **Une mauvaise image ne fait pas dire le mot** : « Presque ! Relis le mot. »
   (ou « la phrase »). Avant, la voix lisait le mot après l'erreur : toucher une
   image au hasard, puis écouter, répondait sans lire. Les questions d'écoute
@@ -1268,8 +1280,11 @@ lecture déguisée :
   ÉCRIT et l'autre son image — lire pour apparier, le record est le temps.
 - **🃏 Memory Pokémon** : des plateaux de 3, 4, 6 puis 8 paires de Pokémon, le
   record est le temps total.
-- **🌿 La chasse** : 45 secondes, les Pokémon surgissent des hautes herbes de
-  plus en plus vite.
+- **🌿 La chasse** : 45 secondes, les Pokémon surgissent des hautes herbes.
+  Réglée pour un doigt de six ans : chacun reste de 1,8 s au début à 1,2 s à
+  la fin, **c'est le toucher qui compte** (`pointerdown`, pas le clic qu'un
+  doigt qui glisse ne termine jamais), et un toucher jusqu'à 0,4 s après la
+  disparition compte encore — sauf sur Voltorbe.
 
 - **🥁 Le tambour des syllabes** : entendre le mot, taper sur le tambour du
   bon nombre de syllabes ; la réponse est rejouée syllabe par syllabe, un coup
@@ -1303,16 +1318,17 @@ durcit :
 | ❓ Pokémon mystère | 4 | 3 → 4 noms (toujours qui se ressemblent) ; ombre plus petite au niveau 4 |
 | 👂 L'oreille fine | 4 | 3 → 4 syllabes ; une voisine piège (ba/da) un tour sur deux au niveau 2, à chaque tour au 3, deux au 4 |
 | ⚒️ L'atelier | 3 mots | mots de 2 → 3 → 3+ syllabes ; 1 → 3 syllabes intruses, qui commencent comme celles du mot ; niveau 5 : mot caché, dicté |
-| 🌿 La chasse | toutes les 9 s | plus de Voltorbe (1/7 → 1/3), en plus de l'accélération |
+| 🌿 La chasse | toutes les 9 s | plus de Voltorbe (1/7 → 1/3) ; chaque Pokémon reste de 1,8 s à 1,2 s |
 | 🃏 Memory | chaque plateau | 3, 4, 6, 8 paires |
 | 🔤 Les paires | chaque plateau | 3, 4, 5 mots ; dès le 2ᵉ, des mots qui commencent pareil |
-| 🥁 Le tambour | toutes les 2 manches | les 10 mots du moins au plus de syllabes ; dès le niveau 4, le mot n'est plus écrit (on compte à l'oreille) |
+| 🥁 Le tambour | toutes les 2 manches | les 10 mots du moins au plus de syllabes (le mot n'est jamais écrit avant la réponse : on compte à l'oreille) |
 | 🧩 Le son manquant | toutes les 2 manches | mots du plus court au plus long ; trou de consonne à 2 choix, puis 3, puis voyelle, puis son à deux lettres (ou, on, ch…), 4 choix au niveau 5 |
 | 📚 Mon livre | chaque page | pages de la plus courte à la plus longue |
 
 Memory et les paires comptaient un seul plateau : leurs anciens records (un
 temps sur 6 paires) sont effacés une fois à l'ouverture de la sauvegarde
-(`State.BoardGames`), sinon les 4 plateaux ne pourraient jamais les battre.
+(`State.BoardGames`), sinon les 4 plateaux ne pourraient jamais les battre ;
+celui de la chasse aussi, depuis qu'elle est plus lente (`gamesVersion`).
 Les autres records restent ; les points pondérés par le niveau les rendent
 plus faciles à battre une première fois.
 

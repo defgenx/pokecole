@@ -82,6 +82,9 @@ type Settings struct {
 	DailyMissions int `json:"daily_missions,omitempty"`
 }
 
+// gamesVersion: 1 = memory and paires in boards, 2 = a slower La chasse.
+const gamesVersion = 2
+
 // DefaultDailyMissions: the lessons and two other missions.
 const DefaultDailyMissions = 3
 
@@ -231,9 +234,9 @@ type State struct {
 	// StarScale is the rating scale of BestStars and the star settings: 0 for
 	// a save from the 3-star days, MaxStars once converted.
 	StarScale int `json:"star_scale,omitempty"`
-	// BoardGames is 0 for a save whose memory/paires records were set on the
-	// old single board; Open drops those two records once (README « Mini-jeux :
-	// des niveaux »).
+	// BoardGames is the mini-games' rules version this save's records were
+	// set under (gamesVersion); Open drops the records an older version made
+	// unreachable, once (README « Mini-jeux : des niveaux »).
 	BoardGames int   `json:"board_games,omitempty"`
 	Pokedex    []int `json:"pokedex"`
 	// Shiny lists Pokémon caught in their rare recolored form on a replay —
@@ -480,7 +483,7 @@ func Open(path string, name string) (*Store, error) {
 		// Only a brand-new save starts on the 5-star scale: a file without the
 		// field is a 3-star save, converted below.
 		s.state.StarScale = MaxStars
-		s.state.BoardGames = 1
+		s.state.BoardGames = gamesVersion
 		if s.state.Name == "" {
 			s.state.Name = DefaultName
 		}
@@ -512,10 +515,13 @@ func Open(path string, name string) (*Store, error) {
 			return nil, err
 		}
 	}
-	if s.state.BoardGames != 1 {
-		delete(s.state.Records, "memory")
-		delete(s.state.Records, "paires")
-		s.state.BoardGames = 1
+	if s.state.BoardGames != gamesVersion {
+		if s.state.BoardGames < 1 {
+			delete(s.state.Records, "memory")
+			delete(s.state.Records, "paires")
+		}
+		delete(s.state.Records, "chasse") // slower since version 2: old scores cannot be reached
+		s.state.BoardGames = gamesVersion
 		if err := s.flush(); err != nil {
 			return nil, err
 		}
@@ -1250,7 +1256,7 @@ func (s *Store) Reset() {
 		Episodes:   map[string]EpisodeStat{},
 		Items:      map[string]Item{},
 		StarScale:  MaxStars,
-		BoardGames: 1,
+		BoardGames: gamesVersion,
 	}
 }
 

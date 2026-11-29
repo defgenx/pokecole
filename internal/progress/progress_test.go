@@ -305,7 +305,7 @@ func TestThreeStarSaveBecomesFiveStars(t *testing.T) {
 // dropped once, the other records kept, and a new record survives a reopen.
 func TestBoardGameRecordsDroppedOnce(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "p.json")
-	old := `{"name":"Nino","star_scale":5,"episodes":{},"items":{},"records":{"memory":30,"paires":25,"lecture":12}}`
+	old := `{"name":"Nino","star_scale":5,"episodes":{},"items":{},"records":{"memory":30,"paires":25,"lecture":12,"chasse":40}}`
 	if err := os.WriteFile(path, []byte(old), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -319,6 +319,9 @@ func TestBoardGameRecordsDroppedOnce(t *testing.T) {
 	}
 	if _, ok := r["paires"]; ok {
 		t.Fatal("paires record kept")
+	}
+	if _, ok := r["chasse"]; ok {
+		t.Fatal("chasse record kept: the slower game cannot reach it")
 	}
 	s.Record("memory", 80, true)
 	if err := s.Save(); err != nil {

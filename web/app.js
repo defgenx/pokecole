@@ -934,78 +934,38 @@ function byLook(list, target, name) {
   return [...list].sort((a, b) => rank(a) - rank(b));
 }
 
-/* Letters written but not said, for greying (README « Les lettres muettes »):
-   an h that does not make ch, ph, sh or th; a final e or es with a sounded
-   vowel before it (Rage, Fée, ailes — but le, de, que, les keep theirs). */
-function muteMask(word) {
-  const s = word.toLowerCase();
-  const mask = new Array(s.length).fill(false);
-  const letter = /[a-zàâäéèêëîïôöùûüçœæ]/;
-  const vowel = /[aeiouyàâäéèêëîïôöùûüœæ]/;
-  for (let i = 0; i < s.length;) {
-    if (!letter.test(s[i])) { i++; continue; }
-    let j = i;
-    while (j < s.length && letter.test(s[j])) j++;
-    const w = s.slice(i, j);
-    for (let k = 0; k < w.length; k++) {
-      if (w[k] === 'h' && !(k > 0 && 'cpst'.includes(w[k - 1]))) mask[i + k] = true;
-    }
-    const end = w.length > 2 && w.endsWith('es') ? w.length - 2 : w.endsWith('e') ? w.length - 1 : -1;
-    if (end > 0) {
-      const before = w.slice(0, end).replace(/qu|gu/g, 'k');
-      const prev = before[before.length - 1];
-      if (vowel.test(before) && !'aeoàâêô'.includes(prev)) for (let k = end; k < w.length; k++) mask[i + k] = true;
-    }
-    i = j;
-  }
-  return mask;
-}
-
-// muted renders text[from, from+len) of a word whose mask is muteMask(word):
-// the silent letters wrapped in span.mute.
-function muted(word, mask, from = 0, len = word.length - from) {
-  const out = [];
-  let run = '';
-  let runMute = false;
-  for (let k = from; k < from + len; k++) {
-    if (run && mask[k] !== runMute) { out.push(runMute ? el('span', { class: 'mute' }, run) : run); run = ''; }
-    runMute = mask[k];
-    run += word[k];
-  }
-  if (run) out.push(runMute ? el('span', { class: 'mute' }, run) : run);
-  return out;
-}
-
-// A word with its silent letters greyed.
-function muteWord(text) { return muted(text, muteMask(text)); }
-
-// Each syllable's piece of the whole word, silent letters greyed.
-function sylPieces(syllables) {
-  const word = syllables.join('');
-  const mask = muteMask(word);
-  let at = 0;
-  return syllables.map((syl) => { const nodes = muted(word, mask, at, syl.length); at += syl.length; return nodes; });
-}
-
-/* A written word as blue/red syllables (README « Les syllabes en couleur »),
-   silent letters greyed (« Les lettres muettes »); the plain word when its
-   syllables are unknown. Put it in a .word or .sylcol box. */
+/* Text to read is drawn by web/reading.js: blue/red syllables, never plain
+   black, silent letters grey (README « Les syllabes en couleur »). syllables
+   is the content's own split of the word, when it has one. */
 function sylColored(syllables, text) {
-  if (!syllables || !syllables.length) return muteWord(text);
-  return sylPieces(syllables).map((nodes) => el('span', { class: 'syl' }, nodes));
+  return readNodes(text, syllables).nodes;
 }
 
+// A word whose syllables can be tapped to hear them (audio[n] per syllable).
 function syllableWord(syllables, fallbackText, audio) {
-  const parts = (syllables && syllables.length) ? syllables : [fallbackText];
+  const own = syllables && syllables.length;
   const box = el('div', { class: 'word' });
-  const pieces = sylPieces(parts);
-  parts.forEach((syl, n) => {
-    box.append(el('span', {
-      class: 'syl',
-      onclick: (ev) => { ev.stopPropagation(); Voice.play(audio ? audio[n] : null, syl); },
-    }, pieces[n]));
+  const nodes = readNodes(own ? syllables.join('') : fallbackText, own ? syllables : null).nodes;
+  let n = 0;
+  nodes.forEach((node) => {
+    if (node.nodeType === 1 && own) {
+      const at = n++;
+      node.addEventListener('click', (ev) => { ev.stopPropagation(); Voice.play(audio ? audio[at] : null, syllables[at]); });
+    }
+    box.append(node);
   });
   return box;
+}
+
+// readChips: a sentence as tappable word chips, the colours alternating on
+// from one word to the next.
+function readChips(words, onTap) {
+  let tone = 0;
+  return words.map((w, n) => {
+    const r = readNodes(w, null, tone);
+    tone = r.next;
+    return el('button', { class: 'read-word', onclick: () => onTap(n, w) }, r.nodes);
+  });
 }
 
 /* The daily limit (README « La limite du jour »). The parent's lessons are
@@ -1478,7 +1438,7 @@ function renderQuiz(a, body, done) {
       say("Quel mot va avec l'image ?");
     } else if (isText) {
       const prompt = a.kind === 'phrase'
-        ? el('div', { class: 'sentence' }, muteWord(item.prompt))
+        ? el('div', { class: 'sentence' }, readNodes(item.prompt).nodes)
         : syllableWord(item.syllables, item.prompt, item.syllable_audio);
       replay = el('button', { class: 'btn btn-ghost', disabled: true, onclick: () => Voice.play(item.audio, item.prompt) }, '🔊 Vérifier');
       stage.append(prompt, replay);
@@ -1563,10 +1523,7 @@ function renderPhrase(a, body, done) {
     const words = item.syllables; // the sentence's words, in order
     stage.innerHTML = '';
 
-    const chips = words.map((w, k) => el('button', {
-      class: 'read-word',
-      onclick: () => Voice.play(item.syllable_audio ? item.syllable_audio[k] : null, w),
-    }, muteWord(w)));
+    const chips = readChips(words, (k, w) => Voice.play(item.syllable_audio ? item.syllable_audio[k] : null, w));
     const sentence = el('div', { class: 'read-sentence' }, chips);
     const readBtn = el('button', { class: 'btn btn-huge btn-go' }, 'J\'AI LU !');
     readBtn.addEventListener('click', () => {
@@ -1637,7 +1594,7 @@ function renderExam(a, body, done) {
       stage.append(el('button', { class: 'btn btn-huge', onclick: () => Voice.play(item.audio, item.prompt) }, '🔊 ÉCOUTE'));
       Promise.resolve(Voice.play(item.audio, item.prompt)).then(() => { if (!answered) t0 = performance.now(); });
     } else if (a.text === 'phrase') {
-      stage.append(el('div', { class: 'sentence exam-sentence' }, muteWord(item.prompt)));
+      stage.append(el('div', { class: 'sentence exam-sentence' }, readNodes(item.prompt).nodes));
     } else {
       stage.append(el('div', { class: 'word exam-word' }, sylColored(item.syllables, item.prompt)));
     }
@@ -2570,22 +2527,28 @@ const Arcade = {
     deal();
   },
 
-  /* La chasse : 45 seconds, the pop-ups speed up as the clock runs. */
+  /* La chasse : 45 seconds, the pop-ups speed up a little as the clock runs. */
   chasse() {
     const ids = this.roster().map((p) => p.id);
     let score = 0;
     let active = null;
+    let last = null; // {hole, until}: the one that just hid
     let popTimer = null;
 
     const scoreChip = el('span', { class: 'chip' }, 'Attrapés : 0');
     const holes = [];
     const grid = el('div', { class: 'chase-grid' });
     for (let i = 0; i < 9; i++) {
-      const img = el('img', { alt: '' });
+      const img = el('img', { alt: '', draggable: 'false' });
       const hole = el('button', { class: 'chase-hole' }, img);
-      hole.addEventListener('click', () => {
-        if (hole !== active) return;
-        active = null;
+      // The touch itself counts (pointerdown), not the click a finger that
+      // slides never completes; and a tap a moment after the Pokémon hid still
+      // counts — never a late Voltorbe, that would only punish.
+      const hit = () => {
+        const late = last && last.hole === hole && performance.now() < last.until && hole.dataset.kind !== 'bomb';
+        if (hole !== active && !late) return;
+        if (hole === active) active = null;
+        last = null;
         hole.classList.remove('show');
         const kind = hole.dataset.kind;
         if (kind === 'bomb') {
@@ -2602,15 +2565,24 @@ const Arcade = {
           if (kind === 'gold') { Sfx.catch_(); confetti(40); }
         }
         scoreChip.textContent = `Attrapés : ${score}`;
-      });
+      };
+      hole.addEventListener('pointerdown', (ev) => { ev.preventDefault(); hit(); });
+      hole.addEventListener('click', hit); // keyboard
       holes.push(hole);
       grid.append(hole);
     }
 
     let elapsed = 0;
     const pop = () => {
-      if (active) { active.classList.remove('show'); active = null; }
-      const hole = holes[Math.floor(Math.random() * holes.length)];
+      const prev = active;
+      if (active) {
+        active.classList.remove('show');
+        last = { hole: active, until: performance.now() + 400 };
+        active = null;
+      }
+      // Never the hole that just closed: a late tap on it must not hit the new one.
+      const free = holes.filter((h) => h !== prev);
+      const hole = free[Math.floor(Math.random() * free.length)];
       // A level every 9 s. 1 in 8: a golden shiny worth 5; Voltorbe, which
       // explodes, from 1 in 7 at level 1 to 1 in 3 at level 5.
       this.reach(1 + Math.floor(elapsed / 9));
@@ -2626,8 +2598,9 @@ const Arcade = {
       hole.classList.toggle('bomb', kind === 'bomb');
       hole.classList.add('show');
       active = hole;
-      // From a friendly 1.1 s down to a frantic 0.55 s by the end.
-      const delay = Math.max(550, 1100 - elapsed * 14);
+      // Each one stays 1.8 s at the start, down to 1.2 s by the end: time
+      // for a six-year-old to see it, aim and touch.
+      const delay = Math.max(1200, 1800 - elapsed * 14);
       popTimer = setTimeout(pop, delay);
     };
 
