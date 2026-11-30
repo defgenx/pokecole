@@ -121,6 +121,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/team", s.play((*Server).handleTeamChoose))
 	mux.HandleFunc("POST /api/feed", s.play((*Server).handleFeed))
 	mux.HandleFunc("POST /api/evolve", s.play((*Server).handleEvolve))
+	mux.HandleFunc("POST /api/told", s.play((*Server).handleTold))
 
 	// Players: who plays on this device ("Qui joue ?").
 	mux.HandleFunc("GET /api/players", s.handlePlayers)
@@ -152,7 +153,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/admin/settings", s.guard(s.adminPlay((*Server).handleAdminSettings)))
 	mux.HandleFunc("POST /api/admin/episodes/{id}/stars", s.guard(s.adminPlay((*Server).handleAdminEpisodeStars)))
 	mux.HandleFunc("POST /api/admin/records/reset", s.guard(s.adminPlay((*Server).handleAdminRecordsReset)))
-	mux.HandleFunc("POST /api/admin/stone", s.guard(s.adminPlay((*Server).handleAdminStone)))
+	mux.HandleFunc("POST /api/admin/give", s.guard(s.adminPlay((*Server).handleAdminGive)))
+	mux.HandleFunc("POST /api/admin/grant", s.guard(s.adminPlay((*Server).handleAdminGrant)))
 	mux.HandleFunc("POST /api/admin/events/{id}/today", s.guard(s.adminPlay((*Server).handleAdminEventToday)))
 	mux.HandleFunc("GET /api/admin/fluency/words", s.guard(s.adminPlay((*Server).handleAdminFluencyWords)))
 	mux.HandleFunc("POST /api/admin/fluency", s.guard(s.adminPlay((*Server).handleAdminFluency)))
@@ -265,7 +267,11 @@ type stateView struct {
 	// Event is today's surprise exam on the map; Games the open mini-games.
 	Event *eventView `json:"event,omitempty"`
 	Games []string   `json:"games"`
-	Rod   bool       `json:"rod"` // the fishing rod is earned (README « La pêche »)
+	Rod   bool       `json:"rod"` // he can fish (README « La pêche »)
+	// RodLent: the rod is the parent's early unlock, not earned yet. Gifts:
+	// the early unlocks the map still has to announce.
+	RodLent bool       `json:"rod_lent,omitempty"`
+	Gifts   []giftView `json:"gifts"`
 	// Daily: the day's objective when the parent turned the limit on.
 	Daily *dailyView `json:"daily,omitempty"`
 	Font  string     `json:"font,omitempty"` // reading font (admin setting)
@@ -332,6 +338,8 @@ func (s *Server) state() stateView {
 		}
 	}
 	out.Rod = s.cur.HasRod(st)
+	out.RodLent = s.cur.RodLent(st)
+	out.Gifts = s.gifts(st)
 	if st.Settings.DailyLimit {
 		now := time.Now()
 		out.Daily = &dailyView{Goal: st.Settings.DailyTotal(), Done: st.LessonsDone(now),
@@ -624,9 +632,11 @@ type resultResponse struct {
 	Exam         *examResult   `json:"exam,omitempty"`
 	// NewGames lists the mini-games this result opened.
 	NewGames []string `json:"new_games"`
-	// RodWon: this route earned the fishing rod.
-	RodWon bool      `json:"rod_won,omitempty"`
-	State  stateView `json:"state"`
+	// RodWon: this route earned the fishing rod. RodKept: he was already
+	// fishing with it, lent by the parent — it is his for good now.
+	RodWon  bool      `json:"rod_won,omitempty"`
+	RodKept bool      `json:"rod_kept,omitempty"`
+	State   stateView `json:"state"`
 }
 
 func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
@@ -687,7 +697,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 
 	res := resultResponse{NewCatches: []int{}, NewGames: []string{}}
 	gamesBefore := s.cur.GamesOpen(s.store.Snapshot())
-	rodBefore := s.cur.HasRod(s.store.Snapshot())
+	rodBefore, rodLent := s.cur.RodEarned(s.store.Snapshot()), s.cur.RodLent(s.store.Snapshot())
 	if isExamID {
 		if !s.gradeExam(examID, req, &res, now) {
 			http.Error(w, "examen inconnu", http.StatusNotFound)
@@ -769,7 +779,8 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 	}
 
 	res.State = s.state()
-	res.RodWon = !rodBefore && res.State.Rod
+	res.RodWon = !rodBefore && s.cur.RodEarned(s.store.Snapshot())
+	res.RodKept = res.RodWon && rodLent
 	open := map[string]bool{}
 	for _, g := range gamesBefore {
 		open[g] = true

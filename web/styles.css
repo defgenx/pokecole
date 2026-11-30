@@ -2205,3 +2205,6 @@ body.font-cursive .exam-label {
 .stone-btn .stone-emoji { font-size: 26px; }
 .stone-btn img { width: 40px; height: 40px; object-fit: contain; }
 .stone-bag { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* The picture of an unlock announced on the map (overworld.js gift()). */
+.ow-gift { font-size: 44px; line-height: 1; }

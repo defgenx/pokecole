@@ -81,6 +81,10 @@ type Settings struct {
 	// lessons included (1–6, 0 = DefaultDailyMissions).
 	DailyMissions int `json:"daily_missions,omitempty"`
 
+	// Granted lists what the parent opened before the story did: "rod" (the
+	// fishing rod), "game:<id>" (a mini-game). README « Débloquer avant l'heure ».
+	Granted []string `json:"granted,omitempty"`
+
 	// Calcul is the calcul adventure's own policy; nil, the rules above apply
 	// to it too. README « Deux mondes, deux réglages ».
 	Calcul *WorldRules `json:"calcul,omitempty"`
@@ -88,6 +92,16 @@ type Settings struct {
 	// DailyLessons of reading. 0: calcul is no objective and never closes
 	// before the day does.
 	CalculLessons int `json:"calcul_lessons,omitempty"`
+}
+
+// Has reports whether the parent granted an unlock.
+func (st Settings) Has(id string) bool {
+	for _, g := range st.Granted {
+		if g == id {
+			return true
+		}
+	}
+	return false
 }
 
 // The two adventures a rule or a statistic belongs to.
@@ -380,6 +394,10 @@ type State struct {
 	Today Today `json:"today"`
 	// Days is the statistics' history, one entry per played day (DaysKept).
 	Days map[string]DayStat `json:"days,omitempty"`
+
+	// Told lists the granted unlocks already announced to the child on the
+	// map (each is told once).
+	Told []string `json:"told,omitempty"`
 
 	// Created dates the save (players are listed oldest first).
 	Created time.Time `json:"created,omitempty"`
@@ -1161,6 +1179,40 @@ func (s *Store) AddLesson(world string, now time.Time, quests func(day string, s
 	if world == WorldCalcul {
 		s.state.Today.Calcul++
 	}
+}
+
+// Grant opens (or takes back) an unlock ahead of the story. Taking it back
+// forgets it was announced: granted again, it is told again.
+func (s *Store) Grant(id string, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	drop := func(list []string) []string {
+		out := list[:0:0]
+		for _, x := range list {
+			if x != id {
+				out = append(out, x)
+			}
+		}
+		return out
+	}
+	s.state.Settings.Granted = drop(s.state.Settings.Granted)
+	if on {
+		s.state.Settings.Granted = append(s.state.Settings.Granted, id)
+	} else {
+		s.state.Told = drop(s.state.Told)
+	}
+}
+
+// Tell records that a granted unlock was announced to the child.
+func (s *Store) Tell(id string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.state.Told {
+		if t == id {
+			return
+		}
+	}
+	s.state.Told = append(s.state.Told, id)
 }
 
 // SetCalculLessons sets the day's calcul lessons under the limit (0–5).

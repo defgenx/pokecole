@@ -29,7 +29,7 @@ const TABS = [
   ['pokedex', '📘', 'Pokédex', 'Collection', 'Ses Pokémon, attrapés ou non'],
   ['studio', '🎙', 'Studio voix', 'Voix', 'Ta propre voix sur n\'importe quelle phrase du jeu'],
   ['rules', '⚙️', 'Règles du jeu', 'Réglages', 'Déblocage, vies, limite du jour, police de lecture'],
-  ['games', '🎮', 'Mini-jeux et Tour', 'Réglages', 'Records, étage de la Tour, pierres d\'évolution'],
+  ['games', '🎮', 'Jeux, objets, déblocages', 'Réglages', 'Records, Tour, objets du sac, canne à pêche et mini-jeux à ouvrir'],
   ['player', '👤', 'Joueur', 'Réglages', 'Prénom, code privé, remise à zéro'],
 ];
 
@@ -616,22 +616,44 @@ function dangerTab(list) {
       'Le prochain score joué devient le nouveau record. Memory et les paires se jouent en temps : le plus petit gagne.'),
   ));
 
-  // Evolution stones: what he holds, and one more as a reward.
-  if ((s.stones || []).length) {
+  // What the story opens, opened now: the rod and each mini-game.
+  const unlockName = (id) => (id === 'rod' ? '🎣 La canne à pêche' : (GAMES.find(([g]) => `game:${g}` === id) || [0, id])[1]);
+  const unlockHow = (u) => (u.id === 'rod' ? 'une route de la Côte Saphir ou après, avec 4 étoiles' : `après « ${u.after} »`);
+  if ((s.unlocks || []).length) {
     list.append(el('div', { class: 'section', 'data-page': 'games' },
-      el('h2', {}, 'Pierres d\'évolution'),
+      el('h2', {}, 'Débloquer avant l\'heure'),
       el('p', { style: 'color:#6a7180;font-size:13px' },
-        'Il en trouve parmi les objets cachés de la carte (✨), une fois sur huit. Une pierre fait évoluer un Pokémon ' +
-        'qu\'aucun niveau ne fera évoluer (Évoli, Onix…) ; elle s\'utilise dans « Mon équipe » (👥). ' +
-        'Tu peux en donner une en récompense.'),
+        'Tout ce que l\'aventure ouvre peu à peu peut être ouvert tout de suite. Le jeu l\'annonce à l\'enfant sur la carte : ' +
+        'le Pêcheur lui prête sa canne (elle sera « à lui pour toujours » quand il aura réussi son défi), un mini-jeu s\'ouvre. ' +
+        'Reprendre ne retire que ce que tu as donné : ce que l\'aventure a ouvert reste ouvert.'),
       el('table', { class: 'rec-table' },
-        el('tr', {}, el('th', {}, 'Pierre'), el('th', {}, 'Dans son sac'), el('th', {}, '')),
-        s.stones.map((st) => el('tr', {},
-          el('td', {}, `${st.emoji} ${st.name}`),
-          el('td', { style: 'font-weight:700' }, st.count ? String(st.count) : '—'),
-          el('td', {}, el('button', { class: 'linkbtn', onclick: () => act('api/admin/stone', { item: st.item }) }, '＋ En donner une'))))),
+        el('tr', {}, el('th', {}, 'Quoi'), el('th', {}, 'État'), el('th', {}, 'Dans l\'aventure'), el('th', {}, '')),
+        s.unlocks.map((u) => el('tr', {},
+          el('td', {}, unlockName(u.id)),
+          el('td', { style: 'font-weight:700' }, u.earned ? '✅ gagné' : u.granted ? '🎁 donné par toi' : '🔒 pas encore'),
+          el('td', { style: 'color:#6a7180;font-size:13px' }, unlockHow(u)),
+          el('td', {}, u.earned ? '' : el('button', { class: 'linkbtn', onclick: () => act('api/admin/grant', { id: u.id, on: !u.granted }) },
+            u.granted ? '↩ Reprendre' : '🎁 Ouvrir maintenant'))))),
     ));
   }
+
+  // The bag: what he holds, and one more of anything as a reward.
+  const bag = s.bag || {};
+  const things = [['balls', '🔴 Poké Balls'], ['superball', '🔵 Super Balls'], ['berry', '🍓 Baies'], ['ticket', '🎟 Tickets de jeu']]
+    .map(([item, name]) => ({ item, name, count: bag[item] || 0 }))
+    .concat((s.stones || []).map((st) => ({ item: st.item, name: `${st.emoji} ${st.name}`, count: st.count || 0 })));
+  list.append(el('div', { class: 'section', 'data-page': 'games' },
+    el('h2', {}, 'Son sac : objets et pierres d\'évolution'),
+    el('p', { style: 'color:#6a7180;font-size:13px' },
+      'Les pierres se trouvent parmi les objets cachés de la carte (✨), une fois sur huit ; une pierre fait évoluer un Pokémon ' +
+      'qu\'aucun niveau ne fera évoluer (Évoli, Onix…) et s\'utilise dans « Mon équipe » (👥). Tu peux donner n\'importe quel objet en récompense.'),
+    el('table', { class: 'rec-table' },
+      el('tr', {}, el('th', {}, 'Objet'), el('th', {}, 'Dans son sac'), el('th', {}, '')),
+      things.map((t) => el('tr', {},
+        el('td', {}, t.name),
+        el('td', { style: 'font-weight:700' }, t.count ? String(t.count) : '—'),
+        el('td', {}, el('button', { class: 'linkbtn', onclick: () => act('api/admin/give', { item: t.item }) }, '＋ En donner'))))),
+  ));
 
   list.append(el('div', { class: 'section', 'data-page': 'player' },
     el('h2', {}, 'Zone dangereuse'),

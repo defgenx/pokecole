@@ -478,7 +478,7 @@ que la page sait de ce joueur, en JSON). Les pages :
 - **🗺️ Parcours**, **🧠 Révisions**, **🎓 Examens**, **📖 Lecture à voix
   haute**, **📘 Pokédex** (une grille d'images, filtres Tous / Attrapés /
   Manquants, recherche).
-- **⚙️ Règles du jeu**, **🎮 Mini-jeux et Tour**, **👤 Joueur** — les
+- **⚙️ Règles du jeu**, **🎮 Jeux, objets, déblocages**, **👤 Joueur** — les
   réglages, chacun sur sa page.
 
 ### Statistiques
@@ -566,6 +566,28 @@ captures) une fois la journée finie. L'onglet Réglages montre les leçons fait
 aujourd'hui. Une mission impossible ce jour-là (plus de Poké Balls pour
 « Attrape deux Pokémon ») garde la journée ouverte : les routes, elles, restent
 fermées. Indépendant du mode libre.
+
+### Débloquer avant l'heure
+
+L'aventure ouvre les choses peu à peu ; le parent peut les ouvrir **tout de
+suite** (admin, **Jeux, objets, déblocages**) :
+
+- **🎣 La canne à pêche**, sans attendre la Côte Saphir. L'histoire s'adapte :
+  sur la carte, une fois, « Surprise ! Le Pêcheur te **prête** sa canne à
+  pêche ! ». Il pêche aussitôt (il y a des Pokémon d'eau à lire dès la route
+  1). Le Pêcheur garde son défi : « Je t'ai prêté ma canne ! Lis une route
+  presque sans faute, et elle sera à toi pour toujours ! » — et le jour où le
+  défi est réussi, l'écran de fin le fête : « Sa canne à pêche est à toi pour
+  toujours ! ».
+- **🎮 Chaque mini-jeu**, avant sa route : annoncé sur la carte (« Un nouveau
+  mini-jeu est débloqué ! »). Le coin des mini-jeux lui-même s'ouvre à la
+  première route terminée, comme la Tour.
+- **Les objets du sac** : une Poké Ball, une Super Ball, une baie, un ticket
+  de jeu ou une pierre d'évolution, à l'unité, en récompense.
+
+« Reprendre » ne retire que ce qui a été donné (`settings.granted` dans la
+sauvegarde) : ce que l'aventure a ouvert reste ouvert. Repris puis redonné, un
+déblocage est annoncé à nouveau.
 
 ### Deux mondes, deux réglages
 
@@ -1347,8 +1369,9 @@ du ponton de la Côte Saphir : « Lis une route presque sans faute, et ma canne
 Côte Saphir (`curriculum.RodFrom` = ep13) à la fin, est terminée avec **au
 moins 4 étoiles** (`RodStars` : au moins 90 % de bonnes réponses du premier
 coup) ; l'écran de fin le fête une fois (`rod_won`). Rien n'est stocké : la
-canne se déduit des meilleures étoiles (`HasRod`), donc un épisode remis à
-zéro dans l'admin peut la reprendre.
+canne se déduit des meilleures étoiles (`RodEarned`), donc un épisode remis à
+zéro dans l'admin peut la reprendre. Le parent peut aussi la **prêter** avant
+(voir « Débloquer avant l'heure »).
 
 **Pêcher** : avec la canne, toucher l'eau sur la carte — le partenaire marche
 jusqu'à la rive, puis l'écran de pêche : le flotteur attend, plonge (« Ça mord
@@ -1406,7 +1429,7 @@ suivie d'une voyelle, un `er` au milieu du mot, un `s` entre voyelles, un
   toucher, et il évolue à l'écran. La nouvelle forme entre dans sa collection
   au même niveau et devient le partenaire ; la première forme **reste** dans
   l'équipe — un seul Évoli peut donc donner ses huit évolutions, une pierre
-  chacune. Le parent peut donner une pierre (admin, Mini-jeux et Tour).
+  chacune. Le parent peut donner une pierre (admin, Jeux, objets, déblocages).
 
   | Objet | Évolutions |
   |---|---|

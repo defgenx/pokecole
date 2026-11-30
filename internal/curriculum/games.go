@@ -37,12 +37,28 @@ const (
 func (c *Curriculum) GamesOpen(st progress.State) []string {
 	var out []string
 	for _, g := range GameUnlocks {
-		if st.Settings.FreePlay || c.ReachedEpisode(g.After, st) {
+		if st.Settings.FreePlay || c.ReachedEpisode(g.After, st) || st.Settings.Has(GrantGame+g.Game) {
 			out = append(out, g.Game)
 		}
 	}
 	return out
 }
+
+// GameEarned reports whether the story itself has opened a mini-game.
+func (c *Curriculum) GameEarned(game string, st progress.State) bool {
+	after := GameAfter(game)
+	return after != "" && (st.Settings.FreePlay || c.ReachedEpisode(after, st))
+}
+
+// Voice lines of an unlock handed out ahead of the story (README « Débloquer
+// avant l'heure »): the rod is lent, then his for good once it is earned.
+const (
+	RodLentLine   = "Surprise ! Le Pêcheur te prête sa canne à pêche ! Touche l'eau sur la carte pour pêcher."
+	RodFisherLent = "Je t'ai prêté ma canne ! Lis une route presque sans faute, et elle sera à toi pour toujours !"
+	RodKeptLine   = "Bravo ! Tu as réussi le défi du Pêcheur ! Sa canne à pêche est à toi pour toujours !"
+)
+
+func init() { UIPhrases = append(UIPhrases, RodLentLine, RodFisherLent, RodKeptLine) }
 
 // GameAfter is the episode that opens a game ("" if the game is unknown).
 func GameAfter(game string) string {

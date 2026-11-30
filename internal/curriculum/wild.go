@@ -27,8 +27,26 @@ const (
 	RodStars = 4
 )
 
-// HasRod reports whether the child has earned the fishing rod (free play: always).
+// GrantRod is the fishing rod among the parent's early unlocks
+// (progress.Settings.Granted); GrantGame prefixes a mini-game's id there.
+const (
+	GrantRod  = "rod"
+	GrantGame = "game:"
+)
+
+// HasRod reports whether the child can fish: the rod earned, or lent ahead
+// of the story by the parent.
 func (c *Curriculum) HasRod(st progress.State) bool {
+	return c.RodEarned(st) || st.Settings.Has(GrantRod)
+}
+
+// RodLent reports that he fishes with a rod he has not earned yet.
+func (c *Curriculum) RodLent(st progress.State) bool {
+	return st.Settings.Has(GrantRod) && !c.RodEarned(st)
+}
+
+// RodEarned reports whether the Pêcheur's challenge is met (free play: always).
+func (c *Curriculum) RodEarned(st progress.State) bool {
 	if st.Settings.FreePlay {
 		return true
 	}

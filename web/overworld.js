@@ -471,6 +471,22 @@ const Overworld = {
     if (!Wild.pool && s.tower) Wild.load();
     this.render(reg);
     this.arrive(true);
+    this.gift();
+  },
+
+  /* An unlock the parent handed out ahead of the story (state.gifts): the
+     map announces it once, in a dialog — the Pêcheur lends his rod, a
+     mini-game opens. README « Débloquer avant l'heure ». */
+  gift() {
+    const g = (App.state.gifts || [])[0];
+    if (!g || World.calcul) return;
+    App.state.gifts = App.state.gifts.slice(1);
+    api('api/told', { id: g.id }).then((r) => { App.state = r.state; }).catch(() => {});
+    Sfx.badge();
+    burst(g.emoji);
+    confetti(50);
+    this.show(`🎁 ${g.title}`, el('span', { class: 'ow-gift' }, g.emoji), null, null, null);
+    Voice.lead(g.line.audio, g.line.text);
   },
 
   // Through the door: the other adventure's map, at its next stop.
@@ -937,6 +953,11 @@ const Overworld = {
   },
 
   fisherDialog() {
+    // A rod lent ahead of the story: his challenge still stands.
+    if (App.state.rod_lent) {
+      return this.show('👴 Le Pêcheur', [el('span', {}, '🎣 = '), el('span', {}, '⭐'.repeat(4))], null, null,
+        spoken('Je t\'ai prêté ma canne ! Lis une route presque sans faute, et elle sera à toi pour toujours !'));
+    }
     if (App.state.rod) {
       return this.show('👴 Le Pêcheur', '🎣', null, null, spoken('Bonne pêche ! Touche l\'eau pour pêcher.'));
     }

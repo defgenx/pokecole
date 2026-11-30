@@ -68,8 +68,11 @@ type adminSummary struct {
 	GamesOpen  []string          `json:"games_open"` // the mini-games unlocked for this child
 	Settings   progress.Settings `json:"settings"`
 	// Stones is every evolution stone with how many he holds (Count 0 too):
-	// the parent can hand one out.
-	Stones []stoneView `json:"stones"`
+	// the parent can hand one out. Bag: Poké Balls, Super Balls, berries and
+	// tickets held. Unlocks: the rod and the mini-games, opened or not.
+	Stones  []stoneView    `json:"stones"`
+	Bag     map[string]int `json:"bag"`
+	Unlocks []unlockView   `json:"unlocks"`
 	// Rules is each world's policy in force (calcul falls back on reading's
 	// until it is given its own) and DailyGoals its lessons under the limit.
 	Rules      map[string]progress.WorldRules `json:"rules"`
@@ -113,6 +116,8 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 	for _, stone := range s.cur.Stones {
 		out.Stones = append(out.Stones, stoneView{Item: stone.ID, Name: stone.Name, Emoji: stone.Emoji, Count: st.Bag[stone.ID]})
 	}
+	out.Bag = map[string]int{"balls": st.Balls, "superball": st.Bag["superball"], "berry": st.Bag["berry"], "ticket": st.Bag["ticket"]}
+	out.Unlocks = s.unlocks(st)
 	out.Today.Lessons = st.LessonsToday(time.Now())
 	out.Today.Calcul = st.LessonsTodayIn(progress.WorldCalcul, time.Now())
 	out.Rules, out.DailyGoals = map[string]progress.WorldRules{}, map[string]int{}
@@ -330,25 +335,6 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 	if req.CalculLessons != nil {
 		s.store.SetCalculLessons(*req.CalculLessons)
 	}
-	s.adminDone(w)
-}
-
-// handleAdminStone puts one evolution stone in the bag ({"item": id}): a
-// reward the parent hands out.
-func (s *Server) handleAdminStone(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Item string `json:"item"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "requête invalide", http.StatusBadRequest)
-		return
-	}
-	stone, ok := s.cur.Stone(req.Item)
-	if !ok {
-		http.Error(w, "pierre inconnue", http.StatusNotFound)
-		return
-	}
-	s.store.AddItem(stone.ID, 1)
 	s.adminDone(w)
 }
 

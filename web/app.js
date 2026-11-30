@@ -1327,7 +1327,8 @@ const Session = {
     await say(stars === MAX_STARS ? 'Super !' : 'Bravo !');
     if (catches.length) await say('Tu as attrapé un nouveau Pokémon !');
     if ((res.new_games || []).length) { Sfx.badge(); await say('Un nouveau mini-jeu est débloqué !'); }
-    if (res.rod_won) { Sfx.badge(); confetti(60); await say('Tu as gagné la canne à pêche ! Touche l\'eau sur la carte pour pêcher.'); }
+    if (res.rod_kept) { Sfx.badge(); confetti(60); await say('Bravo ! Tu as réussi le défi du Pêcheur ! Sa canne à pêche est à toi pour toujours !'); }
+    else if (res.rod_won) { Sfx.badge(); confetti(60); await say('Tu as gagné la canne à pêche ! Touche l\'eau sur la carte pour pêcher.'); }
     if (res.balls_won) await say('Tu gagnes des Poké Balls !');
     if (res.tickets_won) await say('Tu gagnes un ticket de jeu !');
     await celebrateAll(res);
