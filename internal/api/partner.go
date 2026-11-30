@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // Rewards. Balls: the course is where they are earned, so reading the

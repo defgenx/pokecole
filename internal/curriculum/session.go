@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // Choice is one tappable answer.

@@ -1,4 +1,4 @@
-# Pokélecture
+# Pokécole
 
 Apprendre à lire en français (méthode syllabique) avec les Pokémon. Serveur Go +
 frontend statique, tout tourne en local sur le réseau de la maison, accessible
@@ -75,7 +75,7 @@ réglages de déblocage et de vies) ; seuls la voix et les enregistrements du
 studio sont communs. Supprimer un joueur déplace sa sauvegarde dans
 `var/players/trash/` (récupérable). Une sauvegarde d'avant les joueurs
 (`var/progress.json`) devient le premier joueur au démarrage, l'original étant
-gardé en `progress.json.before-players` ; `POKELECTURE_NAME` ne s'applique que
+gardé en `progress.json.before-players` ; `POKECOLE_NAME` ne s'applique que
 tant qu'il n'y a qu'un joueur.
 
 **🔒 Privé / 🌐 Public** : dans l'administration (onglet Réglages), un joueur
@@ -153,7 +153,7 @@ planning ci-dessous vise l'objectif atteignable, la progression continue après.
 ## Architecture
 
 ```
-cmd/pokelecture      serveur HTTP (stdlib, zéro dépendance)
+cmd/pokecole      serveur HTTP (stdlib, zéro dépendance)
 cmd/pokecontent      CLI de contenu : check | audio | sprites | prune
 internal/curriculum  chargement + VALIDATION du contenu, génération des séances
 internal/progress    sauvegarde JSON + répétition espacée (5 boîtes)
@@ -447,7 +447,7 @@ tablette, sur le réseau, reste refusée ; une page d'un autre site ne peut ni
 écrire (contrôle d'origine) ni se faire passer pour localhost (contrôle du
 `Host`). C'est un **drapeau** et non une variable d'environnement, pour que le
 `env_file` d'un déploiement ne puisse jamais l'activer — et le serveur refuse
-de démarrer avec `-local-admin` si `POKELECTURE_URL` pointe ailleurs que sur
+de démarrer avec `-local-admin` si `POKECOLE_URL` pointe ailleurs que sur
 localhost, ou dans un conteneur. **Le contournement n'existe que dans une build dev** : le code est
 derrière le build tag `dev` (`internal/api/localadmin.go`) ; la build normale
 — celle de l'image Docker, `make build` — ne le contient pas et refuse
@@ -565,7 +565,7 @@ fermées. Indépendant du mode libre.
 ### Se connecter avec Google
 
 L'administration et le studio voix ne s'ouvrent **qu'aux adresses de
-`POKELECTURE_ADMINS`**, connectées avec Google — pages **et** endpoints
+`POKECOLE_ADMINS`**, connectées avec Google — pages **et** endpoints
 (`api/admin/*`, `api/texts`, `api/record/*`). Sans configuration, ils sont
 **fermés à tout le monde** (pas de liste, pas d'accès). Le jeu de l'enfant,
 lui, n'est jamais derrière.
@@ -586,20 +586,20 @@ lui, n'est jamais derrière.
 ```bash
 GOOGLE_CLIENT_ID=…apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=…
-POKELECTURE_ADMINS=toi@gmail.com,autre@gmail.com   # les seuls comptes acceptés
-POKELECTURE_SESSION_KEY=…   # openssl rand -hex 32 — 32 caractères minimum, sinon le serveur refuse de démarrer
-POKELECTURE_URL=https://delvecch.io/pokelecture/   # en ligne : toujours le mettre
+POKECOLE_ADMINS=toi@gmail.com,autre@gmail.com   # les seuls comptes acceptés
+POKECOLE_SESSION_KEY=…   # openssl rand -hex 32 — 32 caractères minimum, sinon le serveur refuse de démarrer
+POKECOLE_URL=https://delvecch.io/pokelecture/   # en ligne : toujours le mettre
 ```
 
 Règles de sécurité (relecture indépendante du code faite) :
 
-- **Le compte Google ne risque rien** : Pokélecture ne voit jamais le mot de
+- **Le compte Google ne risque rien** : Pokécole ne voit jamais le mot de
   passe, ne demande que `openid email`, pas d'accès hors ligne, aucun jeton
-  gardé. Le pire d'un bug serait l'accès à l'admin Pokélecture.
-- **`POKELECTURE_SESSION_KEY` longue et aléatoire** : une clé courte se casse
+  gardé. Le pire d'un bug serait l'accès à l'admin Pokécole.
+- **`POKECOLE_SESSION_KEY` longue et aléatoire** : une clé courte se casse
   hors ligne et permettrait de forger une session. Changer la clé déconnecte
   tout le monde.
-- **En ligne, toujours `POKELECTURE_URL`** : alors aucun en-tête
+- **En ligne, toujours `POKECOLE_URL`** : alors aucun en-tête
   `X-Forwarded-*` envoyé par un client n'est cru.
 - **De préférence des adresses Gmail** dans la liste : pour une adresse sur un
   domaine à soi, c'est celui qui contrôle le domaine qui contrôle l'identité.
@@ -619,7 +619,7 @@ n'envoie jamais d'elle-même vers Google ; déjà connecté, on arrive directeme
 sur l'admin, et « Se déconnecter » ramène au bouton.
 
 La session dure 30 jours (cookie signé, `HttpOnly`) ; retirer une adresse de
-`POKELECTURE_ADMINS` la révoque au redémarrage suivant. Le jeton d'identité est
+`POKECOLE_ADMINS` la révoque au redémarrage suivant. Le jeton d'identité est
 reçu directement de Google en HTTPS, ses champs (client, expiration, nonce,
 adresse vérifiée) sont contrôlés — `internal/api/auth.go`, testé contre un faux
 Google dans `auth_test.go`.
@@ -1392,7 +1392,7 @@ Sous `https://delvecch.io/pokelecture/` : voir **[deploy/delvecch.io.md](deploy/
 
 ### Le prénom de l'enfant
 
-`POKELECTURE_NAME` (ou `-name`, ou `make run NAME=…`) est lu **à chaque
+`POKECOLE_NAME` (ou `-name`, ou `make run NAME=…`) est lu **à chaque
 démarrage** et écrase le prénom stocké dans la sauvegarde : renommer ne coûte
 qu'un redémarrage et ne touche ni la progression, ni le Pokédex, ni les étoiles.
 Laissé vide, la sauvegarde garde le prénom qu'elle a déjà — `Dresseur` sur une
@@ -1400,7 +1400,7 @@ sauvegarde neuve.
 
 ### Comment le sous-chemin fonctionne
 
-`POKELECTURE_BASE=/pokelecture/` fait deux choses : le serveur réécrit
+`POKECOLE_BASE=/pokelecture/` fait deux choses : le serveur réécrit
 `<base href>` dans les pages, et retire le préfixe avant son propre routeur.
 Comme **toutes** les URLs émises sont relatives (`audio/…`, `sprites/…`,
 `api/…`), elles se résolvent contre ce `<base href>`.

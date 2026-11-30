@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // The parent's fluency check (admin, « Lecture » tab): the child reads words

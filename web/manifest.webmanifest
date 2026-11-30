@@ -1,6 +1,6 @@
 {
-  "name": "Pokélecture",
-  "short_name": "Pokélecture",
+  "name": "Pokécole",
+  "short_name": "Pokécole",
   "description": "Apprendre à lire en français avec les Pokémon",
   "start_url": "__BASE__",
   "scope": "__BASE__",

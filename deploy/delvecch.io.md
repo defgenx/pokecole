@@ -1,11 +1,19 @@
-# Déployer Pokélecture sous `delvecch.io/pokelecture/`
+# Déployer Pokécole sous `delvecch.io/pokelecture/`
+
+> **Renommage.** Le jeu s'appelle Pokécole (lecture **et** calcul) ; le binaire
+> est `pokecole`. Ce guide garde volontairement les noms de la mise en ligne
+> existante : le chemin `/pokelecture/`, le service et le dossier `pokelecture`,
+> et les volumes `pokelecture_var` / `pokelecture_voice` (les renommer créerait
+> des volumes vides : la sauvegarde et les enregistrements resteraient dans les
+> anciens). Les variables s'écrivent maintenant `POKECOLE_*` ; les anciennes
+> `POKELECTURE_*` sont toujours lues, un compose non modifié continue de marcher.
 
 Le jeu tourne à côté du site, dans le même `docker-compose`, derrière le nginx
 qui termine déjà le TLS.
 
 ## Pourquoi ça marche sous un sous-chemin
 
-Le serveur accepte `-base` / `POKELECTURE_BASE` (ex. `/pokelecture/`) et :
+Le serveur accepte `-base` / `POKECOLE_BASE` (ex. `/pokelecture/`) et :
 
 1. réécrit `<base href="__BASE__">` dans `index.html`, `parent.html` et le
    manifest ;
@@ -63,15 +71,15 @@ git clone git@github.com:defgenx/pokelecture.git
     expose:
       - "8080"
     environment:
-      POKELECTURE_BASE: /pokelecture/
-      POKELECTURE_NAME: ${POKELECTURE_NAME:-}
+      POKECOLE_BASE: /pokelecture/
+      POKECOLE_NAME: ${POKECOLE_NAME:-}
       # Connexion Google de l'admin et du studio (étape 4 bis) — valeurs dans
       # le .env non versionné à côté de ce compose.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      POKELECTURE_ADMINS: ${POKELECTURE_ADMINS:-}
-      POKELECTURE_SESSION_KEY: ${POKELECTURE_SESSION_KEY:-}
-      POKELECTURE_URL: https://delvecch.io/pokelecture/
+      POKECOLE_ADMINS: ${POKECOLE_ADMINS:-}
+      POKECOLE_SESSION_KEY: ${POKECOLE_SESSION_KEY:-}
+      POKECOLE_URL: https://delvecch.io/pokelecture/
     volumes:
       - pokelecture_var:/app/var
       - pokelecture_voice:/app/web/audio/recorded
@@ -83,7 +91,7 @@ volumes:
 
 Et `pokelecture` dans le `depends_on` de nginx.
 
-`POKELECTURE_NAME` est lu au démarrage et **écrase** le prénom déjà dans la
+`POKECOLE_NAME` est lu au démarrage et **écrase** le prénom déjà dans la
 sauvegarde : renommer l'enfant ne coûte qu'un redémarrage, et la progression est
 conservée. Laissé vide, la sauvegarde garde son prénom (`Dresseur` sur une
 sauvegarde neuve). Mets-le dans un `.env` non versionné à côté du
@@ -94,8 +102,8 @@ sauvegarde neuve). Mets-le dans un `.env` non versionné à côté du
 Dans le bloc `server { listen 443 ssl; }`, **avant** le `location /` :
 
 ```nginx
-    # Pokélecture. proxy_pass sans URI => nginx transmet /pokelecture/... tel
-    # quel, et l'app retire le préfixe elle-même (POKELECTURE_BASE).
+    # Pokécole. proxy_pass sans URI => nginx transmet /pokelecture/... tel
+    # quel, et l'app retire le préfixe elle-même (POKECOLE_BASE).
     location /pokelecture/ {
         proxy_pass http://pokelecture:8080;
         proxy_set_header Host              $host;
@@ -115,7 +123,7 @@ Dans le bloc `server { listen 443 ssl; }`, **avant** le `location /` :
 ## 4 bis. Protéger le studio voix et l'administration
 
 **Recommandé : la connexion Google.** L'app s'en charge elle-même (pages et
-endpoints), seules les adresses de `POKELECTURE_ADMINS` entrent, et sans
+endpoints), seules les adresses de `POKECOLE_ADMINS` entrent, et sans
 configuration tout le côté parent est **fermé**.
 
 1. Console Google (README, « Se connecter avec Google ») : client OAuth *Application
@@ -127,12 +135,12 @@ configuration tout le côté parent est **fermé**.
    ```bash
    GOOGLE_CLIENT_ID=…apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=…
-   POKELECTURE_ADMINS=toi@gmail.com
-   POKELECTURE_SESSION_KEY=…        # openssl rand -hex 32
+   POKECOLE_ADMINS=toi@gmail.com
+   POKECOLE_SESSION_KEY=…        # openssl rand -hex 32
    ```
 
 3. Le service passe ces variables (étape 3) et fixe
-   `POKELECTURE_URL=https://delvecch.io/pokelecture/` : l'URL de rappel est alors
+   `POKECOLE_URL=https://delvecch.io/pokelecture/` : l'URL de rappel est alors
    exacte et aucun en-tête `X-Forwarded-*` n'est cru.
 4. Pas d'`auth_basic` en plus : delvecch.io n'en a plus (les garder imposait
    deux connexions — Google, puis le mot de passe « Studio voix » dès que le
@@ -227,14 +235,14 @@ curl -s -o /dev/null -w '%{http_code} %{content_type}\n' \
 
 - Le studio voix **et l'administration** se protègent soit par la **connexion
   Google** (README, « Se connecter avec Google » : `GOOGLE_CLIENT_ID`,
-  `POKELECTURE_ADMINS`, `POKELECTURE_URL=https://delvecch.io/pokelecture/`,
+  `POKECOLE_ADMINS`, `POKECOLE_URL=https://delvecch.io/pokelecture/`,
   URL de rappel `https://delvecch.io/pokelecture/auth/callback`), soit par
   l'`auth_basic` de l'étape 4 bis — pages **et** endpoints d'écriture :
   `api/admin/reset` efface toute la sauvegarde. Sans `GOOGLE_CLIENT_ID`,
   l'admin et le studio sont **fermés** (503/403) : avec Google, l'`auth_basic`
   du studio devient inutile. Passe les variables au conteneur (`GOOGLE_CLIENT_ID`,
-  `GOOGLE_CLIENT_SECRET`, `POKELECTURE_ADMINS`, `POKELECTURE_SESSION_KEY`,
-  `POKELECTURE_URL`) via un `.env` à côté du compose — jamais versionné. Le
+  `GOOGLE_CLIENT_SECRET`, `POKECOLE_ADMINS`, `POKECOLE_SESSION_KEY`,
+  `POKECOLE_URL`) via un `.env` à côté du compose — jamais versionné. Le
   micro exige un contexte sécurisé, ce que HTTPS fournit.
 - Le Pokédex, la progression et les étoiles sont **globaux** : une seule
   sauvegarde, pas de comptes. C'est voulu (un seul enfant), mais ça veut dire que

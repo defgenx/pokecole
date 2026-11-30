@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func serverAt(t *testing.T, upTo string) (*httptest.Server, *progress.Store) {

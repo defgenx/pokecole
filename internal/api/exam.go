@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // Surprise exams: the event waiting on today's map, its grading, and the

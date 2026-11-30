@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // The tablet has no French voice of its own: an audio URL with no file

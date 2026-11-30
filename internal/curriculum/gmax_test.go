@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // Fights against people Téracristallise, the others do not; a boss with a

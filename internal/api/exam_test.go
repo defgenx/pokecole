@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func examServer(t *testing.T) (*httptest.Server, *progress.Store, *curriculum.Curriculum) {

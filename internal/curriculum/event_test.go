@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func TestTowerLadderIndexRoundTrips(t *testing.T) {

@@ -1,26 +1,26 @@
-# Standalone run: Pokélecture on its own, at http://<host>:8080/
+# Standalone run: Pokécole on its own, at http://<host>:8080/
 # To mount it under a path behind an existing site, see deploy/delvecch.io.md.
 
 services:
-  pokelecture:
+  pokecole:
     build: .
-    image: pokelecture:1.0.0
-    container_name: pokelecture
+    image: pokecole:1.0.0
+    container_name: pokecole
     restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      POKELECTURE_BASE: /
-      # Set POKELECTURE_NAME (shell or .env) to name the child; it overrides the
+      POKECOLE_BASE: /
+      # Set POKECOLE_NAME (shell or .env) to name the child; it overrides the
       # savegame at every start. Left empty, the savegame keeps its own name.
-      POKELECTURE_NAME: ${POKELECTURE_NAME:-}
+      POKECOLE_NAME: ${POKECOLE_NAME:-}
       # Google sign-in for /admin and the voice studio (README,
       # « Administration »). Unset GOOGLE_CLIENT_ID: both stay closed.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      POKELECTURE_ADMINS: ${POKELECTURE_ADMINS:-}
-      POKELECTURE_URL: ${POKELECTURE_URL:-}
-      POKELECTURE_SESSION_KEY: ${POKELECTURE_SESSION_KEY:-}
+      POKECOLE_ADMINS: ${POKECOLE_ADMINS:-}
+      POKECOLE_URL: ${POKECOLE_URL:-}
+      POKECOLE_SESSION_KEY: ${POKECOLE_SESSION_KEY:-}
     volumes:
       # The savegame. Keep it, or he starts over at route 1.
       - pokelecture_var:/app/var

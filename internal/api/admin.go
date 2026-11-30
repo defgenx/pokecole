@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 type adminEpisodeView struct {

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // ElevenLabs, the only voice of the track: needs ELEVENLABS_API_KEY and a

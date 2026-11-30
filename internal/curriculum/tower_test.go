@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func towerFloorWords(t *testing.T, c *Curriculum, st progress.State, floor int) []string {

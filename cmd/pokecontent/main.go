@@ -28,8 +28,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 const spriteBase = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon"
@@ -254,7 +254,7 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 	fmt.Printf("  génération de %d fichier(s), %d caractères (reste à faire après : %d) — %s…\n",
 		len(jobs), planned, total-planned, sig)
 
-	tmpDir, err := os.MkdirTemp("", "pokelecture-voice")
+	tmpDir, err := os.MkdirTemp("", "pokecole-voice")
 	if err != nil {
 		return err
 	}

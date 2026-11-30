@@ -97,7 +97,7 @@ func OpenRegistry(varDir, legacyName string) (*Registry, error) {
 		}
 		name := ""
 		if len(files) == 1 {
-			name = legacyName // a lone player keeps honouring -name / POKELECTURE_NAME
+			name = legacyName // a lone player keeps honouring -name / POKECOLE_NAME
 		}
 		st, err := Open(f, name)
 		if err != nil {
@@ -204,7 +204,7 @@ func (r *Registry) Create(name string) (string, error) {
 	var st *Store
 	var err error
 	if r.dir == "" {
-		st, err = Open(filepath.Join(os.TempDir(), "pokelecture-"+id+".json"), name)
+		st, err = Open(filepath.Join(os.TempDir(), "pokecole-"+id+".json"), name)
 	} else {
 		st, err = Open(filepath.Join(r.dir, id+".json"), name)
 	}

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // Surprise exams (data/events.json): an event shows up on the map on random

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // fakeGoogle stands in for Google's token endpoint: it hands back an ID token
@@ -218,7 +218,7 @@ func TestLoginAsksForNothingButWhoYouAre(t *testing.T) {
 	loc, _ := url.Parse(resp.Header.Get("Location"))
 	q := loc.Query()
 	if q.Get("scope") != "openid email" {
-		t.Fatalf("Pokélecture ne doit demander que « openid email », pas %q", q.Get("scope"))
+		t.Fatalf("Pokécole ne doit demander que « openid email », pas %q", q.Get("scope"))
 	}
 	if q.Get("access_type") != "" || strings.Contains(q.Get("scope"), "offline") {
 		t.Fatal("pas d'accès hors ligne : aucun jeton de rafraîchissement ne doit exister")

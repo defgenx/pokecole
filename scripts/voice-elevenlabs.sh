@@ -67,9 +67,9 @@ go run ./cmd/pokecontent prune
 # Same URLs, new voice: the tablet must drop its cached clips — only when
 # something was actually remade.
 if [[ "$(shasum web/audio/voices.json)" != "$before" ]]; then
-	n=$(sed -nE "s/.*const CACHE = 'pokelecture-v([0-9]+)'.*/\1/p" web/sw.js)
-	sed -E -i '' "s/const CACHE = 'pokelecture-v[0-9]+'/const CACHE = 'pokelecture-v$((n + 1))'/" web/sw.js
-	echo "  ✓ $(grep -o "pokelecture-v[0-9]*" web/sw.js) : la tablette rechargera la voix"
+	n=$(sed -nE "s/.*const CACHE = 'pokecole-v([0-9]+)'.*/\1/p" web/sw.js)
+	sed -E -i '' "s/const CACHE = 'pokecole-v[0-9]+'/const CACHE = 'pokecole-v$((n + 1))'/" web/sw.js
+	echo "  ✓ $(grep -o "pokecole-v[0-9]*" web/sw.js) : la tablette rechargera la voix"
 fi
 
 echo

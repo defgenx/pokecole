@@ -102,7 +102,7 @@ function tally() {
   const tab = TABS.find((t) => t[0] === state.tab);
   $('#page-title').textContent = `${tab[1]} ${tab[2]}`;
   $('#tally').textContent = `${state.sum.name} — ${tab[4]}`;
-  document.title = `${tab[2]} · ${state.sum.name} — Pokélecture`;
+  document.title = `${tab[2]} · ${state.sum.name} — Pokécole`;
 }
 
 function tabs() {
@@ -137,7 +137,7 @@ function headTools() {
     title: 'Télécharger tout ce que montre cette page (progression, statistiques) en JSON',
     onclick: () => {
       const blob = new Blob([JSON.stringify(state.sum, null, 2)], { type: 'application/json' });
-      const a = el('a', { href: URL.createObjectURL(blob), download: `pokelecture-${state.sum.name}-${new Date().toISOString().slice(0, 10)}.json` });
+      const a = el('a', { href: URL.createObjectURL(blob), download: `pokecole-${state.sum.name}-${new Date().toISOString().slice(0, 10)}.json` });
       document.body.append(a);
       a.click();
       a.remove();

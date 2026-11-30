@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // Server wires the curriculum, the savegame and the static frontend together.
@@ -32,7 +32,7 @@ type Server struct {
 }
 
 // New returns a Server serving the frontend from webDir, mounted at base
-// ("/" standalone, or e.g. "/pokelecture/" behind a reverse proxy).
+// ("/" standalone, or e.g. "/pokecole/" behind a reverse proxy).
 // New serves a single player's save (tests, tools); NewPlayers serves many.
 func New(cur *curriculum.Curriculum, store *progress.Store, webDir, base string) *Server {
 	return NewPlayers(cur, progress.Single(store), webDir, base)
@@ -51,7 +51,7 @@ func NewPlayers(cur *curriculum.Curriculum, players *progress.Registry, webDir, 
 
 // handlePage serves an HTML page (or the manifest) with the __BASE__ placeholder
 // replaced by the real mount path. This is the whole mechanism that lets the same
-// build run at / locally and under /pokelecture/ in production.
+// build run at / locally and under /pokecole/ in production.
 // parentPages maps each parent page's address to its file: the admin, and
 // the voice studio under it.
 // The studio is a page of the admin: /admin/studio serves the same page,

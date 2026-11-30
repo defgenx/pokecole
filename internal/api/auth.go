@@ -5,7 +5,7 @@ package api
 // child's game is never behind it. Standard library only: the OAuth 2.0
 // authorization-code flow, the ID token taken straight from Google's token
 // endpoint over TLS (so its signature need not be checked, per Google), and a
-// signed session cookie. Only the addresses of POKELECTURE_ADMINS ever get
+// signed session cookie. Only the addresses of POKECOLE_ADMINS ever get
 // in: not configured (no client id), the parent side is closed to everyone.
 // Setup and the reasons: README, « Se connecter avec Google ».
 
@@ -41,7 +41,7 @@ type Auth struct {
 	client   *http.Client
 }
 
-// authScope is everything Pokélecture asks Google for: who you are, your
+// authScope is everything Pokécole asks Google for: who you are, your
 // address. No Gmail, no Drive, no offline access, no refresh token — so
 // nothing this server holds can act on the Google account.
 const authScope = "openid email"
@@ -79,12 +79,12 @@ func NewAuth(clientID, clientSecret, admins, publicURL, sessionKey string) (*Aut
 		}
 		n := normalizeEmail(e)
 		if n == "" || strings.Contains(e, "*") { // no wildcards: a list of real addresses
-			return nil, fmt.Errorf("POKELECTURE_ADMINS : adresse invalide %q (une adresse par élément, séparées par des virgules, sans *)", e)
+			return nil, fmt.Errorf("POKECOLE_ADMINS : adresse invalide %q (une adresse par élément, séparées par des virgules, sans *)", e)
 		}
 		a.Allowed[n] = true
 	}
 	if len(a.Allowed) == 0 {
-		return nil, fmt.Errorf("POKELECTURE_ADMINS est vide : personne ne pourrait se connecter")
+		return nil, fmt.Errorf("POKECOLE_ADMINS est vide : personne ne pourrait se connecter")
 	}
 	if publicURL != "" && !strings.HasSuffix(publicURL, "/") {
 		publicURL += "/"
@@ -94,7 +94,7 @@ func NewAuth(clientID, clientSecret, admins, publicURL, sessionKey string) (*Aut
 	case sessionKey != "" && len(sessionKey) < minSessionKey:
 		// Every visitor gets a signed state cookie: a short key can be cracked
 		// offline from it, and then any session forged.
-		return nil, fmt.Errorf("POKELECTURE_SESSION_KEY trop courte (%d caractères, il en faut %d) : openssl rand -hex 32", len(sessionKey), minSessionKey)
+		return nil, fmt.Errorf("POKECOLE_SESSION_KEY trop courte (%d caractères, il en faut %d) : openssl rand -hex 32", len(sessionKey), minSessionKey)
 	case sessionKey != "":
 		a.key = []byte(sessionKey)
 	default:
@@ -246,7 +246,7 @@ func (s *Server) guard(h http.HandlerFunc) http.HandlerFunc {
 			// No sign-in configured means no allowlist: nobody gets in.
 			if isParentPage(r) {
 				s.authPage(w, http.StatusServiceUnavailable,
-					"L'administration est fermée : configure la connexion Google (GOOGLE_CLIENT_ID et POKELECTURE_ADMINS).", "")
+					"L'administration est fermée : configure la connexion Google (GOOGLE_CLIENT_ID et POKECOLE_ADMINS).", "")
 				return
 			}
 			http.Error(w, "administration fermée : connexion Google non configurée", http.StatusForbidden)
@@ -300,7 +300,7 @@ func (s *Server) sameOrigin(r *http.Request) bool {
 	return strings.EqualFold(u.Host, host)
 }
 
-// scheme: from POKELECTURE_URL when set — then no client-sent header is
+// scheme: from POKECOLE_URL when set — then no client-sent header is
 // trusted — else from the proxy's header or the connection.
 func (s *Server) scheme(r *http.Request) string {
 	if s.auth != nil && s.auth.PublicURL != "" {
@@ -355,7 +355,7 @@ func randomHex(n int) string {
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if s.auth == nil {
 		s.authPage(w, http.StatusServiceUnavailable,
-			"La connexion Google n'est pas configurée (GOOGLE_CLIENT_ID et POKELECTURE_ADMINS).", "")
+			"La connexion Google n'est pas configurée (GOOGLE_CLIENT_ID et POKECOLE_ADMINS).", "")
 		return
 	}
 	state, nonce := randomHex(16), randomHex(16)
@@ -420,9 +420,9 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	email := normalizeEmail(claims.Email)
 	if email == "" || !s.auth.Allowed[email] {
-		log.Printf("connexion refusée : %q (lu %q) n'est pas dans POKELECTURE_ADMINS (%d adresse(s))", claims.Email, email, len(s.auth.Allowed))
+		log.Printf("connexion refusée : %q (lu %q) n'est pas dans POKECOLE_ADMINS (%d adresse(s))", claims.Email, email, len(s.auth.Allowed))
 		s.authPage(w, http.StatusForbidden,
-			"Ce compte Google n'est pas autorisé : ajoute exactement cette adresse à POKELECTURE_ADMINS.", claims.Email)
+			"Ce compte Google n'est pas autorisé : ajoute exactement cette adresse à POKECOLE_ADMINS.", claims.Email)
 		return
 	}
 	http.SetCookie(w, s.cookie(r, sessionCookie, s.auth.issue("session", email, sessionTTL), sessionTTL))
@@ -490,9 +490,9 @@ func (s *Server) signInPage(w http.ResponseWriter, next string) {
 		title = "Studio voix"
 	}
 	fmt.Fprintf(w, `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pokélecture — %[1]s</title>
+<title>Pokécole — %[1]s</title>
 <body style="font-family:system-ui,sans-serif;max-width:30em;margin:14vh auto;padding:0 16px;text-align:center;background:#eef3fb;color:#1a1d24">
-<h1 style="margin-bottom:.2em">Pokélecture</h1>
+<h1 style="margin-bottom:.2em">Pokécole</h1>
 <p style="font-size:1.25em;font-weight:700;margin-top:0">🔒 %[1]s</p>
 <p style="color:#4d5566">Réservé aux parents : connecte-toi avec un compte Google autorisé.</p>
 <p><a href="%[2]sauth/login?next=%[3]s" style="display:inline-flex;gap:10px;align-items:center;padding:14px 24px;background:#fff;color:#1a1d24;border:1px solid #c6ccd6;border-radius:12px;text-decoration:none;font-weight:700;font-size:1.05em;box-shadow:0 2px 6px rgba(0,0,0,.08)">Se connecter avec Google</a></p>
@@ -509,9 +509,9 @@ func (s *Server) authPage(w http.ResponseWriter, code int, msg, email string) {
 		who = "<p><b>" + html.EscapeString(email) + "</b></p>"
 	}
 	fmt.Fprintf(w, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pokélecture — connexion</title>
+<title>Pokécole — connexion</title>
 <body style="font-family:system-ui,sans-serif;max-width:32em;margin:15vh auto;padding:0 16px;text-align:center;background:#eef3fb;color:#1a1d24">
-<h1>Pokélecture</h1><p>%s</p>%s
+<h1>Pokécole</h1><p>%s</p>%s
 <p><a href="%[3]sauth/login" style="display:inline-block;padding:12px 22px;background:#3b4cca;color:#fff;border-radius:12px;text-decoration:none;font-weight:700">Se connecter avec un autre compte Google</a></p>
 <p><a href="%[3]s" style="color:#3b4cca;font-weight:600">← Retour au jeu</a></p>
 </body>`, html.EscapeString(msg), who, s.base)

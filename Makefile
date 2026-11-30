@@ -22,7 +22,7 @@ sprites:
 # .env.local (git-ignored) carries the secrets: ElevenLabs, and the Google
 # sign-in for the parent pages (GOOGLE_CLIENT_ID, …, see README).
 run:
-	@set -a; if [ -f .env.local ]; then . ./.env.local; fi; set +a; go run -tags dev ./cmd/pokelecture -local-admin -name "$(NAME)"
+	@set -a; if [ -f .env.local ]; then . ./.env.local; fi; set +a; go run -tags dev ./cmd/pokecole -local-admin -name "$(NAME)"
 
 # Both builds: the production one (no sign-in bypass) and the dev one.
 test:
@@ -30,7 +30,7 @@ test:
 	go test ./... && go test -tags dev ./internal/api
 
 build:
-	go build -o bin/pokelecture ./cmd/pokelecture
+	go build -o bin/pokecole ./cmd/pokecole
 	go build -o bin/pokecontent ./cmd/pokecontent
 
 # Wipe the savegame and start the progression over.

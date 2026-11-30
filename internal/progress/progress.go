@@ -464,7 +464,7 @@ const DefaultName = "Dresseur"
 
 // Open loads the savegame, creating an empty one if the file does not exist.
 //
-// name is what was configured at startup (-name / POKELECTURE_NAME); the empty
+// name is what was configured at startup (-name / POKECOLE_NAME); the empty
 // string means "not configured". A configured name always wins over the one
 // already in the savegame, so renaming the child is a restart away. It used to
 // apply only when the stored name was empty, which meant the very first run

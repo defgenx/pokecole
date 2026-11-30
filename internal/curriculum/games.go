@@ -3,7 +3,7 @@ package curriculum
 import (
 	"fmt"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // GameUnlocks opens the mini-games one by one along the story: each opens

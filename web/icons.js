@@ -89,7 +89,7 @@ function badgeEl(id, earned, cls) {
   const wrap = document.createElement('span');
   wrap.className = `${cls || 'badge-icon'} ${earned ? 'earned' : 'unearned'}`;
   if (!bd) {
-    console.warn(`[pokelecture] badge inconnu: ${id}`);
+    console.warn(`[pokecole] badge inconnu: ${id}`);
     return wrap;
   }
   wrap.innerHTML =
@@ -103,7 +103,7 @@ function badgeEl(id, earned, cls) {
 function iconEl(name, cls) {
   let ic = ICONS[name];
   if (!ic) {
-    console.warn(`[pokelecture] icône inconnue: ${name}`);
+    console.warn(`[pokecole] icône inconnue: ${name}`);
     ic = ICONS.star;
   }
   const wrap = document.createElement('span');

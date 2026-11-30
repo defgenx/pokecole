@@ -1,4 +1,4 @@
-// Command pokelecture serves the reading game on the home network.
+// Command pokecole serves the reading and maths game on the home network.
 package main
 
 import (
@@ -13,18 +13,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/api"
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/api"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func main() {
-	addr := flag.String("addr", envOr("POKELECTURE_ADDR", ":8080"), "adresse d'écoute")
-	root := flag.String("root", envOr("POKELECTURE_ROOT", "."), "racine du projet (contient data/ et web/)")
+	addr := flag.String("addr", envOr("ADDR", ":8080"), "adresse d'écoute")
+	root := flag.String("root", envOr("ROOT", "."), "racine du projet (contient data/ et web/)")
 	// Empty means "not configured": keep whatever the savegame holds, and fall
 	// back to progress.DefaultName on a fresh one.
-	name := flag.String("name", envOr("POKELECTURE_NAME", ""), "prénom de l'enfant (défaut: celui de la sauvegarde)")
-	base := flag.String("base", envOr("POKELECTURE_BASE", "/"), "chemin de montage, ex. /pokelecture/")
+	name := flag.String("name", envOr("NAME", ""), "prénom de l'enfant (défaut: celui de la sauvegarde)")
+	base := flag.String("base", envOr("BASE", "/"), "chemin de montage, ex. /pokecole/")
 	// Only a dev build (-tags dev, `make run`) knows this flag; the production
 	// build rejects it. A flag, not an env var: an env_file can never set it.
 	localAdmin := new(bool)
@@ -47,7 +47,7 @@ func main() {
 	}
 
 	// One save per player in var/players/; a save from before players becomes
-	// the first one (-name / POKELECTURE_NAME applies while there is only one).
+	// the first one (-name / POKECOLE_NAME applies while there is only one).
 	players, err := progress.OpenRegistry(filepath.Join(*root, "var"), *name)
 	if err != nil {
 		log.Fatal(err)
@@ -56,22 +56,22 @@ func main() {
 	// Google sign-in for the parent pages (admin, voice studio): on as soon
 	// as a client id is set. README, « Administration ».
 	auth, err := api.NewAuth(os.Getenv("GOOGLE_CLIENT_ID"), os.Getenv("GOOGLE_CLIENT_SECRET"),
-		os.Getenv("POKELECTURE_ADMINS"), os.Getenv("POKELECTURE_URL"), os.Getenv("POKELECTURE_SESSION_KEY"))
+		env("ADMINS"), env("URL"), env("SESSION_KEY"))
 	if err != nil {
 		log.Fatalf("connexion Google : %v", err)
 	}
 	switch {
 	case auth == nil:
-		log.Printf("admin et studio voix FERMÉS : définis GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET et POKELECTURE_ADMINS pour y accéder")
-	case os.Getenv("POKELECTURE_SESSION_KEY") == "":
-		log.Printf("connexion Google active (%d adresse(s)) — POKELECTURE_SESSION_KEY vide : reconnexion à chaque redémarrage", len(auth.Allowed))
+		log.Printf("admin et studio voix FERMÉS : définis GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET et POKECOLE_ADMINS pour y accéder")
+	case env("SESSION_KEY") == "":
+		log.Printf("connexion Google active (%d adresse(s)) — POKECOLE_SESSION_KEY vide : reconnexion à chaque redémarrage", len(auth.Allowed))
 	default:
 		log.Printf("connexion Google active (%d adresse(s) autorisée(s))", len(auth.Allowed))
 	}
 
 	if *localAdmin {
-		if u := os.Getenv("POKELECTURE_URL"); u != "" && !isLocalURL(u) {
-			log.Fatalf("-local-admin refusé : POKELECTURE_URL (%q) n'est pas une adresse locale — c'est un serveur en ligne", u)
+		if u := env("URL"); u != "" && !isLocalURL(u) {
+			log.Fatalf("-local-admin refusé : POKECOLE_URL (%q) n'est pas une adresse locale — c'est un serveur en ligne", u)
 		}
 		if _, err := os.Stat("/.dockerenv"); err == nil {
 			log.Fatalf("-local-admin refusé dans un conteneur")
@@ -85,7 +85,7 @@ func main() {
 	handler := app.Routes()
 
 	// Mounted under a sub-path, strip it before the app's own mux sees the
-	// request. Go's ServeMux also redirects /pokelecture → /pokelecture/ for us,
+	// request. Go's ServeMux also redirects /pokecole → /pokecole/ for us,
 	// which is what makes the relative URLs resolve correctly.
 	if mount != "/" {
 		outer := http.NewServeMux()
@@ -99,7 +99,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	fmt.Printf("\n  Pokélecture — %s, %d épisode(s), %d pokémon (monté sur %s)\n",
+	fmt.Printf("\n  Pokécole — %s, %d épisode(s), %d pokémon (monté sur %s)\n",
 		playerNames(players), len(cur.Episodes), len(cur.Pokemon), mount)
 	for _, u := range urls(*addr) {
 		fmt.Printf("  ▸ %s%s\n", u, strings.TrimPrefix(mount, "/"))
@@ -112,14 +112,23 @@ func main() {
 	_ = os.Stdout.Sync()
 }
 
-func envOr(key, def string) string {
-	if v := os.Getenv(key); v != "" {
+// env reads POKECOLE_<name>, or the POKELECTURE_<name> spelling a deployment
+// from before the rename still sets.
+func env(name string) string {
+	if v := os.Getenv("POKECOLE_" + name); v != "" {
+		return v
+	}
+	return os.Getenv("POKELECTURE_" + name)
+}
+
+func envOr(name, def string) string {
+	if v := env(name); v != "" {
 		return v
 	}
 	return def
 }
 
-// normalizeBase turns "", "pokelecture", "/pokelecture" all into "/pokelecture/".
+// normalizeBase turns "", "pokecole", "/pokecole" all into "/pokecole/".
 // Every relative URL in the frontend resolves against this, so it has to end in a
 // slash or the last path segment would be dropped.
 func normalizeBase(b string) string {
@@ -175,7 +184,7 @@ func playerNames(r *progress.Registry) string {
 	return strings.Join(names, ", ")
 }
 
-// isLocalURL: a POKELECTURE_URL on this computer (http://localhost:8080/…).
+// isLocalURL: a POKECOLE_URL on this computer (http://localhost:8080/…).
 func isLocalURL(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil {

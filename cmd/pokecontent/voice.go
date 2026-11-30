@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/adelvecchio/pokelecture/internal/speech"
+	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
 // The whole voice track is ElevenLabs, one voice (Jeanne by default, see

@@ -10,12 +10,12 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
 	"net/http"
 	"strings"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 const (

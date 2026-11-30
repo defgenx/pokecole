@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
 )
 
 // Game tickets: Memory and La chasse cost one; reading earns them (a route,

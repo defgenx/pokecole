@@ -1,6 +1,6 @@
 'use strict';
 
-/* Pokélecture — frontend.
+/* Pokécole — frontend.
    No build step and no framework on purpose: the whole point is that a content
    change at 22h is visible on the tablet at 22h01. */
 

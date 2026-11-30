@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // The child cannot read: every sentence the frontend shows as an instruction

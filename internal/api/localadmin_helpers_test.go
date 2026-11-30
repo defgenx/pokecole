@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/adelvecchio/pokelecture/internal/curriculum"
-	"github.com/adelvecchio/pokelecture/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // localAdminApp serves a test app; key is its -local-admin key ("" when off
