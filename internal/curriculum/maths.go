@@ -1,0 +1,971 @@
+package curriculum
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/adelvecchio/pokecole/internal/progress"
+	"github.com/adelvecchio/pokecole/internal/speech"
+)
+
+// The calcul adventure (README « Le monde du calcul »): a second course next
+// to the reading one, data/maths/*.json. A maths episode declares skills, not
+// questions — the questions are drawn at every session.
+
+// SubjectMaths marks an episode of the calcul adventure.
+const SubjectMaths = "calcul"
+
+// Skill is one kind of exercise and the numbers it may use. Which fields
+// matter depends on Kind — see the mathKinds table and README.
+type Skill struct {
+	Kind string `json:"kind"`
+	// Min, Max bound the numbers in play (the total for an addition, the
+	// starting number for a subtraction).
+	Min int `json:"min,omitempty"`
+	Max int `json:"max,omitempty"`
+	// Step keeps every number on a grid: 10 for whole tens, 100 for hundreds.
+	Step int `json:"step,omitempty"`
+	// BMax caps the second operand: 34 + 5 rather than 34 + 25.
+	BMax int `json:"b_max,omitempty"`
+	// To is a complement's target: 3 + ? = 10.
+	To int `json:"to,omitempty"`
+	// Back counts a sequence down instead of up.
+	Back bool `json:"back,omitempty"`
+	// Tables are the multiplication tables (the divisors, for a division).
+	Tables []int `json:"tables,omitempty"`
+	// Numbers is a fixed list to draw from. Required above 100 for the kinds
+	// that say the number aloud: each one is a voice clip.
+	Numbers []int `json:"numbers,omitempty"`
+}
+
+// Problem is a short word problem, read aloud to the child.
+type Problem struct {
+	Text    string `json:"text"`
+	Answer  int    `json:"answer"`
+	Pokemon int    `json:"pokemon,omitempty"`
+}
+
+// MathQ is what a maths question draws besides its answer tiles.
+type MathQ struct {
+	// Show is the written question: "3 + 2 = ?".
+	Show string `json:"show,omitempty"`
+	// Count Pokémon (Sprite) to count.
+	Count  int    `json:"count,omitempty"`
+	Sprite string `json:"sprite,omitempty"`
+	// Blocks are base-ten blocks: thousands, hundreds, tens, units.
+	Blocks []int `json:"blocks,omitempty"`
+	// Seq is a number sequence with one "?" hole.
+	Seq []string `json:"seq,omitempty"`
+	// Listen: the question is only heard (the item's audio).
+	Listen bool `json:"listen,omitempty"`
+	// Say are the clips chained once the answer is found: "trois plus deux
+	// égale cinq". Empty when a number has no clip.
+	Say []string `json:"say,omitempty"`
+}
+
+// mathKind describes one Skill.Kind.
+type mathKind struct {
+	title, instruction string
+	gen                func(c *Curriculum, s Skill) (question, bool)
+}
+
+// Voice lines of the calcul adventure. The operators are respelled for the
+// voice: a bare "plus" is read /ply/.
+const (
+	MathPlus   = "plusse"
+	MathMinus  = "moins"
+	MathTimes  = "fois"
+	MathDiv    = "divisé par"
+	MathEquals = "égale"
+
+	MathFightHint  = "Trouve le bon résultat pour lancer l'attaque !"
+	MathReviewHint = "On révise ! Trouve le bon résultat."
+	MathProblem    = "Écoute le problème, puis touche la réponse."
+	MathWorldIn    = "Bienvenue dans le monde du calcul !"
+	MathWorldOut   = "Retour au monde de la lecture !"
+	MathAlmost     = "Presque ! Compte encore."
+	MathRouteWhere = "Il t'attend sur une route du monde du calcul !"
+	MathArenaWhere = "Il t'attend dans une arène du monde du calcul !"
+)
+
+var mathKinds = map[string]mathKind{
+	"compte":         {"Compte", "Compte les Pokémon, puis touche le bon nombre.", genCompte},
+	"nombre":         {"Écoute le nombre", "Écoute le nombre, puis touche-le.", genNombre},
+	"grand":          {"Le plus grand", "Touche le plus grand nombre.", genGrand},
+	"petit":          {"Le plus petit", "Touche le plus petit nombre.", genPetit},
+	"suite":          {"La suite", "Quel nombre manque ? Touche-le.", genSuite},
+	"addition":       {"L'addition", "Calcule l'addition, puis touche le résultat.", genAddition},
+	"soustraction":   {"La soustraction", "Calcule la soustraction, puis touche le résultat.", genSoustraction},
+	"complement":     {"Le nombre caché", "Trouve le nombre qui manque.", genComplement},
+	"double":         {"Les doubles", "Calcule le double, puis touche le résultat.", genDouble},
+	"moitie":         {"Les moitiés", "Trouve la moitié du nombre.", genMoitie},
+	"dizaines":       {"Dizaines et unités", "Compte les barres et les cubes. Quel nombre est-ce ?", genDizaines},
+	"multiplication": {"La multiplication", "Calcule la multiplication, puis touche le résultat.", genMultiplication},
+	"division":       {"La division", "Calcule la division, puis touche le résultat.", genDivision},
+}
+
+func init() {
+	kinds := make([]string, 0, len(mathKinds))
+	for k := range mathKinds {
+		kinds = append(kinds, k)
+	}
+	sort.Strings(kinds) // a stable order: the voice plan lists them the same every run
+	for _, k := range kinds {
+		UIPhrases = append(UIPhrases, mathKinds[k].instruction)
+	}
+	UIPhrases = append(UIPhrases, MathFightHint, MathReviewHint, MathProblem, MathWorldIn, MathWorldOut, MathAlmost)
+}
+
+// question is one drawn question, before it becomes an Item.
+type question struct {
+	id     string // review key, "add:3+2"
+	answer int
+	near   []int // plausible wrong answers, most tempting first
+	q      MathQ
+	say    []any  // the read-back: ints are numbers, strings operator words
+	audio  string // what is heard (a number dictation, a problem)
+	prompt string
+	// tiles replaces the usual answer tiles (a comparison shows its numbers).
+	tiles []int
+}
+
+// loadMaths reads data/maths/*.json. A missing folder is a game without the
+// calcul adventure, not an error.
+func (c *Curriculum) loadMaths(dir string) error {
+	files, err := filepath.Glob(filepath.Join(dir, "maths", "*.json"))
+	if err != nil {
+		return err
+	}
+	sort.Strings(files)
+	for _, f := range files {
+		var ep Episode
+		if err := readJSON(f, &ep); err != nil {
+			return err
+		}
+		ep.Subject = SubjectMaths
+		c.Maths = append(c.Maths, ep)
+	}
+	c.mathNumbers = map[int]bool{}
+	for h := 200; h <= 1000; h += 100 {
+		c.mathNumbers[h] = true
+	}
+	for t := 2000; t <= 10000; t += 1000 {
+		c.mathNumbers[t] = true
+	}
+	for i := range c.Maths {
+		c.byID[c.Maths[i].ID] = &c.Maths[i]
+		for _, s := range c.Maths[i].Skills {
+			for _, n := range s.Numbers {
+				c.mathNumbers[n] = true
+			}
+		}
+	}
+	return nil
+}
+
+// AllEpisodes is both courses: reading first, then calcul.
+func (c *Curriculum) AllEpisodes() []Episode {
+	return append(append([]Episode(nil), c.Episodes...), c.Maths...)
+}
+
+// MathIndex is the position of a calcul episode in its course, or -1.
+func (c *Curriculum) MathIndex(id string) int {
+	for i, ep := range c.Maths {
+		if ep.ID == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// speakable reports whether the voice has a clip for n.
+func (c *Curriculum) speakable(n int) bool {
+	return n >= 0 && (n <= 100 || c.mathNumbers[n])
+}
+
+func numberURL(n int) string { return speech.URL(NumberWords(n), speech.StyleWord) }
+
+// sayURLs turns a read-back into clips, nil if a number has none.
+func (c *Curriculum) sayURLs(parts []any) []string {
+	var out []string
+	for _, p := range parts {
+		switch v := p.(type) {
+		case int:
+			if !c.speakable(v) {
+				return nil
+			}
+			out = append(out, numberURL(v))
+		case string:
+			out = append(out, speech.URL(v, speech.StyleWord))
+		}
+	}
+	return out
+}
+
+// voiced is a calcul line as the voice must say it: each Pokémon name
+// replaced by its respelling ("Regice" → its say_as), the way its own name
+// clip is made. The screen keeps the real spelling.
+func (c *Curriculum) voiced(text string) string {
+	if c.respell == nil {
+		var pairs []string
+		ids := append([]int(nil), c.PokemonOrder...)
+		sort.Slice(ids, func(i, j int) bool { return len(c.Pokemon[ids[i]].Name) > len(c.Pokemon[ids[j]].Name) })
+		for _, id := range ids {
+			if p := c.Pokemon[id]; p.SayAs != "" {
+				pairs = append(pairs, p.Name, p.SayAs)
+			}
+		}
+		c.respell = strings.NewReplacer(pairs...)
+	}
+	return c.respell.Replace(text)
+}
+
+/* ------------------------------------------------------------ generators --- */
+
+func (s Skill) step() int { return max(1, s.Step) }
+
+// lo is the smallest number in play: Min, or one step.
+func (s Skill) lo() int { return max(s.Min, s.step()) }
+
+// pick draws a multiple of the skill's step in [lo, hi]; ok is false when
+// the range is empty.
+func (s Skill) pick(lo, hi int) (int, bool) {
+	st := s.step()
+	lo = (lo + st - 1) / st * st
+	hi = hi / st * st
+	if hi < lo {
+		return 0, false
+	}
+	return lo + st*rand.IntN((hi-lo)/st+1), true
+}
+
+// from draws from Numbers when the skill lists them, else from [Min, Max].
+func (s Skill) from() (int, bool) {
+	if len(s.Numbers) > 0 {
+		return s.Numbers[rand.IntN(len(s.Numbers))], true
+	}
+	return s.pick(s.Min, s.Max)
+}
+
+func genCompte(c *Curriculum, s Skill) (question, bool) {
+	n, ok := s.pick(max(1, s.Min), s.Max)
+	if !ok {
+		return question{}, false
+	}
+	mon := c.PokemonOrder[rand.IntN(len(c.PokemonOrder))]
+	return question{
+		id: fmt.Sprintf("cpt:%d", n), answer: n, near: []int{n + 1, n - 1, n + 2, n - 2},
+		q:   MathQ{Count: n, Sprite: fmt.Sprintf("sprites/art/%d.png", mon)},
+		say: []any{n},
+	}, true
+}
+
+func genNombre(c *Curriculum, s Skill) (question, bool) {
+	n, ok := s.from()
+	if !ok || !c.speakable(n) {
+		return question{}, false
+	}
+	return question{
+		id: fmt.Sprintf("nb:%d", n), answer: n, near: lookAlikeNumbers(n),
+		q: MathQ{Listen: true}, audio: numberURL(n), prompt: Digits(n),
+	}, true
+}
+
+// lookAlikeNumbers are the numbers a child confuses with n: its digits
+// swapped (34/43), the sixties and seventies (64/74), a neighbour.
+func lookAlikeNumbers(n int) []int {
+	var out []int
+	d := strconv.Itoa(n)
+	if len(d) >= 2 {
+		r := []byte(d)
+		r[len(r)-1], r[len(r)-2] = r[len(r)-2], r[len(r)-1]
+		if sw, _ := strconv.Atoi(string(r)); len(strconv.Itoa(sw)) == len(d) {
+			out = append(out, sw)
+		}
+	}
+	switch tens := n / 10 % 10; tens {
+	case 6, 8:
+		out = append(out, n+10)
+	case 7, 9:
+		out = append(out, n-10)
+	}
+	if n >= 100 {
+		out = append(out, n+100, n-100, n+10, n-10)
+	}
+	if n >= 10 {
+		out = append(out, n+10, n-10)
+	}
+	return append(out, n+1, n-1, n+2)
+}
+
+func genGrand(c *Curriculum, s Skill) (question, bool) { return genCompare(s, true) }
+func genPetit(c *Curriculum, s Skill) (question, bool) { return genCompare(s, false) }
+
+// genCompare shows two numbers up to 10, three beyond, and at least one
+// look-alike of the first so the size of the number has to be read.
+func genCompare(s Skill, biggest bool) (question, bool) {
+	a, ok := s.from()
+	if !ok {
+		return question{}, false
+	}
+	want := 3
+	if s.Max <= 10 && len(s.Numbers) == 0 {
+		want = 2
+	}
+	hi := s.Max
+	for _, n := range s.Numbers {
+		hi = max(hi, n)
+	}
+	tiles := []int{a}
+	has := func(n int) bool {
+		for _, t := range tiles {
+			if t == n {
+				return true
+			}
+		}
+		return false
+	}
+	for _, n := range lookAlikeNumbers(a) {
+		if len(tiles) < 2 && n >= s.Min && n <= hi && n >= 0 && !has(n) && a >= 10 {
+			tiles = append(tiles, n)
+		}
+	}
+	for tries := 0; len(tiles) < want && tries < 40; tries++ {
+		if n, ok := s.from(); ok && !has(n) {
+			tiles = append(tiles, n)
+		}
+	}
+	if len(tiles) < 2 {
+		return question{}, false
+	}
+	ans := tiles[0]
+	for _, t := range tiles {
+		if (biggest && t > ans) || (!biggest && t < ans) {
+			ans = t
+		}
+	}
+	sorted := append([]int(nil), tiles...)
+	sort.Ints(sorted)
+	kind := "max"
+	if !biggest {
+		kind = "min"
+	}
+	rand.Shuffle(len(tiles), func(i, j int) { tiles[i], tiles[j] = tiles[j], tiles[i] })
+	return question{
+		id:     "cmp:" + kind + strings.Trim(strings.ReplaceAll(fmt.Sprint(sorted), " ", ","), "[]"),
+		answer: ans, tiles: tiles, say: []any{ans},
+	}, true
+}
+
+func genSuite(c *Curriculum, s Skill) (question, bool) {
+	const length = 4
+	st := s.step()
+	start, ok := s.pick(s.Min, s.Max-(length-1)*st)
+	if !ok {
+		return question{}, false
+	}
+	hole := rand.IntN(length)
+	seq := make([]string, length)
+	nums := make([]int, length)
+	for i := range length {
+		n := start + i*st
+		if s.Back {
+			n = start + (length-1-i)*st
+		}
+		nums[i] = n
+		seq[i] = Digits(n)
+	}
+	ans := nums[hole]
+	seq[hole] = "?"
+	return question{
+		id:     fmt.Sprintf("suite:%d,%d,%d", nums[0], nums[1], hole),
+		answer: ans, near: []int{ans + st, ans - st, ans + 1, ans - 1, ans + 2*st},
+		q: MathQ{Seq: seq}, say: []any{ans},
+	}, true
+}
+
+// around lists the tempting wrong answers next to n on a grid of st: one and
+// two steps away, then ten steps (a slip of a whole ten, a whole hundred).
+func around(n, st int) []int {
+	return []int{n + st, n - st, n + 10*st, n - 10*st, n + 2*st, n - 2*st}
+}
+
+// grid is the largest power of ten dividing n: 1 for 37, 100 for 5 400.
+func grid(n int) int {
+	g := 1
+	for n > 0 && n%(g*10) == 0 && g < 1000 {
+		g *= 10
+	}
+	return g
+}
+
+func genAddition(c *Curriculum, s Skill) (question, bool) {
+	lo := s.lo()
+	a, ok := s.pick(lo, s.Max-lo)
+	if !ok {
+		return question{}, false
+	}
+	hi := s.Max - a
+	if s.BMax > 0 {
+		hi = min(hi, s.BMax)
+	}
+	b, ok := s.pick(s.step(), hi)
+	if !ok {
+		return question{}, false
+	}
+	if s.BMax == 0 && rand.IntN(2) == 0 {
+		a, b = b, a
+	}
+	sum := a + b
+	return question{
+		id: fmt.Sprintf("add:%d+%d", a, b), answer: sum,
+		near: append(around(sum, s.step()), max(a, b)-min(a, b)),
+		q:    MathQ{Show: fmt.Sprintf("%s + %s = ?", Digits(a), Digits(b))},
+		say:  []any{a, MathPlus, b, MathEquals, sum},
+	}, true
+}
+
+func genSoustraction(c *Curriculum, s Skill) (question, bool) {
+	a, ok := s.pick(max(s.lo(), 2*s.step()), s.Max)
+	if !ok {
+		return question{}, false
+	}
+	hi := a
+	if s.BMax > 0 {
+		hi = min(hi, s.BMax)
+	}
+	b, ok := s.pick(s.step(), hi)
+	if !ok {
+		return question{}, false
+	}
+	d := a - b
+	return question{
+		id: fmt.Sprintf("sub:%d-%d", a, b), answer: d,
+		near: append(around(d, s.step()), a+b),
+		q:    MathQ{Show: fmt.Sprintf("%s − %s = ?", Digits(a), Digits(b))},
+		say:  []any{a, MathMinus, b, MathEquals, d},
+	}, true
+}
+
+func genComplement(c *Curriculum, s Skill) (question, bool) {
+	st := s.step()
+	a, ok := s.pick(max(s.Min, st), s.To-st)
+	if !ok {
+		return question{}, false
+	}
+	d := s.To - a
+	return question{
+		id: fmt.Sprintf("cpl:%d>%d", a, s.To), answer: d,
+		near: append(around(d, st), a),
+		q:    MathQ{Show: fmt.Sprintf("%s + ? = %s", Digits(a), Digits(s.To))},
+		say:  []any{a, MathPlus, d, MathEquals, s.To},
+	}, true
+}
+
+func genDouble(c *Curriculum, s Skill) (question, bool) {
+	n, ok := s.pick(s.lo(), s.Max)
+	if !ok {
+		return question{}, false
+	}
+	return question{
+		id: fmt.Sprintf("dbl:%d", n), answer: 2 * n,
+		near: []int{2*n + 1, 2*n - 1, 2*n + 2, 2*n - 2, n + 1, 2*n + 10},
+		q:    MathQ{Show: fmt.Sprintf("%s + %s = ?", Digits(n), Digits(n))},
+		say:  []any{n, MathPlus, n, MathEquals, 2 * n},
+	}, true
+}
+
+func genMoitie(c *Curriculum, s Skill) (question, bool) {
+	h, ok := s.pick(s.lo(), s.Max/2)
+	if !ok {
+		return question{}, false
+	}
+	n := 2 * h
+	return question{
+		id: fmt.Sprintf("moit:%d", n), answer: h,
+		near: []int{h + 1, h - 1, h + 2, n, h + 10, h - 2},
+		q:    MathQ{Show: fmt.Sprintf("moitié de %s = ?", Digits(n))},
+		say:  []any{h, MathPlus, h, MathEquals, n},
+	}, true
+}
+
+func genDizaines(c *Curriculum, s Skill) (question, bool) {
+	n, ok := s.from()
+	if !ok || n > 9999 {
+		return question{}, false
+	}
+	return question{
+		id: fmt.Sprintf("diz:%d", n), answer: n, near: lookAlikeNumbers(n),
+		q:   MathQ{Blocks: []int{n / 1000, n / 100 % 10, n / 10 % 10, n % 10}},
+		say: []any{n},
+	}, true
+}
+
+func genMultiplication(c *Curriculum, s Skill) (question, bool) {
+	if len(s.Tables) == 0 {
+		return question{}, false
+	}
+	t := s.Tables[rand.IntN(len(s.Tables))]
+	k, ok := s.pick(max(1, s.Min), max(10, s.Max))
+	if !ok {
+		return question{}, false
+	}
+	a, b := t, k
+	if rand.IntN(2) == 0 {
+		a, b = k, t
+	}
+	p := t * k
+	return question{
+		id: fmt.Sprintf("mul:%dx%d", t, k), answer: p,
+		near: []int{t * (k + 1), t * (k - 1), p + 1, t + k, p - 1, p + 10, p - 10},
+		q:    MathQ{Show: fmt.Sprintf("%s × %s = ?", Digits(a), Digits(b))},
+		say:  []any{a, MathTimes, b, MathEquals, p},
+	}, true
+}
+
+func genDivision(c *Curriculum, s Skill) (question, bool) {
+	if len(s.Tables) == 0 {
+		return question{}, false
+	}
+	t := s.Tables[rand.IntN(len(s.Tables))]
+	k, ok := s.pick(max(1, s.Min), max(10, s.Max))
+	if !ok {
+		return question{}, false
+	}
+	n := t * k
+	return question{
+		id: fmt.Sprintf("div:%d/%d", n, t), answer: k,
+		near: []int{k + 1, k - 1, k + 2, t, k - 2, k + 10},
+		q:    MathQ{Show: fmt.Sprintf("%s ÷ %s = ?", Digits(n), Digits(t))},
+		say:  []any{n, MathDiv, t, MathEquals, k},
+	}, true
+}
+
+/* ------------------------------------------------------------------ items --- */
+
+// mathChoices is how many answer tiles a level shows.
+func mathChoices(level string) int {
+	if level == "CP" {
+		return 3
+	}
+	return 4
+}
+
+// item turns a drawn question into what the client plays.
+func (c *Curriculum) mathItem(q question, nChoices int) Item {
+	values := q.tiles
+	if values == nil {
+		values = []int{q.answer}
+		seen := map[int]bool{q.answer: true}
+		add := func(n int) {
+			if n >= 0 && !seen[n] && len(values) < nChoices {
+				seen[n] = true
+				values = append(values, n)
+			}
+		}
+		// The two most tempting mistakes, then a draw among the others.
+		for i, n := range q.near {
+			if i < 2 {
+				add(n)
+			}
+		}
+		rest := append([]int(nil), q.near...)
+		rand.Shuffle(len(rest), func(i, j int) { rest[i], rest[j] = rest[j], rest[i] })
+		for _, n := range rest {
+			add(n)
+		}
+		for n := q.answer + 3; len(values) < nChoices; n++ {
+			add(n)
+		}
+		rand.Shuffle(len(values), func(i, j int) { values[i], values[j] = values[j], values[i] })
+	}
+	it := Item{ID: q.id, Prompt: q.prompt, Audio: q.audio, Math: &q.q}
+	it.Math.Say = c.sayURLs(q.say)
+	for _, v := range values {
+		it.Choices = append(it.Choices, Choice{Label: Digits(v), Correct: v == q.answer})
+	}
+	return it
+}
+
+// draw makes up to n different questions of one skill.
+func (c *Curriculum) draw(s Skill, n int) []question {
+	k, ok := mathKinds[s.Kind]
+	if !ok {
+		return nil
+	}
+	var out []question
+	seen := map[string]bool{}
+	for tries := 0; len(out) < n && tries < 60*n; tries++ {
+		q, ok := k.gen(c, s)
+		if !ok || seen[q.id] || q.answer < 0 {
+			continue
+		}
+		seen[q.id] = true
+		out = append(out, q)
+	}
+	return out
+}
+
+func (c *Curriculum) problemItem(ep *Episode, i int, nChoices int) Item {
+	p := ep.Problems[i]
+	q := question{
+		id: fmt.Sprintf("pb:%s-%d", ep.ID, i+1), answer: p.Answer,
+		near:   around(p.Answer, grid(p.Answer)),
+		audio:  speech.URL(c.voiced(p.Text), speech.StyleNormal),
+		prompt: p.Text, say: []any{p.Answer},
+		q: MathQ{Listen: true},
+	}
+	it := c.mathItem(q, nChoices)
+	if p.Pokemon != 0 {
+		it.Sprite = fmt.Sprintf("sprites/art/%d.png", p.Pokemon)
+	}
+	return it
+}
+
+/* ---------------------------------------------------------------- session --- */
+
+const (
+	mathItems        = 5 // questions per skill screen
+	mathArenaItems   = 4
+	mathArenaSkills  = 4
+	mathReview       = 4
+	mathProblemsShow = 2
+)
+
+// mathSkills is what an episode practises: its own skills, or for an arena
+// (which declares none) those of the routes since the arena before it.
+func (c *Curriculum) mathSkills(ep *Episode) []Skill {
+	if len(ep.Skills) > 0 || !ep.Legendary {
+		return ep.Skills
+	}
+	idx := c.MathIndex(ep.ID)
+	var out []Skill
+	for i := idx - 1; i >= 0 && !c.Maths[i].Legendary; i-- {
+		out = append(c.Maths[i].Skills, out...)
+	}
+	return out
+}
+
+// mathReviewItems brings back the due calculation facts of earlier sessions,
+// weakest box first. Only facts whose question can be rebuilt from its key.
+func (c *Curriculum) mathReviewItems(ep *Episode, st progress.State, now time.Time) []Item {
+	var ids []string
+	for id, rec := range st.Items {
+		if rec.Due(now) && rec.Box < 3 && !strings.HasPrefix(id, "pb:") {
+			if _, ok := c.questionOf(id); ok {
+				ids = append(ids, id)
+			}
+		}
+	}
+	sort.Strings(ids)
+	rand.Shuffle(len(ids), func(i, j int) { ids[i], ids[j] = ids[j], ids[i] })
+	sort.SliceStable(ids, func(i, j int) bool { return st.Items[ids[i]].Box < st.Items[ids[j]].Box })
+	var out []Item
+	for _, id := range ids {
+		if len(out) == mathReview {
+			break
+		}
+		q, _ := c.questionOf(id)
+		out = append(out, c.mathItem(q, mathChoices(ep.Level)))
+	}
+	return out
+}
+
+// questionOf rebuilds a calculation from its review key ("add:3+2").
+func (c *Curriculum) questionOf(id string) (question, bool) {
+	kind, rest, _ := strings.Cut(id, ":")
+	var a, b int
+	scan := func(format string) bool {
+		n, err := fmt.Sscanf(rest, format, &a, &b)
+		return err == nil && n == 2
+	}
+	switch kind {
+	case "add":
+		if scan("%d+%d") {
+			sum := a + b
+			return question{id: id, answer: sum,
+				near: []int{sum + 1, sum - 1, sum + 10, sum - 10, sum + 2},
+				q:    MathQ{Show: fmt.Sprintf("%s + %s = ?", Digits(a), Digits(b))},
+				say:  []any{a, MathPlus, b, MathEquals, sum}}, true
+		}
+	case "sub":
+		if scan("%d-%d") && a >= b {
+			d := a - b
+			return question{id: id, answer: d,
+				near: []int{d + 1, d - 1, d + 10, a + b, d + 2},
+				q:    MathQ{Show: fmt.Sprintf("%s − %s = ?", Digits(a), Digits(b))},
+				say:  []any{a, MathMinus, b, MathEquals, d}}, true
+		}
+	case "mul":
+		if scan("%dx%d") {
+			p := a * b
+			return question{id: id, answer: p,
+				near: []int{a * (b + 1), a * (b - 1), p + 1, a + b, p - 1},
+				q:    MathQ{Show: fmt.Sprintf("%s × %s = ?", Digits(a), Digits(b))},
+				say:  []any{a, MathTimes, b, MathEquals, p}}, true
+		}
+	case "div":
+		if scan("%d/%d") && b > 0 && a%b == 0 {
+			k := a / b
+			return question{id: id, answer: k,
+				near: []int{k + 1, k - 1, k + 2, b, k - 2},
+				q:    MathQ{Show: fmt.Sprintf("%s ÷ %s = ?", Digits(a), Digits(b))},
+				say:  []any{a, MathDiv, b, MathEquals, k}}, true
+		}
+	case "cpl":
+		if scan("%d>%d") && b > a {
+			d := b - a
+			return question{id: id, answer: d,
+				near: []int{d + 1, d - 1, a, d + 10, d + 2},
+				q:    MathQ{Show: fmt.Sprintf("%s + ? = %s", Digits(a), Digits(b))},
+				say:  []any{a, MathPlus, d, MathEquals, b}}, true
+		}
+	}
+	return question{}, false
+}
+
+// BuildMathSession turns a calcul episode into its screens: the story, a
+// warm-up of due facts, one screen per skill, the problems, the fight, the
+// catch and the badge.
+func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.Time) Session {
+	nChoices := mathChoices(ep.Level)
+	s := Session{
+		EpisodeID:     ep.ID,
+		Route:         ep.Route,
+		Title:         ep.Title,
+		RewardPokemon: ep.RewardPokemon,
+		Legendary:     ep.Legendary,
+		Lives:         st.Settings.BattleLives,
+		UI:            UIAudio(),
+	}
+	if ep.Story != "" {
+		s.Activities = append(s.Activities, Activity{
+			Kind: "story", Title: ep.Title, Text: ep.Story,
+			Audio: speech.URL(c.voiced(ep.Story), speech.StyleNormal),
+			Peek:  c.TowerPeek(st, now),
+		})
+	}
+	if items := c.mathReviewItems(ep, st, now); len(items) > 0 && c.MathIndex(ep.ID) > 0 {
+		s.Activities = append(s.Activities, Activity{
+			Kind: "calcul", Title: "Échauffement", Instruction: MathReviewHint, Items: items,
+		})
+	}
+
+	skills := c.mathSkills(ep)
+	per := mathItems
+	if ep.Legendary {
+		// An arena reviews a whole region: fewer questions on more skills.
+		rand.Shuffle(len(skills), func(i, j int) { skills[i], skills[j] = skills[j], skills[i] })
+		seen := map[string]bool{}
+		var kept []Skill
+		for _, sk := range skills {
+			if !seen[sk.Kind] && len(kept) < mathArenaSkills {
+				seen[sk.Kind] = true
+				kept = append(kept, sk)
+			}
+		}
+		skills, per = kept, mathArenaItems
+	}
+	var pool []question
+	for _, sk := range skills {
+		qs := c.draw(sk, per)
+		if len(qs) == 0 {
+			continue
+		}
+		k := mathKinds[sk.Kind]
+		act := Activity{Kind: "calcul", Title: k.title, Instruction: k.instruction}
+		for _, q := range qs {
+			act.Items = append(act.Items, c.mathItem(q, nChoices))
+		}
+		s.Activities = append(s.Activities, act)
+		// A comparison needs its own instruction (the biggest? the smallest?):
+		// the fight, which has one line for every round, leaves it out.
+		if sk.Kind != "grand" && sk.Kind != "petit" {
+			pool = append(pool, c.draw(sk, per)...)
+		}
+	}
+
+	if n := len(ep.Problems); n > 0 {
+		order := rand.Perm(n)
+		act := Activity{Kind: "calcul", Title: "Le problème", Instruction: MathProblem}
+		for _, i := range order[:min(n, mathProblemsShow)] {
+			act.Items = append(act.Items, c.problemItem(ep, i, nChoices))
+		}
+		s.Activities = append(s.Activities, act)
+	}
+
+	if f := c.mathFight(ep, pool, nChoices); f != nil {
+		s.Activities = append(s.Activities, Activity{
+			Kind: "combat", Title: "Combat !", Instruction: MathFightHint, Fight: f,
+		})
+	}
+	if r := c.reward(ep.RewardPokemon); r != nil {
+		if st.Episodes[ep.ID].Completions > 0 && rand.IntN(6) == 0 {
+			r.Shiny = true
+		}
+		s.Activities = append(s.Activities, Activity{Kind: "recompense", Title: "Tu l'as attrapé !", Reward: r})
+	}
+	if ep.Badge != nil {
+		s.Activities = append(s.Activities, Activity{
+			Kind: "badge", Title: ep.Badge.Name,
+			Badge: &BadgeCard{ID: ep.Badge.ID, Name: ep.Badge.Name,
+				Audio: speech.URL(badgePhrase(*ep.Badge), speech.StyleNormal)},
+		})
+	}
+	return s
+}
+
+// mathFight is the boss: one question per round, drawn across the episode's
+// skills, each right answer an attack.
+func (c *Curriculum) mathFight(ep *Episode, pool []question, nChoices int) *Fight {
+	boss, ok := c.Pokemon[ep.Boss.Pokemon]
+	if !ok || len(pool) == 0 {
+		return nil
+	}
+	hp := ep.Boss.HP
+	if hp == 0 {
+		hp = 3
+	}
+	rounds := max(hp, 4)
+	if ep.Legendary {
+		rounds = max(hp, maxLegendaryRounds)
+	}
+	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
+	f := &Fight{
+		Pokemon: boss.ID, Name: boss.Name, Syllables: boss.Syllables,
+		HP: hp, Legendary: ep.Legendary, Gmax: GmaxArt(boss.ID),
+		Taunt: ep.Boss.Taunt, TauntAudio: speech.URL(c.voiced(ep.Boss.Taunt), speech.StyleNormal),
+	}
+	seen := map[string]bool{}
+	for _, q := range pool {
+		if seen[q.id] || len(f.Rounds) == rounds {
+			continue
+		}
+		seen[q.id] = true
+		f.Rounds = append(f.Rounds, c.mathItem(q, nChoices))
+	}
+	f.HP = min(f.HP, len(f.Rounds))
+	return f
+}
+
+/* ------------------------------------------------------------- validation --- */
+
+// MathLevels are the school years of the calcul adventure, in order.
+var MathLevels = []string{"CP", "CE1", "CE2"}
+
+// validateMaths checks the calcul course: every skill can draw enough
+// different questions, every number said aloud has a clip, the Pokémon and
+// badges exist.
+func (c *Curriculum) validateMaths() []error {
+	var errs []error
+	fail := func(ep Episode, format string, a ...any) {
+		errs = append(errs, fmt.Errorf("%s: "+format, append([]any{ep.ID}, a...)...))
+	}
+	levels := map[string]int{}
+	for i, l := range MathLevels {
+		levels[l] = i
+	}
+	seen, level, route := map[string]bool{}, 0, 0
+	for i, ep := range c.Maths {
+		if seen[ep.ID] || c.Index(ep.ID) >= 0 {
+			fail(ep, "identifiant déjà utilisé")
+		}
+		seen[ep.ID] = true
+		if l, ok := levels[ep.Level]; !ok {
+			fail(ep, "niveau %q inconnu (CP, CE1, CE2)", ep.Level)
+		} else if l < level {
+			fail(ep, "niveau %s après un niveau plus élevé", ep.Level)
+		} else {
+			level = l
+		}
+		if ep.Region == "" || ep.Title == "" || ep.Story == "" {
+			fail(ep, "il faut une région, un titre et une histoire")
+		}
+		switch {
+		case ep.Legendary && len(ep.Skills) > 0:
+			fail(ep, "une arène ne déclare pas de compétences : elle révise sa région")
+		case ep.Legendary && len(c.mathSkills(&c.Maths[i])) == 0:
+			fail(ep, "arène sans route avant elle")
+		case !ep.Legendary && len(ep.Skills) == 0:
+			fail(ep, "aucune compétence")
+		case !ep.Legendary && ep.Route != route+1:
+			fail(ep, "route %d : la suite attend la route %d", ep.Route, route+1)
+		}
+		if !ep.Legendary {
+			route = ep.Route
+		}
+		for _, sk := range ep.Skills {
+			if _, ok := mathKinds[sk.Kind]; !ok {
+				fail(ep, "compétence inconnue %q", sk.Kind)
+				continue
+			}
+			if got := len(c.draw(sk, mathItems)); got < mathItems {
+				fail(ep, "%s : seulement %d question(s) différente(s), il en faut %d — élargis les nombres", sk.Kind, got, mathItems)
+			}
+			if sk.Kind == "nombre" && sk.Max > 100 && len(sk.Numbers) == 0 {
+				fail(ep, "nombre : au-delà de 100, liste les nombres (\"numbers\") — chacun est un clip de voix")
+			}
+			if sk.Kind == "compte" && sk.Max > 20 {
+				fail(ep, "compte : 20 Pokémon au plus à l'écran")
+			}
+		}
+		for n, p := range ep.Problems {
+			if strings.TrimSpace(p.Text) == "" || p.Answer < 0 {
+				fail(ep, "problème %d : il faut un texte et une réponse positive", n+1)
+			}
+			if p.Pokemon != 0 {
+				if _, ok := c.Pokemon[p.Pokemon]; !ok {
+					fail(ep, "problème %d : pokémon #%d absent de pokemon.json", n+1, p.Pokemon)
+				}
+			}
+		}
+		for _, id := range []int{ep.RewardPokemon, ep.Boss.Pokemon} {
+			if _, ok := c.Pokemon[id]; !ok {
+				fail(ep, "pokémon #%d absent de pokemon.json", id)
+			}
+		}
+		if ep.Boss.Taunt == "" {
+			fail(ep, "le boss n'a pas de réplique")
+		}
+		if ep.Badge != nil && (!Badges[ep.Badge.ID] || ep.Badge.Name == "") {
+			fail(ep, "badge inconnu ou sans nom %q", ep.Badge.ID)
+		}
+	}
+	return errs
+}
+
+// mathSpeech lists the voice lines of the calcul adventure.
+func (c *Curriculum) mathSpeech(add func(string, speech.Style)) {
+	if len(c.Maths) == 0 {
+		return
+	}
+	for _, ep := range c.Maths {
+		add(c.voiced(ep.Story), speech.StyleNormal)
+		add(c.voiced(ep.Boss.Taunt), speech.StyleNormal)
+		if ep.Badge != nil {
+			add(badgePhrase(*ep.Badge), speech.StyleNormal)
+		}
+		for _, p := range ep.Problems {
+			add(c.voiced(p.Text), speech.StyleNormal)
+		}
+	}
+	for n := 0; n <= 100; n++ {
+		add(NumberWords(n), speech.StyleWord)
+	}
+	extra := make([]int, 0, len(c.mathNumbers))
+	for n := range c.mathNumbers {
+		extra = append(extra, n)
+	}
+	sort.Ints(extra)
+	for _, n := range extra {
+		add(NumberWords(n), speech.StyleWord)
+	}
+	for _, w := range []string{MathPlus, MathMinus, MathTimes, MathDiv, MathEquals} {
+		add(w, speech.StyleWord)
+	}
+}

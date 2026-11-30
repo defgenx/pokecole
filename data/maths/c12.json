@@ -1,0 +1,54 @@
+{
+  "id": "c12",
+  "route": 12,
+  "level": "CP",
+  "title": "Route 12 — ajouter des dizaines",
+  "region": "Mont des Dizaines",
+  "story": "Ajouter des dizaines, c'est facile : deux dizaines plus trois dizaines, cinq dizaines. Donc vingt plus trente font cinquante ! Tylton flotte au sommet de la montagne, comme un petit nuage.",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 100,
+      "step": 10
+    },
+    {
+      "kind": "soustraction",
+      "max": 100,
+      "step": 10
+    },
+    {
+      "kind": "addition",
+      "min": 20,
+      "max": 69,
+      "b_max": 5
+    },
+    {
+      "kind": "complement",
+      "to": 100,
+      "step": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Tylton a vingt plumes blanches et trente plumes bleues. Combien de plumes a-t-il ?",
+      "answer": 50,
+      "pokemon": 333
+    },
+    {
+      "text": "Il y a cinquante baies dans le sac. Ronflex en mange vingt. Combien de baies reste-t-il ?",
+      "answer": 30,
+      "pokemon": 143
+    },
+    {
+      "text": "Pikachu a quarante pièces. Il en gagne dix. Combien de pièces a Pikachu ?",
+      "answer": 50,
+      "pokemon": 25
+    }
+  ],
+  "reward_pokemon": 333,
+  "boss": {
+    "pokemon": 333,
+    "hp": 3,
+    "taunt": "Tylton flotte comme un nuage ! Ajoute les dizaines pour le rejoindre !"
+  }
+}

@@ -1,8 +1,12 @@
 # Pokécole
 
-Apprendre à lire en français (méthode syllabique) avec les Pokémon. Serveur Go +
-frontend statique, tout tourne en local sur le réseau de la maison, accessible
-depuis une tablette.
+L'école des Pokémon : apprendre à **lire** en français (méthode syllabique) et
+à **calculer** (programme de CP, CE1 et CE2), dans deux aventures qui partagent
+le même Pokédex. Serveur Go + frontend statique, tout tourne en local sur le
+réseau de la maison, accessible depuis une tablette.
+
+Le jeu s'appelait Pokélecture : les variables `POKELECTURE_*` sont toujours
+lues, et les volumes Docker ont gardé leur nom (voir Déploiement).
 
 ---
 
@@ -153,12 +157,13 @@ planning ci-dessous vise l'objectif atteignable, la progression continue après.
 ## Architecture
 
 ```
-cmd/pokecole      serveur HTTP (stdlib, zéro dépendance)
+cmd/pokecole         serveur HTTP (stdlib, zéro dépendance)
 cmd/pokecontent      CLI de contenu : check | audio | sprites | prune
 internal/curriculum  chargement + VALIDATION du contenu, génération des séances
 internal/progress    sauvegarde JSON + répétition espacée (5 boîtes)
 internal/speech      texte → clé de fichier audio stable
 data/                le contenu (c'est ici que tu passeras ton temps)
+data/maths/          l'aventure du calcul (voir « Le monde du calcul »)
 web/                 frontend : HTML/CSS/JS, aucun build
 web/audio/           .mp3 générés (ElevenLabs, Jeanne) — **versionnés** (voir Déploiement)
 web/sprites/         sprites téléchargés (régénérables, non versionnés)
@@ -682,6 +687,132 @@ Le son fait le reste : `web/sfx.js` synthétise tout au Web Audio, sans un seul
 fichier — carillon montant sur une bonne réponse, whoosh d'attaque, arpège de
 capture, grondement à l'entrée d'un légendaire, fanfare de badge. Plus des
 confettis sur une capture, un badge et en fin de séance.
+
+---
+
+## Le monde du calcul
+
+Une **deuxième aventure**, à côté de la lecture : ses propres régions, ses
+routes, ses arènes et ses badges. Le bouton **🔢** de la carte y mène, **📖** en
+revient (la tablette retient le monde où il était). Tout le reste est commun :
+Pokédex, partenaire, étoiles, Poké Balls, missions et limite du jour — une
+route de calcul compte comme une leçon. Le calcul commence à sa route 1 quel
+que soit l'avancement en lecture, et n'ouvre ni ne ferme rien côté lecture.
+
+Pourquoi une aventure à part plutôt que des routes de calcul glissées entre
+les routes de lecture : les deux ne progressent pas au même rythme (un son qui
+résiste ne doit pas bloquer les additions), et chaque carte de région est
+dessinée à la main, ses arrêts vérifiés dans l'ordre de marche.
+
+### Le parcours : CP, CE1, CE2
+
+28 routes et 7 arènes, 4 routes et une arène par région. Une arène ne déclare
+rien : elle révise les routes de sa région, et remet un badge.
+
+| Région | Niveau | Routes | Arène · badge |
+|---|---|---|---|
+| Prairie des Nombres | CP | 1 compter jusqu'à 5 · 2 jusqu'à 10 · 3 plus grand, plus petit · 4 ajouter | Regirock · Badge des Nombres |
+| Bois des Additions | CP | 5 additions jusqu'à 10 · 6 soustractions jusqu'à 10 · 7 pour faire 10 · 8 doubles et moitiés | Regice · Badge de l'Addition |
+| Mont des Dizaines | CP | 9 nombres jusqu'à 20 · 10 calculer jusqu'à 20 · 11 dizaines et unités (jusqu'à 100) · 12 ajouter des dizaines | Registeel · Badge des Dizaines |
+| Cité des Centaines | CE1 | 13 nombres jusqu'à 1 000 · 14 additions jusqu'à 100 · 15 soustractions jusqu'à 100 · 16 tables de 2 et de 5 | Latias · Badge des Centaines |
+| Usine des Tables | CE1 | 17 tables de 10 et de 3 · 18 table de 4, moitiés · 19 pour faire 100 · 20 calculer avec les centaines | Latios · Badge des Tables |
+| Désert des Milliers | CE2 | 21 nombres jusqu'à 10 000 · 22 tables de 6 et 7 · 23 tables de 8 et 9 · 24 multiplier par 10 et par 100 | Deoxys · Badge des Milliers |
+| Sommet du Calcul | CE2 | 25 partager : la division · 26 diviser avec les tables · 27 grands nombres · 28 le grand mélange | Regigigas · Trophée du Calcul |
+
+Ce qui n'y est pas : les grandeurs et mesures (monnaie, heure, longueurs), la
+géométrie, et les opérations posées en colonnes — le jeu fait du calcul mental
+et de la numération. Le CM1 et le CM2 (fractions, décimaux) demanderont une
+réponse **tapée** au clavier numérique plutôt que choisie parmi des tuiles :
+c'est le prochain chantier, pas une affaire de contenu.
+
+### Écrire une route de calcul
+
+`data/maths/c05.json` — une route déclare des **compétences**, pas des
+questions : les questions sont tirées à chaque séance, donc une route rejouée
+n'est jamais la même.
+
+```json
+{
+  "id": "c05",
+  "route": 5,
+  "level": "CP",
+  "title": "Route 5 — les additions jusqu'à 10",
+  "region": "Bois des Additions",
+  "story": "...",
+  "skills": [
+    {"kind": "addition", "max": 10},
+    {"kind": "double", "min": 1, "max": 5}
+  ],
+  "problems": [
+    {"text": "Évoli a quatre baies. Il en ramasse trois de plus. Combien de baies a Évoli ?", "answer": 7, "pokemon": 133}
+  ],
+  "reward_pokemon": 311,
+  "boss": {"pokemon": 311, "hp": 3, "taunt": "..."}
+}
+```
+
+| `kind` | Ce qu'il montre | Réglages |
+|---|---|---|
+| `compte` | des Pokémon à compter (20 au plus) | `min`, `max` |
+| `nombre` | un nombre **entendu**, à retrouver en chiffres | `min`, `max`, ou `numbers` |
+| `grand`, `petit` | deux nombres (jusqu'à 10) ou trois, dont un qui ressemble (34 / 43) | `min`, `max`, ou `numbers` |
+| `suite` | quatre nombres qui se suivent, un trou | `min`, `max`, `step`, `back` (à l'envers) |
+| `dizaines` | cubes, barres de dix, plaques de cent, cubes de mille | `min`, `max` |
+| `addition` | `a + b = ?` | `max` (la somme), `min`, `step`, `b_max` (34 + 5) |
+| `soustraction` | `a − b = ?` | `max` (le nombre de départ), `min`, `step`, `b_max` |
+| `complement` | `a + ? = 10` | `to`, `min`, `step` |
+| `double`, `moitie` | `n + n = ?`, `moitié de n = ?` | `min`, `max`, `step` |
+| `multiplication` | `6 × 7 = ?` | `tables`, `min`/`max` (l'autre facteur, 1 à 10 par défaut) |
+| `division` | `42 ÷ 6 = ?` | `tables` (les diviseurs) |
+
+`step` garde tous les nombres sur une grille : `10` pour les dizaines entières
+(20 + 30), `100` pour les centaines.
+
+`pokecontent check` refuse une compétence qui ne peut pas tirer cinq questions
+différentes, une route hors de l'ordre, une arène sans routes avant elle, un
+`nombre` au-delà de 100 sans liste `numbers`. Les tests (`maths_test.go`)
+construisent chaque séance vingt-cinq fois et recalculent chaque résultat :
+une seule bonne tuile, et c'est le vrai résultat.
+
+Chaque nouvelle région de calcul a besoin de sa carte dans `OW_REGIONS`
+(`web/overworld.js`) : cinq arrêts, le Pokédex, des hautes herbes — pas de
+Tour, de mini-jeux, de Dresseurs ni de professeur, qui sont de la lecture.
+
+### La voix du calcul
+
+- **Les nombres** : un clip par nombre de 0 à 100, plus les centaines, les
+  milliers et les nombres listés dans un `numbers`. Le texte envoyé à la voix
+  est écrit en lettres (`curriculum.NumberWords` : « soixante et onze »,
+  « quatre-vingts ») ; l'écran garde les chiffres.
+- **Le calcul relu** : après la bonne réponse, la voix enchaîne les clips —
+  « trois », « plus », « deux », « égale », « cinq ». Si un des nombres n'a pas
+  de clip (347), rien n'est relu : un « Bravo ! » à la place.
+- **« plus »** est écrit `plusse` pour la voix : seul, le mot est lu /ply/. À
+  vérifier à l'oreille, comme les `say_as`.
+- **Les noms de Pokémon dans une histoire ou un problème** sont remplacés par
+  leur `say_as` avant d'aller à la voix (`curriculum.voiced`), pour être dits
+  comme leur propre clip. L'écran garde la vraie orthographe.
+- **Les problèmes** sont lus à voix haute et écrits : il les écoute en CP, il
+  les lira en CE1. Ils ne comptent pas pour l'étoile de vitesse.
+
+### Ce que la séance de calcul fait
+
+Histoire → échauffement → un écran par compétence (5 questions) → 2 problèmes
+→ combat → capture → badge.
+
+- **L'échauffement** ramène les calculs ratés des séances d'avant (boîtes 0 à
+  2, quand ils sont dus), reconstruits depuis leur clé (`add:3+4`).
+- **Les mauvaises tuiles ne sont pas au hasard** : le résultat ± 1 pas, ± 10
+  pas, l'autre opération (a − b pour a + b), la table d'à côté (6 × 8 pour
+  6 × 7), les chiffres inversés pour un nombre lu.
+- **Le combat** pose une question par manche, tirée des compétences de la
+  route ; la bonne tuile lance l'attaque, une mauvaise coûte un cœur. Les
+  comparaisons n'y sont pas : « le plus grand ? le plus petit ? » demande sa
+  propre consigne, et le combat n'en a qu'une.
+- **Trois tuiles en CP, quatre ensuite.**
+- Dans l'espace parent, les routes de calcul suivent celles de lecture dans
+  **Parcours**, et les statistiques comptent ses réponses par sorte
+  (additions, tables, compléments…).
 
 ---
 

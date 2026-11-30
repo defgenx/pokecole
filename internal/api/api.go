@@ -200,6 +200,8 @@ type episodeView struct {
 	Badge     string   `json:"badge,omitempty"`
 	// Gate: the entry exam (event id) still to pass before this door opens.
 	Gate string `json:"gate,omitempty"`
+	// Level: the school year of a calcul route (CP, CE1, CE2).
+	Level string `json:"level,omitempty"`
 }
 
 type badgeView struct {
@@ -225,18 +227,22 @@ type pokemonView struct {
 }
 
 type stateView struct {
-	Name       string            `json:"name"`
-	Stars      int               `json:"stars"`
-	Streak     int               `json:"streak"`
-	NextID     string            `json:"next_episode"`
-	AllDone    bool              `json:"all_done"`
-	Tower      bool              `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
-	TowerFloor int               `json:"tower_floor"`
-	Records    map[string]int    `json:"records"`
-	Episodes   []episodeView     `json:"episodes"`
-	Pokedex    []pokemonView     `json:"pokedex"`
-	Badges     []badgeView       `json:"badges"`
-	UI         map[string]string `json:"ui"`
+	Name       string         `json:"name"`
+	Stars      int            `json:"stars"`
+	Streak     int            `json:"streak"`
+	NextID     string         `json:"next_episode"`
+	AllDone    bool           `json:"all_done"`
+	Tower      bool           `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
+	TowerFloor int            `json:"tower_floor"`
+	Records    map[string]int `json:"records"`
+	Episodes   []episodeView  `json:"episodes"`
+	// Maths is the calcul adventure, a course of its own with its own next
+	// stop (README « Le monde du calcul »).
+	Maths     []episodeView     `json:"maths"`
+	MathsNext string            `json:"maths_next"`
+	Pokedex   []pokemonView     `json:"pokedex"`
+	Badges    []badgeView       `json:"badges"`
+	UI        map[string]string `json:"ui"`
 
 	Partner  *partnerView  `json:"partner"`
 	Starters []starterView `json:"starters,omitempty"` // only while none is chosen
@@ -420,6 +426,8 @@ func (s *Server) state() stateView {
 		out.NextID = oldest
 	}
 
+	s.mathsState(st, &out)
+
 	caught := map[int]bool{}
 	for _, id := range st.Pokedex {
 		caught[id] = true
@@ -457,6 +465,41 @@ func (s *Server) state() stateView {
 		}
 	}
 	return out
+}
+
+// mathsState fills the calcul adventure: each route opens when the one
+// before it is done well enough, exactly as in the reading course.
+func (s *Server) mathsState(st progress.State, out *stateView) {
+	out.Maths = []episodeView{}
+	unlocked := true
+	for _, ep := range s.cur.Maths {
+		stat := st.Episodes[ep.ID]
+		v := episodeView{
+			ID: ep.ID, Route: ep.Route, Title: ep.Title, Region: ep.Region, Level: ep.Level,
+			Unlocked: unlocked || stat.Completions > 0 || st.Settings.FreePlay,
+			Stars:    stat.BestStars, Done: stat.Completions,
+			Reward: ep.RewardPokemon, Legendary: ep.Legendary,
+		}
+		if ep.Badge != nil {
+			v.Badge = ep.Badge.ID
+			out.Badges = append(out.Badges, badgeView{ID: ep.Badge.ID, Name: ep.Badge.Name, Done: stat.Completions > 0})
+		}
+		out.Maths = append(out.Maths, v)
+		if unlocked && out.MathsNext == "" && stat.Completions == 0 {
+			out.MathsNext = ep.ID
+		}
+		unlocked = unlocked && stat.Completions > 0 && stat.BestStars >= st.Settings.MinStarsFor(ep.ID)
+	}
+	if out.MathsNext == "" && len(s.cur.Maths) > 0 {
+		// Everything done: the least recently played route comes back.
+		oldest := s.cur.Maths[0]
+		for _, ep := range s.cur.Maths[1:] {
+			if st.Episodes[ep.ID].LastPlayed.Before(st.Episodes[oldest.ID].LastPlayed) {
+				oldest = ep
+			}
+		}
+		out.MathsNext = oldest.ID
+	}
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -523,6 +566,10 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.speedy(sess))
 			return
 		}
+	}
+	if ep.Subject == curriculum.SubjectMaths {
+		writeJSON(w, http.StatusOK, s.speedy(s.cur.BuildMathSession(ep, s.store.Snapshot(), time.Now())))
+		return
 	}
 	sess := s.cur.BuildSession(ep, s.store.Snapshot(), time.Now())
 	writeJSON(w, http.StatusOK, s.speedy(sess))

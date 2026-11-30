@@ -798,6 +798,495 @@
     "dex": "Il crée des images qui ne sont pas vraies pour tromper ceux qui le suivent."
   },
   {
+    "id": 263,
+    "name": "Zigzaton",
+    "syllables": [
+      "Zig",
+      "za",
+      "ton"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il marche toujours en zigzag. Il compte ses pas pour ne pas se perdre."
+  },
+  {
+    "id": 276,
+    "name": "Nirondelle",
+    "syllables": [
+      "Ni",
+      "ron",
+      "delle"
+    ],
+    "types": [
+      "Normal",
+      "Vol"
+    ],
+    "dex": "Un petit oiseau très courageux. Il n'a peur de personne, même des plus grands."
+  },
+  {
+    "id": 300,
+    "name": "Skitty",
+    "say_as": "Skiti",
+    "syllables": [
+      "Ski",
+      "tty"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Un chaton rose qui court après sa queue. Il tourne, il tourne, sans jamais s'arrêter."
+  },
+  {
+    "id": 298,
+    "name": "Azurill",
+    "say_as": "Azuril",
+    "syllables": [
+      "A",
+      "zu",
+      "rill"
+    ],
+    "types": [
+      "Normal",
+      "Fée"
+    ],
+    "dex": "Il rebondit sur sa queue ronde comme sur un ballon bleu."
+  },
+  {
+    "id": 311,
+    "name": "Posipi",
+    "syllables": [
+      "Po",
+      "si",
+      "pi"
+    ],
+    "types": [
+      "Électrik"
+    ],
+    "dex": "Ses joues portent le signe plus. Il encourage ses amis en faisant des étincelles."
+  },
+  {
+    "id": 312,
+    "name": "Négapi",
+    "syllables": [
+      "Né",
+      "ga",
+      "pi"
+    ],
+    "types": [
+      "Électrik"
+    ],
+    "dex": "Ses joues portent le signe moins. Avec Posipi, il fait de belles étincelles."
+  },
+  {
+    "id": 327,
+    "name": "Spinda",
+    "syllables": [
+      "Spin",
+      "da"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il marche en tournant sur lui-même. Aucun Spinda n'a les mêmes taches qu'un autre."
+  },
+  {
+    "id": 278,
+    "name": "Goélise",
+    "syllables": [
+      "Go",
+      "é",
+      "lise"
+    ],
+    "types": [
+      "Eau",
+      "Vol"
+    ],
+    "dex": "Elle plane au-dessus de la mer et garde ses trésors dans son bec."
+  },
+  {
+    "id": 293,
+    "name": "Chuchmur",
+    "syllables": [
+      "Chuch",
+      "mur"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "D'habitude il chuchote. Mais s'il a peur, il crie aussi fort qu'un avion."
+  },
+  {
+    "id": 296,
+    "name": "Makuhita",
+    "say_as": "Makouhita",
+    "syllables": [
+      "Ma",
+      "ku",
+      "hi",
+      "ta"
+    ],
+    "types": [
+      "Combat"
+    ],
+    "dex": "Il s'entraîne tous les jours, sans jamais abandonner. Il devient très fort."
+  },
+  {
+    "id": 339,
+    "name": "Barloche",
+    "syllables": [
+      "Bar",
+      "loche"
+    ],
+    "types": [
+      "Eau",
+      "Sol"
+    ],
+    "dex": "Un poisson tout glissant qui vit dans la boue. Ses moustaches sentent tout."
+  },
+  {
+    "id": 333,
+    "name": "Tylton",
+    "say_as": "Tilton",
+    "syllables": [
+      "Tyl",
+      "ton"
+    ],
+    "types": [
+      "Normal",
+      "Vol"
+    ],
+    "dex": "Ses ailes ressemblent à des nuages de coton. Il aime se poser sur la tête des gens."
+  },
+  {
+    "id": 304,
+    "name": "Galekid",
+    "say_as": "Galékid",
+    "syllables": [
+      "Ga",
+      "le",
+      "kid"
+    ],
+    "types": [
+      "Acier",
+      "Roche"
+    ],
+    "dex": "Son corps est en acier. Il mange du fer pour devenir encore plus solide."
+  },
+  {
+    "id": 309,
+    "name": "Dynavolt",
+    "say_as": "Dinavolt",
+    "syllables": [
+      "Dy",
+      "na",
+      "volt"
+    ],
+    "types": [
+      "Électrik"
+    ],
+    "dex": "Il garde de l'électricité dans ses poils. Il court plus vite que l'œil."
+  },
+  {
+    "id": 318,
+    "name": "Carvanha",
+    "say_as": "Carvagna",
+    "syllables": [
+      "Car",
+      "van",
+      "ha"
+    ],
+    "types": [
+      "Eau",
+      "Ténèbres"
+    ],
+    "dex": "Un petit poisson aux dents très pointues. Il vit en groupe dans les rivières."
+  },
+  {
+    "id": 322,
+    "name": "Chamallot",
+    "syllables": [
+      "Cha",
+      "ma",
+      "llot"
+    ],
+    "types": [
+      "Feu",
+      "Sol"
+    ],
+    "dex": "Il a de la lave chaude dans sa bosse. Il n'aime pas du tout la pluie."
+  },
+  {
+    "id": 328,
+    "name": "Kraknoix",
+    "syllables": [
+      "Krak",
+      "noix"
+    ],
+    "types": [
+      "Sol"
+    ],
+    "dex": "Il creuse un grand trou dans le sable et attend au fond, sans bouger."
+  },
+  {
+    "id": 331,
+    "name": "Cacnea",
+    "say_as": "Kaknéa",
+    "syllables": [
+      "Cac",
+      "ne",
+      "a"
+    ],
+    "types": [
+      "Plante"
+    ],
+    "dex": "Un petit cactus qui vit dans le désert. Il peut rester un mois sans boire."
+  },
+  {
+    "id": 334,
+    "name": "Altaria",
+    "syllables": [
+      "Al",
+      "ta",
+      "ri",
+      "a"
+    ],
+    "types": [
+      "Dragon",
+      "Vol"
+    ],
+    "dex": "Il vole dans les nuages et chante d'une voix très douce."
+  },
+  {
+    "id": 359,
+    "name": "Absol",
+    "syllables": [
+      "Ab",
+      "sol"
+    ],
+    "types": [
+      "Ténèbres"
+    ],
+    "dex": "Il sent les dangers avant tout le monde et vient prévenir les gens."
+  },
+  {
+    "id": 357,
+    "name": "Tropius",
+    "say_as": "Tropiusse",
+    "syllables": [
+      "Tro",
+      "pi",
+      "us"
+    ],
+    "types": [
+      "Plante",
+      "Vol"
+    ],
+    "dex": "Des fruits sucrés poussent sous son menton. Les enfants les adorent."
+  },
+  {
+    "id": 374,
+    "name": "Terhal",
+    "syllables": [
+      "Ter",
+      "hal"
+    ],
+    "types": [
+      "Acier",
+      "Psy"
+    ],
+    "dex": "Il flotte dans l'air grâce à ses aimants. Son corps est en métal."
+  },
+  {
+    "id": 375,
+    "name": "Métang",
+    "syllables": [
+      "Mé",
+      "tang"
+    ],
+    "types": [
+      "Acier",
+      "Psy"
+    ],
+    "dex": "Deux Terhal réunis. Il a deux cerveaux pour calculer deux fois plus vite."
+  },
+  {
+    "id": 350,
+    "name": "Milobellus",
+    "say_as": "Milobélusse",
+    "syllables": [
+      "Mi",
+      "lo",
+      "bel",
+      "lus"
+    ],
+    "types": [
+      "Eau"
+    ],
+    "dex": "On dit que c'est le plus beau des Pokémon. Il calme les colères."
+  },
+  {
+    "id": 371,
+    "name": "Draby",
+    "say_as": "Drabi",
+    "syllables": [
+      "Dra",
+      "by"
+    ],
+    "types": [
+      "Dragon"
+    ],
+    "dex": "Il rêve de voler. Chaque jour il saute du haut d'une falaise pour essayer."
+  },
+  {
+    "id": 361,
+    "name": "Stalgamin",
+    "syllables": [
+      "Stal",
+      "ga",
+      "min"
+    ],
+    "types": [
+      "Glace"
+    ],
+    "dex": "Il porte un chapeau de glace pointu et vit dans les pays de neige."
+  },
+  {
+    "id": 352,
+    "name": "Kecleon",
+    "say_as": "Kécléon",
+    "syllables": [
+      "Ke",
+      "cle",
+      "on"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il change de couleur pour se cacher. Seule la ligne de son ventre ne change pas."
+  },
+  {
+    "id": 376,
+    "name": "Métalosse",
+    "syllables": [
+      "Mé",
+      "ta",
+      "losse"
+    ],
+    "types": [
+      "Acier",
+      "Psy"
+    ],
+    "dex": "Il a quatre cerveaux. Il calcule plus vite qu'un ordinateur géant."
+  },
+  {
+    "id": 377,
+    "name": "Regirock",
+    "say_as": "Régirok",
+    "legendary": true,
+    "syllables": [
+      "Re",
+      "gi",
+      "rock"
+    ],
+    "types": [
+      "Roche"
+    ],
+    "dex": "Un géant fait de rochers. S'il perd un morceau, il ramasse une pierre pour se réparer."
+  },
+  {
+    "id": 378,
+    "name": "Regice",
+    "say_as": "Régi-aïsse",
+    "legendary": true,
+    "syllables": [
+      "Re",
+      "gice"
+    ],
+    "types": [
+      "Glace"
+    ],
+    "dex": "Un géant de glace très ancienne. Même le feu ne peut pas le faire fondre."
+  },
+  {
+    "id": 379,
+    "name": "Registeel",
+    "say_as": "Régistil",
+    "legendary": true,
+    "syllables": [
+      "Re",
+      "gi",
+      "steel"
+    ],
+    "types": [
+      "Acier"
+    ],
+    "dex": "Un géant de métal plus dur que tout. Rien ne peut le rayer."
+  },
+  {
+    "id": 380,
+    "name": "Latias",
+    "say_as": "Latiasse",
+    "legendary": true,
+    "syllables": [
+      "La",
+      "ti",
+      "as"
+    ],
+    "types": [
+      "Dragon",
+      "Psy"
+    ],
+    "dex": "Elle comprend ce que disent les humains. Elle peut devenir invisible."
+  },
+  {
+    "id": 381,
+    "name": "Latios",
+    "say_as": "Latiosse",
+    "legendary": true,
+    "syllables": [
+      "La",
+      "ti",
+      "os"
+    ],
+    "types": [
+      "Dragon",
+      "Psy"
+    ],
+    "dex": "Il vole plus vite qu'un avion. Il n'aime pas les bagarres."
+  },
+  {
+    "id": 386,
+    "name": "Deoxys",
+    "say_as": "Déoxisse",
+    "legendary": true,
+    "syllables": [
+      "De",
+      "o",
+      "xys"
+    ],
+    "types": [
+      "Psy"
+    ],
+    "dex": "Il vient de l'espace, tombé du ciel sur une météorite. Il change de forme."
+  },
+  {
+    "id": 486,
+    "name": "Regigigas",
+    "say_as": "Régigigasse",
+    "legendary": true,
+    "syllables": [
+      "Re",
+      "gi",
+      "gi",
+      "gas"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Le maître des trois géants. On raconte qu'il a tiré les continents avec des cordes."
+  },
+  {
     "id": 54,
     "name": "Psykokwak",
     "say_as": "Psikokouak",

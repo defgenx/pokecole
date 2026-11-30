@@ -1,0 +1,48 @@
+{
+  "id": "c11",
+  "route": 11,
+  "level": "CP",
+  "title": "Route 11 — dizaines et unités",
+  "region": "Mont des Dizaines",
+  "story": "Regarde bien : une barre, c'est une dizaine, dix petits cubes collés. Trois barres et quatre cubes, ça fait trente-quatre. Avec les dizaines, tu peux compter jusqu'à cent ! Barloche nage dans la boue.",
+  "skills": [
+    {
+      "kind": "dizaines",
+      "min": 11,
+      "max": 99
+    },
+    {
+      "kind": "nombre",
+      "min": 20,
+      "max": 100
+    },
+    {
+      "kind": "grand",
+      "min": 10,
+      "max": 100
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 100,
+      "step": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Barloche a deux boîtes de dix baies, et cinq baies toutes seules. Combien de baies a-t-il ?",
+      "answer": 25,
+      "pokemon": 339
+    },
+    {
+      "text": "Dans la classe, il y a trois rangées de dix Pokémon. Combien de Pokémon y a-t-il ?",
+      "answer": 30
+    }
+  ],
+  "reward_pokemon": 339,
+  "boss": {
+    "pokemon": 339,
+    "hp": 3,
+    "taunt": "Barloche glisse dans la boue ! Compte les dizaines pour l'attraper !"
+  }
+}

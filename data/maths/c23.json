@@ -1,0 +1,50 @@
+{
+  "id": "c23",
+  "route": 23,
+  "level": "CE2",
+  "title": "Route 23 — les tables de 8 et de 9",
+  "region": "Désert des Milliers",
+  "story": "Plus que deux tables ! La table de huit, c'est le double de la table de quatre. Et pour la table de neuf, il y a une astuce : dix fois le nombre, moins le nombre. Métang calcule avec ses deux cerveaux.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        8
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        9
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        6,
+        7
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Une araignée a huit pattes. Combien de pattes ont trois araignées ?",
+      "answer": 24
+    },
+    {
+      "text": "Métang range neuf boulons par boîte. Combien de boulons y a-t-il dans six boîtes ?",
+      "answer": 54,
+      "pokemon": 375
+    },
+    {
+      "text": "Chaque équipe a huit joueurs. Il y a sept équipes. Combien de joueurs y a-t-il ?",
+      "answer": 56
+    }
+  ],
+  "reward_pokemon": 375,
+  "boss": {
+    "pokemon": 375,
+    "hp": 4,
+    "taunt": "Métang calcule avec ses deux cerveaux ! Sois plus rapide que lui !"
+  }
+}

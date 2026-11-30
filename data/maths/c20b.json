@@ -1,0 +1,19 @@
+{
+  "id": "c20b",
+  "route": 0,
+  "level": "CE1",
+  "title": "Arène des Tables — Latios",
+  "region": "Usine des Tables",
+  "story": "Un éclair bleu traverse le ciel au-dessus de l'usine : c'est Latios, un Pokémon légendaire plus rapide qu'un avion ! Il te lance un défi : tes tables, et vite !",
+  "legendary": true,
+  "badge": {
+    "id": "tables",
+    "name": "Badge des Tables"
+  },
+  "reward_pokemon": 381,
+  "boss": {
+    "pokemon": 381,
+    "hp": 5,
+    "taunt": "Latios fonce vers toi ! Réponds aussi vite que lui !"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "c05",
+  "route": 5,
+  "level": "CP",
+  "title": "Route 5 — les additions jusqu'à 10",
+  "region": "Bois des Additions",
+  "story": "Te voilà dans le Bois des Additions ! Ici, on ajoute des nombres plus grands, jusqu'à dix. Posipi, le Pokémon du signe plus, va t'aider. Regarde bien ses joues !",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 10
+    },
+    {
+      "kind": "double",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "kind": "addition",
+      "max": 7
+    }
+  ],
+  "problems": [
+    {
+      "text": "Évoli a quatre baies. Il en ramasse trois de plus. Combien de baies a Évoli ?",
+      "answer": 7,
+      "pokemon": 133
+    },
+    {
+      "text": "Cinq Rattata dorment. Deux Rattata arrivent. Combien de Rattata y a-t-il maintenant ?",
+      "answer": 7,
+      "pokemon": 19
+    },
+    {
+      "text": "Carapuce attrape six bulles, puis encore trois bulles. Combien de bulles a-t-il attrapées ?",
+      "answer": 9,
+      "pokemon": 7
+    }
+  ],
+  "reward_pokemon": 311,
+  "boss": {
+    "pokemon": 311,
+    "hp": 3,
+    "taunt": "Posipi fait des étincelles ! Calcule les additions pour devenir son ami !"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "c24b",
+  "route": 0,
+  "level": "CE2",
+  "title": "Arène des Milliers — Deoxys",
+  "region": "Désert des Milliers",
+  "story": "Une météorite s'écrase dans le désert. Dans le cratère, une forme étrange se relève : Deoxys, un Pokémon légendaire venu de l'espace ! Il connaît toutes les tables de multiplication. Et toi ?",
+  "legendary": true,
+  "badge": {
+    "id": "millier",
+    "name": "Badge des Milliers"
+  },
+  "reward_pokemon": 386,
+  "boss": {
+    "pokemon": 386,
+    "hp": 6,
+    "taunt": "Deoxys change de forme ! Calcule plus vite que lui !"
+  }
+}

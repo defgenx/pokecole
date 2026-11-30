@@ -1,0 +1,53 @@
+{
+  "id": "c20",
+  "route": 20,
+  "level": "CE1",
+  "title": "Route 20 — calculer avec les centaines",
+  "region": "Usine des Tables",
+  "story": "Les centaines se calculent comme les petits nombres : trois centaines plus deux centaines, cinq centaines. Donc trois cents plus deux cents font cinq cents ! Absol t'attend à la sortie de l'usine.",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 1000,
+      "step": 100
+    },
+    {
+      "kind": "soustraction",
+      "max": 1000,
+      "step": 100
+    },
+    {
+      "kind": "addition",
+      "min": 100,
+      "max": 1000,
+      "step": 10,
+      "b_max": 90
+    },
+    {
+      "kind": "complement",
+      "to": 1000,
+      "step": 100
+    }
+  ],
+  "problems": [
+    {
+      "text": "L'usine fabrique quatre cents jouets le matin et trois cents l'après-midi. Combien de jouets en tout ?",
+      "answer": 700
+    },
+    {
+      "text": "Absol court huit cents mètres. Il s'arrête après cinq cents mètres. Combien de mètres lui reste-t-il ?",
+      "answer": 300,
+      "pokemon": 359
+    },
+    {
+      "text": "Dans le coffre, il y a deux cents pièces. On ajoute cinq cents pièces. Combien de pièces y a-t-il ?",
+      "answer": 700
+    }
+  ],
+  "reward_pokemon": 359,
+  "boss": {
+    "pokemon": 359,
+    "hp": 4,
+    "taunt": "Absol sent le danger ! Calcule avec les centaines pour le rassurer !"
+  }
+}

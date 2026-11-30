@@ -1,0 +1,54 @@
+{
+  "id": "c26",
+  "route": 26,
+  "level": "CE2",
+  "title": "Route 26 — diviser avec les tables",
+  "region": "Sommet du Calcul",
+  "story": "Pour diviser, tu te sers de tes tables. Quarante-deux divisé par six ? Cherche dans la table de six : six fois sept, quarante-deux. La réponse est sept ! Stalgamin glisse sur la neige du sommet.",
+  "skills": [
+    {
+      "kind": "division",
+      "tables": [
+        6,
+        7
+      ]
+    },
+    {
+      "kind": "division",
+      "tables": [
+        8,
+        9
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Stalgamin range cinquante-six glaçons dans huit boîtes, pareil dans chaque boîte. Combien de glaçons par boîte ?",
+      "answer": 7,
+      "pokemon": 361
+    },
+    {
+      "text": "Soixante-trois Pokémon se mettent en rangées de neuf. Combien de rangées y a-t-il ?",
+      "answer": 7
+    },
+    {
+      "text": "Un ruban de quarante-huit centimètres est coupé en six morceaux égaux. Combien mesure un morceau ?",
+      "answer": 8
+    }
+  ],
+  "reward_pokemon": 361,
+  "boss": {
+    "pokemon": 361,
+    "hp": 4,
+    "taunt": "Stalgamin glisse sur la glace ! Divise sans te tromper pour l'attraper !"
+  }
+}

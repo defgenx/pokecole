@@ -235,7 +235,7 @@ function itemsTab(list) {
     const pct = it.seen ? Math.round((it.correct / it.seen) * 100) : 0;
     list.append(el('div', { class: 'row' },
       el('div', { class: 'txt' },
-        el('b', {}, it.id.replace(/^(son|syl|mot|phrase):/, (m, g) => ({ son: '🔊 ', syl: '🔤 ', mot: '📖 ', phrase: '📝 ' })[g] || '')),
+        el('b', {}, it.id.replace(/^([a-z]+):/, (m, g) => ({ son: '🔊 ', syl: '🔤 ', mot: '📖 ', phrase: '📝 ' })[g] || '🔢 ')),
         el('small', {}, `${it.correct}/${it.seen} réussi${it.correct > 1 ? 's' : ''} · vu le ${fmtDate(it.last_seen)}`),
       ),
       el('span', { class: `itembar ${it.box < 2 ? 'weak' : ''}` },

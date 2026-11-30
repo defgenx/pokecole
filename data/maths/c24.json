@@ -1,0 +1,58 @@
+{
+  "id": "c24",
+  "route": 24,
+  "level": "CE2",
+  "title": "Route 24 — multiplier par 10 et par 100",
+  "region": "Désert des Milliers",
+  "story": "Multiplier par dix, c'est décaler tous les chiffres et écrire un zéro à droite. Par cent, deux zéros ! Vingt-trois fois dix : deux cent trente. Milobellus se baigne dans l'oasis.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        10
+      ],
+      "min": 11,
+      "max": 99
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        100
+      ],
+      "min": 2,
+      "max": 99
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        20,
+        30,
+        40,
+        50
+      ],
+      "min": 2,
+      "max": 9
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un sac pèse dix kilos. Combien pèsent vingt-cinq sacs ?",
+      "answer": 250
+    },
+    {
+      "text": "Milobellus a cent écailles sur chaque côté. Combien d'écailles sur deux côtés ?",
+      "answer": 200,
+      "pokemon": 350
+    },
+    {
+      "text": "Un carnet a trente pages. Combien de pages ont quatre carnets ?",
+      "answer": 120
+    }
+  ],
+  "reward_pokemon": 350,
+  "boss": {
+    "pokemon": 350,
+    "hp": 4,
+    "taunt": "Milobellus sort de l'eau ! Multiplie par dix et par cent pour l'approcher !"
+  }
+}

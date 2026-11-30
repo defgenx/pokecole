@@ -1,0 +1,44 @@
+{
+  "id": "c07",
+  "route": 7,
+  "level": "CP",
+  "title": "Route 7 — pour faire 10",
+  "region": "Bois des Additions",
+  "story": "Dix, c'est un nombre magique : il a plein d'amis. Sept et trois font dix. Six et quatre font dix. Sur cette route, tu cherches l'ami qui manque pour faire dix. Spinda tourne sur lui-même.",
+  "skills": [
+    {
+      "kind": "complement",
+      "to": 10
+    },
+    {
+      "kind": "addition",
+      "max": 10
+    },
+    {
+      "kind": "soustraction",
+      "max": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Il faut dix baies pour le gâteau. Bulbizarre en a déjà six. Combien de baies manque-t-il ?",
+      "answer": 4,
+      "pokemon": 1
+    },
+    {
+      "text": "Dix Pokémon jouent à cache-cache. On en voit sept. Combien de Pokémon sont cachés ?",
+      "answer": 3
+    },
+    {
+      "text": "Miaouss veut dix pièces. Il en a huit. Combien de pièces lui manque-t-il ?",
+      "answer": 2,
+      "pokemon": 52
+    }
+  ],
+  "reward_pokemon": 327,
+  "boss": {
+    "pokemon": 327,
+    "hp": 3,
+    "taunt": "Spinda tourne et tourne ! Trouve le nombre qui manque pour l'arrêter !"
+  }
+}

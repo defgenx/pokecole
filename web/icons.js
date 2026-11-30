@@ -78,6 +78,15 @@ const BADGES = {
   tonnerre: { c: '#a98ff3', b: '<path d="M24 2 43 13v22L24 46 5 35V13Z" fill="#7b5fd6" stroke="#4e3a9a" stroke-width="2"/><path d="M28 7 15 27h8l-4 14 15-20h-9l3-14Z" fill="#ffd23c"/>' },
   // The Académie diploma: a rolled scroll tied with a red ribbon.
   diplome: { c: '#f3e3b5', b: '<circle cx="24" cy="24" r="21" fill="#3b4cca" stroke="#26318a" stroke-width="2"/><rect x="9" y="15" width="30" height="16" rx="4" fill="#fff6d8" stroke="#c99f00" stroke-width="2"/><path d="M17 20h14M17 25h10" stroke="#c99f00" stroke-width="2" stroke-linecap="round"/><path d="m30 28 4 12 3-4 4 2-4-11Z" fill="#ee1515"/><circle cx="32" cy="28" r="4" fill="#ee1515"/>' },
+  // The calcul adventure's badges (data/maths/): the signs and the numbers.
+  nombres: { c: '#63bb5b', b: '<circle cx="24" cy="24" r="21" fill="#63bb5b" stroke="#3b8a35" stroke-width="2"/><text x="24" y="31" font-size="19" font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle" fill="#fff">123</text>' },
+  addition: { c: '#ee5a5a', b: '<rect x="4" y="4" width="40" height="40" rx="10" fill="#ee5a5a" stroke="#b83232" stroke-width="2"/><path d="M24 12v24M12 24h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' },
+  dizaine: { c: '#4d90d5', b: '<path d="M24 2 43 13v22L24 46 5 35V13Z" fill="#4d90d5" stroke="#2b6cae" stroke-width="2"/><text x="24" y="32" font-size="22" font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle" fill="#fff">10</text>' },
+  centaine: { c: '#9b6fd6', b: '<path d="M24 2 44 9v14c0 12-9 20-20 23C13 43 4 35 4 23V9L24 2Z" fill="#9b6fd6" stroke="#6a44a8" stroke-width="2"/><text x="24" y="30" font-size="17" font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle" fill="#fff">100</text>' },
+  tables: { c: '#ff9d55', b: '<circle cx="24" cy="24" r="21" fill="#ff9d55" stroke="#c2671a" stroke-width="2"/><path d="m15 15 18 18M33 15 15 33" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' },
+  millier: { c: '#e0b455', b: '<path d="M24 2 46 24 24 46 2 24Z" fill="#e0b455" stroke="#a87f24" stroke-width="2"/><text x="24" y="29" font-size="13" font-family="system-ui,sans-serif" font-weight="900" text-anchor="middle" fill="#fff">1000</text>' },
+  // The calcul trophy: the four signs on gold.
+  calcul: { c: '#ffcb05', b: '<path d="M24 2 39 8l7 16-7 16-15 6L9 40 2 24 9 8Z" fill="#ffcb05" stroke="#c99f00" stroke-width="2"/><path d="M12 17h8M16 13v8M28 17h8M13 28l6 6M19 28l-6 6M28 31h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="27" r="1.7" fill="#fff"/><circle cx="32" cy="35" r="1.7" fill="#fff"/>' },
   // The Tour du Ciel: an emerald diamond with a white wind spiral.
   ciel: { c: '#63bb5b', b: '<path d="M24 2 46 24 24 46 2 24Z" fill="#2f9e6e" stroke="#1d6b49" stroke-width="2"/><path d="M24 34c-6 0-10-4-10-9s4-9 10-9 9 3 9 7-3 7-7 7-5-2-5-5 2-4 4-4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>' },
 };

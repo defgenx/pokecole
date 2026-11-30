@@ -1,0 +1,57 @@
+{
+  "id": "c18",
+  "route": 18,
+  "level": "CE1",
+  "title": "Route 18 — la table de 4 et les moitiés",
+  "region": "Usine des Tables",
+  "story": "La table de quatre, c'est le double de la table de deux. Quatre fois six ? Deux fois six, douze, et encore le double : vingt-quatre ! On cherche aussi des moitiés plus grandes. Cacnea pique un peu.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        4
+      ]
+    },
+    {
+      "kind": "moitie",
+      "max": 100,
+      "step": 5
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "double",
+      "min": 15,
+      "max": 50,
+      "step": 5
+    }
+  ],
+  "problems": [
+    {
+      "text": "Une voiture a quatre roues. Combien de roues ont cinq voitures ?",
+      "answer": 20
+    },
+    {
+      "text": "Cacnea a soixante épines. Il en perd la moitié. Combien d'épines lui reste-t-il ?",
+      "answer": 30,
+      "pokemon": 331
+    },
+    {
+      "text": "Chaque table a quatre chaises. Il y a sept tables. Combien de chaises y a-t-il ?",
+      "answer": 28
+    }
+  ],
+  "reward_pokemon": 331,
+  "boss": {
+    "pokemon": 331,
+    "hp": 4,
+    "taunt": "Cacnea lance ses épines ! Récite la table de quatre pour l'éviter !"
+  }
+}

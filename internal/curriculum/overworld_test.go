@@ -43,7 +43,13 @@ func overworldRegions(t *testing.T) map[string]owRegion {
 // checkMap lists what is wrong with one region map: its size, its places,
 // everything reachable from the entrance, the stops met in order, and no
 // trainer standing next to an exit or the professor (his dialog would win).
-func checkMap(m []string) []string {
+func checkMap(m []string) []string { return checkMapWith(m, "<>OAPDEX12345", "DE") }
+
+// mathPlaces is what a calcul map must hold: the exits, five stops and the
+// Pokédex — no Tower, mini-games, trainers or professor there.
+const mathPlaces = "<>P12345"
+
+func checkMapWith(m []string, places, trainers string) []string {
 	const w, h = 13, 9
 	if len(m) != h {
 		return []string{fmt.Sprintf("%d rows, want %d", len(m), h)}
@@ -66,7 +72,12 @@ func checkMap(m []string) []string {
 			}
 		}
 	}
-	for _, c := range "<>OAPDEX12345" {
+	for c := range pos {
+		if !strings.ContainsRune(places+"K", c) {
+			errs = append(errs, fmt.Sprintf("%q has no place on this map", c))
+		}
+	}
+	for _, c := range places {
 		if _, ok := pos[c]; !ok {
 			errs = append(errs, fmt.Sprintf("no %q", c))
 		}
@@ -123,7 +134,7 @@ func checkMap(m []string) []string {
 	if dist[pos['>']] < dist[pos['4']] {
 		errs = append(errs, "the exit comes before stop 4")
 	}
-	for _, c := range "DE" {
+	for _, c := range trainers {
 		p, reach := pos[c], false
 		for _, d := range dirs {
 			n := at(p[0]+d[0], p[1]+d[1])
@@ -152,6 +163,14 @@ func TestEveryRegionHasItsOwnMap(t *testing.T) {
 	for _, ep := range c.Episodes {
 		stops[ep.Region]++
 	}
+	calcul := map[string]bool{}
+	for _, ep := range c.Maths {
+		if stops[ep.Region] > 0 && !calcul[ep.Region] {
+			t.Errorf("%s is a region of both adventures", ep.Region)
+		}
+		calcul[ep.Region] = true
+		stops[ep.Region]++
+	}
 	seenMap, seenTree := map[string]string{}, map[string]string{}
 	for name, n := range stops {
 		r, ok := regions[name]
@@ -162,7 +181,11 @@ func TestEveryRegionHasItsOwnMap(t *testing.T) {
 		if n > 5 {
 			t.Errorf("%s: %d routes, a map has 5 stops", name, n)
 		}
-		for _, e := range checkMap(r.rows) {
+		errs := checkMap(r.rows)
+		if calcul[name] {
+			errs = checkMapWith(r.rows, mathPlaces, "")
+		}
+		for _, e := range errs {
 			t.Errorf("%s: %s", name, e)
 		}
 		key := strings.Join(r.rows, "/")

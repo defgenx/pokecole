@@ -1,0 +1,47 @@
+{
+  "id": "c04",
+  "route": 4,
+  "level": "CP",
+  "title": "Route 4 — ajouter",
+  "region": "Prairie des Nombres",
+  "story": "Aujourd'hui, une grande nouvelle : tu vas ajouter ! Deux Pokémon, et encore un Pokémon, ça fait trois Pokémon. Le signe plus veut dire qu'on met ensemble. Azurill rebondit de joie.",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 5
+    },
+    {
+      "kind": "compte",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Pikachu a deux baies. Il en trouve encore une. Combien de baies a Pikachu ?",
+      "answer": 3,
+      "pokemon": 25
+    },
+    {
+      "text": "Trois Roucool sont sur une branche. Un autre arrive. Combien de Roucool y a-t-il ?",
+      "answer": 4,
+      "pokemon": 16
+    },
+    {
+      "text": "Salamèche a une pomme. On lui donne deux pommes. Combien de pommes a Salamèche ?",
+      "answer": 3,
+      "pokemon": 4
+    }
+  ],
+  "reward_pokemon": 298,
+  "boss": {
+    "pokemon": 298,
+    "hp": 3,
+    "taunt": "Azurill rebondit partout ! Ajoute les nombres pour le rattraper !"
+  }
+}

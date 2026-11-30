@@ -1,0 +1,19 @@
+{
+  "id": "c28b",
+  "route": 0,
+  "level": "CE2",
+  "title": "Sommet du Calcul — Regigigas",
+  "region": "Sommet du Calcul",
+  "story": "Tout en haut, un géant blanc dort depuis mille ans : Regigigas, le maître des géants ! Regirock, Regice et Registeel l'ont réveillé pour toi. C'est le dernier combat du monde du calcul. Montre-lui tout ce que tu as appris !",
+  "legendary": true,
+  "badge": {
+    "id": "calcul",
+    "name": "Trophée du Calcul"
+  },
+  "reward_pokemon": 486,
+  "boss": {
+    "pokemon": 486,
+    "hp": 6,
+    "taunt": "Regigigas se réveille ! Le sommet tremble ! Calcule de toutes tes forces !"
+  }
+}

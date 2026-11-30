@@ -1,0 +1,56 @@
+{
+  "id": "c17",
+  "route": 17,
+  "level": "CE1",
+  "title": "Route 17 — les tables de 10 et de 3",
+  "region": "Usine des Tables",
+  "story": "Te voici à l'Usine des Tables, où les machines fabriquent des multiplications toute la journée. La table de dix est la plus facile : on ajoute un zéro. Puis vient la table de trois. Kraknoix creuse sous l'usine.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        10
+      ]
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 30,
+      "step": 3
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        3
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        2,
+        5
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un paquet contient dix bonbons. Combien de bonbons y a-t-il dans quatre paquets ?",
+      "answer": 40
+    },
+    {
+      "text": "Kraknoix creuse trois trous par jour. Combien de trous creuse-t-il en cinq jours ?",
+      "answer": 15,
+      "pokemon": 328
+    },
+    {
+      "text": "Un tricycle a trois roues. Combien de roues ont six tricycles ?",
+      "answer": 18
+    }
+  ],
+  "reward_pokemon": 328,
+  "boss": {
+    "pokemon": 328,
+    "hp": 4,
+    "taunt": "Kraknoix sort de son trou ! Récite la table de trois pour l'attraper !"
+  }
+}

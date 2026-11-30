@@ -1,0 +1,32 @@
+{
+  "id": "c01",
+  "route": 1,
+  "level": "CP",
+  "title": "Route 1 — compter jusqu'à 5",
+  "region": "Prairie des Nombres",
+  "story": "Bienvenue dans le monde du calcul ! Ici, les Pokémon adorent les nombres. Sur la route 1, tu vas compter jusqu'à cinq, comme les doigts de ta main. Un petit Zigzaton t'attend au bout du chemin.",
+  "skills": [
+    {
+      "kind": "compte",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "kind": "nombre",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "kind": "grand",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "problems": [],
+  "reward_pokemon": 263,
+  "boss": {
+    "pokemon": 263,
+    "hp": 3,
+    "taunt": "Zigzaton zigzague devant toi ! Compte bien pour l'attraper !"
+  }
+}

@@ -160,6 +160,12 @@ func check(cur *curriculum.Curriculum, root string) {
 		fmt.Printf("  · %-42s %2d syllabes  %2d mots  %d phrase(s)\n",
 			ep.Fmt(), len(ep.Syllables), len(ep.Words), len(ep.Sentences))
 	}
+	if len(cur.Maths) > 0 {
+		fmt.Printf("\n  calcul : %d épisode(s)\n", len(cur.Maths))
+		for _, ep := range cur.Maths {
+			fmt.Printf("  · %-4s %-52s %d compétence(s)  %d problème(s)\n", ep.Level, ep.Fmt(), len(ep.Skills), len(ep.Problems))
+		}
+	}
 	fmt.Printf("\n  audio : %d/%d présents", len(texts)-missing, len(texts))
 	if missing > 0 {
 		fmt.Printf("  → lance `pokecontent audio`")

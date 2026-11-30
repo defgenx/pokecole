@@ -298,6 +298,10 @@ func MilestonePhrase(n int) string {
 // WherePhrase tells where a Pokémon still to catch is waiting.
 func WherePhrase(ep Episode) string {
 	switch {
+	case ep.Subject == SubjectMaths && ep.Legendary:
+		return MathArenaWhere
+	case ep.Subject == SubjectMaths:
+		return MathRouteWhere
 	case !ep.Legendary && ep.Route > 0:
 		return fmt.Sprintf("Il t'attend sur la route %d !", ep.Route)
 	case ep.Badge != nil:
@@ -318,7 +322,7 @@ func TowerWherePhrase(floor int) string {
 // Where is the line that says where to find a Pokémon: the first episode
 // that catches it, else its tower floor, else an evolution of another one.
 func (c *Curriculum) Where(id int) string {
-	for _, ep := range c.Episodes {
+	for _, ep := range c.AllEpisodes() {
 		for _, got := range ep.CatchablePokemon() {
 			if got == id {
 				return WherePhrase(ep)

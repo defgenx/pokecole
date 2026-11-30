@@ -1,0 +1,52 @@
+{
+  "id": "c10",
+  "route": 10,
+  "level": "CP",
+  "title": "Route 10 — calculer jusqu'à 20",
+  "region": "Mont des Dizaines",
+  "story": "Maintenant, tu calcules avec les nombres jusqu'à vingt. Une astuce de champion : pour neuf plus cinq, fais d'abord dix, puis ajoute le reste. Makuhita s'entraîne comme ça tous les jours.",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 20,
+      "min": 3
+    },
+    {
+      "kind": "soustraction",
+      "max": 20,
+      "min": 11
+    },
+    {
+      "kind": "complement",
+      "to": 20,
+      "min": 10
+    },
+    {
+      "kind": "double",
+      "min": 5,
+      "max": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Makuhita fait huit pompes le matin et sept pompes le soir. Combien de pompes fait-il ?",
+      "answer": 15,
+      "pokemon": 296
+    },
+    {
+      "text": "Il y a quinze baies sur l'arbre. Neuf baies tombent. Combien de baies reste-t-il sur l'arbre ?",
+      "answer": 6
+    },
+    {
+      "text": "Carapuce a douze coquillages. Il en trouve six de plus. Combien de coquillages a-t-il ?",
+      "answer": 18,
+      "pokemon": 7
+    }
+  ],
+  "reward_pokemon": 296,
+  "boss": {
+    "pokemon": 296,
+    "hp": 3,
+    "taunt": "Makuhita se met en garde ! Calcule jusqu'à vingt pour le battre !"
+  }
+}

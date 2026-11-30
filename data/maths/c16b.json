@@ -1,0 +1,19 @@
+{
+  "id": "c16b",
+  "route": 0,
+  "level": "CE1",
+  "title": "Arène des Centaines — Latias",
+  "region": "Cité des Centaines",
+  "story": "Une ombre rouge passe au-dessus des toits, puis disparaît. C'est Latias, un Pokémon légendaire qui sait devenir invisible ! Elle ne se montre qu'aux enfants qui calculent bien.",
+  "legendary": true,
+  "badge": {
+    "id": "centaine",
+    "name": "Badge des Centaines"
+  },
+  "reward_pokemon": 380,
+  "boss": {
+    "pokemon": 380,
+    "hp": 5,
+    "taunt": "Latias apparaît devant toi ! Montre-lui tout ce que tu sais !"
+  }
+}

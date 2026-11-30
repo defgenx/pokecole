@@ -1,0 +1,47 @@
+{
+  "id": "c09",
+  "route": 9,
+  "level": "CP",
+  "title": "Route 9 — les nombres jusqu'à 20",
+  "region": "Mont des Dizaines",
+  "story": "Tu grimpes sur le Mont des Dizaines. Après dix, les nombres continuent : onze, douze, treize, jusqu'à vingt. Dix, c'est une dizaine. Chuchmur te les dit tout doucement.",
+  "skills": [
+    {
+      "kind": "compte",
+      "min": 11,
+      "max": 20
+    },
+    {
+      "kind": "nombre",
+      "min": 10,
+      "max": 20
+    },
+    {
+      "kind": "grand",
+      "min": 5,
+      "max": 20
+    },
+    {
+      "kind": "suite",
+      "min": 5,
+      "max": 20
+    }
+  ],
+  "problems": [
+    {
+      "text": "Chuchmur a dix baies dans un panier, et quatre baies dans la main. Combien de baies a-t-il ?",
+      "answer": 14,
+      "pokemon": 293
+    },
+    {
+      "text": "Il y a dix Pokémon dans la grotte, et deux dehors. Combien de Pokémon y a-t-il en tout ?",
+      "answer": 12
+    }
+  ],
+  "reward_pokemon": 293,
+  "boss": {
+    "pokemon": 293,
+    "hp": 3,
+    "taunt": "Chuchmur chuchote des nombres ! Écoute bien pour l'attraper !"
+  }
+}

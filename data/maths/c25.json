@@ -1,0 +1,55 @@
+{
+  "id": "c25",
+  "route": 25,
+  "level": "CE2",
+  "title": "Route 25 — partager : la division",
+  "region": "Sommet du Calcul",
+  "story": "Tu arrives au Sommet du Calcul. Voici la dernière opération : la division. Diviser, c'est partager en parts égales. Douze baies pour trois Pokémon : quatre baies chacun. Draby rêve de s'envoler.",
+  "skills": [
+    {
+      "kind": "division",
+      "tables": [
+        2
+      ]
+    },
+    {
+      "kind": "division",
+      "tables": [
+        5
+      ]
+    },
+    {
+      "kind": "division",
+      "tables": [
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "moitie",
+      "min": 10,
+      "max": 100
+    }
+  ],
+  "problems": [
+    {
+      "text": "Draby partage vingt baies entre cinq amis. Combien de baies reçoit chaque ami ?",
+      "answer": 4,
+      "pokemon": 371
+    },
+    {
+      "text": "On range dix-huit balles dans trois paniers, pareil dans chaque panier. Combien de balles par panier ?",
+      "answer": 6
+    },
+    {
+      "text": "Quatre Pokémon se partagent seize bonbons. Combien de bonbons a chaque Pokémon ?",
+      "answer": 4
+    }
+  ],
+  "reward_pokemon": 371,
+  "boss": {
+    "pokemon": 371,
+    "hp": 4,
+    "taunt": "Draby saute de la falaise ! Partage bien pour le rattraper !"
+  }
+}

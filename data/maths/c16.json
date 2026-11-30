@@ -1,0 +1,55 @@
+{
+  "id": "c16",
+  "route": 16,
+  "level": "CE1",
+  "title": "Route 16 — les tables de 2 et de 5",
+  "region": "Cité des Centaines",
+  "story": "Voici la multiplication ! Trois fois deux, c'est deux, plus deux, plus deux : six. Le signe fois veut dire plusieurs fois le même nombre. On commence par la table de deux et la table de cinq. Chamallot a chaud !",
+  "skills": [
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 20,
+      "step": 2
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        2
+      ]
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 50,
+      "step": 5
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        5
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Chamallot a quatre pattes. Combien de pattes ont deux Chamallot ?",
+      "answer": 8,
+      "pokemon": 322
+    },
+    {
+      "text": "Une main a cinq doigts. Combien de doigts ont trois mains ?",
+      "answer": 15
+    },
+    {
+      "text": "Chaque Pokémon reçoit deux baies. Il y a six Pokémon. Combien de baies faut-il ?",
+      "answer": 12
+    }
+  ],
+  "reward_pokemon": 322,
+  "boss": {
+    "pokemon": 322,
+    "hp": 4,
+    "taunt": "Chamallot crache des braises ! Récite tes tables pour le refroidir !"
+  }
+}

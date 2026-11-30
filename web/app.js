@@ -209,7 +209,43 @@ const REGION_EMOJI = {
   'Terres Nouvelles': '🧭',
   'Failles Ultra': '🌌',
   'Académie Pokémon': '🎓',
+  // The calcul adventure (data/maths/).
+  'Prairie des Nombres': '🔢',
+  'Bois des Additions': '➕',
+  'Mont des Dizaines': '🔟',
+  'Cité des Centaines': '💯',
+  'Usine des Tables': '✖️',
+  'Désert des Milliers': '🐪',
+  'Sommet du Calcul': '👑',
 };
+
+/* Two adventures share the map: reading (state.episodes) and calcul
+   (state.maths), each with its own regions and its own next stop. The device
+   remembers which one he was in (README « Le monde du calcul »). */
+const World = {
+  cur: 'lecture',
+  load() {
+    try { if (localStorage.getItem('pokecole-world') === 'calcul') this.cur = 'calcul'; } catch (_) {}
+  },
+  set(w) {
+    this.cur = w;
+    try { localStorage.setItem('pokecole-world', w); } catch (_) {}
+  },
+  get has() { return ((App.state && App.state.maths) || []).length > 0; },
+  get calcul() { return this.cur === 'calcul' && this.has; },
+  eps() {
+    const s = App.state || {};
+    return (this.calcul ? s.maths : s.episodes) || [];
+  },
+  next() {
+    const s = App.state || {};
+    return this.calcul ? s.maths_next : s.next_episode;
+  },
+  // The region number the server keys the day's found objects on: the
+  // calcul regions sit after 100, clear of the reading ones.
+  key(region) { return this.calcul ? 100 + region : region; },
+};
+World.load();
 
 // The number under a stop: the route, 1/4…4/4 for the Conseil des 4 (one
 // door each, counted so all four read as four), 🏆 for the Champion.
@@ -231,7 +267,12 @@ const starRow = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, MAX_STARS - n)
 // clock starts once the question is fully given (after the instruction and
 // the item's audio). Only drill answers are timed: sentences (reading aloud
 // at his own pace) and combat stay out of the speed star.
-const FAST_MS = { syl: 5000, son: 5000, mot: 7000 };
+const FAST_MS = {
+  syl: 5000, son: 5000, mot: 7000,
+  // Calcul: counting and reading a number are quick, a calculation less so.
+  cpt: 7000, nb: 5000, cmp: 6000, suite: 8000, diz: 9000,
+  add: 8000, sub: 8000, cpl: 9000, dbl: 8000, moit: 9000, mul: 8000, div: 9000,
+};
 
 // startClock sets the question's start once the screen's spoken instruction
 // is over; set(t) receives the moment.
@@ -496,7 +537,7 @@ const App = {
     const greeted = this.greeted;
     this.greeted = true;
     const s = this.state;
-    const next = s.episodes.find((e) => e.id === s.next_episode);
+    const next = World.eps().find((e) => e.id === World.next());
     const caught = s.pokedex.filter((p) => p.caught).length;
     const shinies = s.pokedex.filter((p) => p.shiny).length;
 
@@ -511,8 +552,8 @@ const App = {
         el('div', { class: 'home-top' },
           Partner.card(),
           el('div', { class: 'act' },
-            el('h2', {}, s.all_done ? '🏆 Tu es le Champion !' : next ? next.title : 'Bravo !'),
-            el('button', { class: 'btn btn-huge', onclick: () => Session.start(s.next_episode) },
+            el('h2', {}, s.all_done && !World.calcul ? '🏆 Tu es le Champion !' : next ? next.title : 'Bravo !'),
+            el('button', { class: 'btn btn-huge', onclick: () => Session.start(World.next()) },
               next && next.done > 0 ? 'REJOUER ▶' : 'JOUER ▶'),
             hint('Touche JOUER pour continuer l\'aventure !', !greeted),
             el('div', { class: 'home-row' },
@@ -546,12 +587,12 @@ const App = {
   map(s) {
     const box = el('div', { class: 'routes', style: 'margin-top:26px' });
     let current = null;
-    s.episodes.forEach((e) => {
+    World.eps().forEach((e) => {
       if (e.region !== current) {
         current = e.region;
         box.append(el('div', { class: 'map-section' }, `${REGION_EMOJI[e.region] || '📍'} ${e.region}`));
       }
-      box.append(this.routeCard(e, e.id === s.next_episode));
+      box.append(this.routeCard(e, e.id === World.next()));
     });
     return box;
   },
@@ -563,7 +604,7 @@ const App = {
     Voice.stop();
     const s = this.state;
     const regions = [];
-    s.episodes.forEach((e) => {
+    World.eps().forEach((e) => {
       let r = regions[regions.length - 1];
       if (!r || r.name !== e.region) {
         r = { name: e.region, eps: [] };
@@ -581,7 +622,7 @@ const App = {
             el('div', { class: 'region-name' }, `${REGION_EMOJI[r.name] || '📍'} ${r.name}`),
             el('div', { class: 'trail' },
               r.eps.map((e) => {
-                const isNext = e.id === s.next_episode;
+                const isNext = e.id === World.next();
                 const node = el('button', {
                   class: `waypoint ${e.done > 0 ? 'done' : ''} ${isNext ? 'next' : ''} ${e.unlocked ? '' : 'locked'}`,
                   title: e.title,
@@ -633,7 +674,7 @@ const App = {
     badges.forEach((b) => {
       box.append(el('span', { class: 'badgeslot', title: b.name },
         badgeEl(b.id, b.done),
-        el('small', {}, b.done ? b.name.replace(/^(Badge|Trophée du)\s+/, '') : '?'),
+        el('small', {}, b.done ? b.name.replace(/^(Badge|Trophée)\s+(des\s+|du\s+|de\s+la\s+|de\s+l')?/, '') : '?'),
       ));
     });
     return box;
@@ -654,7 +695,7 @@ const App = {
           : conseil ? 'Conseil des 4 — 🔒'
           : e.legendary ? 'Arène légendaire — 🔒'
           : `Route ${e.route} — 🔒`),
-        el('div', { class: 'sounds' }, (e.sounds || []).map((g) => el('i', {}, g))),
+        el('div', { class: 'sounds' }, (e.sounds || (e.level ? [e.level] : [])).map((g) => el('i', {}, g))),
       ),
       e.badge ? el('span', { class: 'route-badge' }, badgeEl(e.badge, e.done > 0)) : null,
       el('span', { class: 'stars' }, e.unlocked ? stars : '🔒'),
@@ -1098,7 +1139,7 @@ const Session = {
   audioUrls(a) {
     const urls = [a.audio];
     const item = (it) => {
-      urls.push(it.audio, ...(it.syllable_audio || []));
+      urls.push(it.audio, ...(it.syllable_audio || []), ...((it.math && it.math.say) || []));
       (it.choices || []).forEach((c) => urls.push(c.audio));
     };
     (a.items || []).forEach(item);
@@ -1146,6 +1187,7 @@ const Session = {
       case 'badge': return renderBadge(a, body, done);
       case 'phrase': return renderPhrase(a, body, done);
       case 'examen': return renderExam(a, body, done);
+      case 'calcul': return renderCalcul(a, body, done);
       default: return renderQuiz(a, body, done);
     }
   },
@@ -1498,6 +1540,132 @@ function renderQuiz(a, body, done) {
       grid.append(tile);
     });
     stage.append(grid);
+  };
+  step();
+}
+
+/* ------------------------------------------------------------------ calcul ---
+   A calcul question (curriculum/maths.go, MathQ): what it shows — Pokémon to
+   count, base-ten blocks, a sequence with a hole, a written calculation, or
+   only a 🔊 — then the number tiles. The drill screens and the fight share it:
+   onRight(missed) and onWrong() say what a tap means there. */
+function mathQuestion(item, { onRight, onWrong }) {
+  const m = item.math;
+  const box = el('div', { class: 'calc' });
+  const listen = () => Voice.play(item.audio, item.prompt);
+  // A problem is read to him, and written for the day he reads it himself.
+  if (item.id.startsWith('pb:')) {
+    put(box,
+      item.sprite ? el('img', { class: 'calc-pic', src: item.sprite, alt: '' }) : null,
+      el('div', { class: 'sentence calc-problem' }, readNodes(item.prompt).nodes));
+  }
+  if (m.count) {
+    box.append(el('div', { class: `calc-count ${m.count > 10 ? 'many' : ''}` },
+      Array.from({ length: m.count }, () => el('img', { src: m.sprite, alt: '' }))));
+  }
+  if (m.blocks) box.append(mathBlocks(m.blocks));
+  if (m.seq) box.append(el('div', { class: 'calc-seq' }, m.seq.map((t) => el('span', { class: t === '?' ? 'hole' : '' }, t))));
+  const shown = m.show ? el('div', { class: 'calc-show' }, m.show) : null;
+  if (shown) box.append(shown);
+  if (m.listen) box.append(el('button', { class: 'btn btn-huge', onclick: listen }, '🔊 ÉCOUTE'));
+
+  const n = item.choices.length;
+  const grid = el('div', { class: `grid calc-grid ${n === 2 ? 'two' : n >= 4 ? 'four' : ''}` });
+  let missed = false;
+  item.choices.forEach((c) => {
+    const tile = el('button', { class: 'tile calc-tile' }, c.label);
+    tile.addEventListener('click', () => {
+      if (tile.disabled) return;
+      if (!c.correct) {
+        missed = true;
+        tile.classList.add('bad');
+        tile.disabled = true;
+        setTimeout(() => tile.classList.remove('bad'), 450);
+        return onWrong();
+      }
+      [...grid.children].forEach((t) => { if (t !== tile) t.classList.add('dim'); t.disabled = true; });
+      tile.classList.add('good');
+      // The answer takes its place in the calculation or the sequence.
+      if (shown) shown.textContent = m.show.replace('?', c.label);
+      const hole = $('.hole', box);
+      if (hole) { hole.textContent = c.label; hole.classList.add('found'); }
+      onRight(missed);
+    });
+    grid.append(tile);
+  });
+  box.append(grid);
+  return { node: box, listen };
+}
+
+// Base-ten blocks: a cube of a thousand, a plate of a hundred, a bar of ten,
+// a single cube.
+function mathBlocks([thousands, hundreds, tens, units]) {
+  const row = (count, cls) => Array.from({ length: count }, () => el('i', { class: `blk ${cls}` }));
+  return el('div', { class: 'calc-blocks' },
+    row(thousands, 'blk-k'), row(hundreds, 'blk-h'), row(tens, 'blk-t'), row(units, 'blk-u'));
+}
+
+// sayChain reads a calculation back, one clip after the other: "trois",
+// "plus", "deux", "égale", "cinq".
+async function sayChain(urls) {
+  const gen = Voice.gen;
+  for (const u of urls || []) {
+    if (gen !== Voice.gen) return; // the screen changed
+    await Voice.play(u, '');
+  }
+}
+
+function renderCalcul(a, body, done) {
+  let idx = 0;
+  const combo = comboChip();
+  const pipsBox = el('div', { class: 'pips-holder' });
+  const stage = el('div', { class: 'act', style: 'width:100%' });
+  body.append(el('h2', {}, a.title), hint(a.instruction), el('div', { class: 'meter-row' }, pipsBox, combo), stage);
+
+  const step = () => {
+    pipsBox.innerHTML = '';
+    pipsBox.append(progressPips(idx, a.items.length));
+    if (idx >= a.items.length) return done();
+    const item = a.items[idx];
+    // A problem is listened to at his own pace: it stays out of the speed star.
+    const limit = item.id.startsWith('pb:') ? 0 : fastLimit(item.id);
+    let answered = false;
+    let t0 = performance.now();
+    startClock((t) => { if (!answered) t0 = t; });
+
+    const q = mathQuestion(item, {
+      onRight: async () => {
+        if (!answered) { Session.record(item.id, true, performance.now() - t0, limit); comboUp(combo); }
+        answered = true;
+        const say = item.math.say || [];
+        if (say.length) {
+          // Hearing the whole calculation is the reward, as a read word is.
+          burst(['⭐', '🎉', '👏', '💫'][praiseIdx++ % 4]);
+          Sfx.correct();
+          cheerCompanion();
+          await sayChain(say);
+        } else {
+          await praise();
+        }
+        await sleep(150);
+        idx++;
+        step();
+      },
+      onWrong: async () => {
+        if (!answered) { Session.record(item.id, false, performance.now() - t0, limit); answered = true; comboBreak(combo); }
+        Sfx.wrong();
+        if (item.math.listen) {
+          await say('Presque ! Écoute encore.');
+          await q.listen();
+        } else {
+          await say('Presque ! Compte encore.');
+        }
+      },
+    });
+    stage.innerHTML = '';
+    stage.append(q.node);
+    // The clock starts once the number or the problem has been heard.
+    if (item.math.listen) Promise.resolve(q.listen()).then(() => { if (!answered) t0 = performance.now(); });
   };
   step();
 }
@@ -1937,6 +2105,26 @@ function renderCombat(a, body, done) {
     setTimeout(() => { splash.remove(); step(); }, 1400);
   };
 
+  // A wrong tap: the foe counterattacks — and with the lives setting on, it
+  // hurts. True when that was the last heart (the battle is lost).
+  const foeStrikes = (item) => {
+    Sfx.thud();
+    foeImg.classList.remove('lunge');
+    void foeImg.offsetWidth;
+    foeImg.classList.add('lunge');
+    allyImg.classList.add('flinch');
+    setTimeout(() => allyImg.classList.remove('flinch'), 500);
+    if (maxLives === -1) return false;
+    lives--;
+    paintHearts();
+    burst('💔');
+    if (lives > 0) return false;
+    over = true;
+    Session.record(item.id, false);
+    defeat();
+    return true;
+  };
+
   const step = () => {
     if (hp <= 0 || round >= f.rounds.length) return victory();
     const item = f.rounds[round];
@@ -1948,6 +2136,17 @@ function renderCombat(a, body, done) {
       stage.append(el('button', { class: 'btn btn-huge tera-btn', onclick: teraOn }, '💎 TÉRACRISTAL !'));
     }
     if (f.tera && round === 0) say('Fais un coup critique pour remplir ton joyau Téracristal !');
+
+    // A calcul round: the right number launches the attack.
+    if (item.math) {
+      const q = mathQuestion(item, {
+        onRight: (wrongFirst) => attack(item, wrongFirst),
+        onWrong: () => { if (!foeStrikes(item) && item.math.listen) q.listen(); },
+      });
+      stage.append(q.node);
+      if (item.math.listen) q.listen();
+      return;
+    }
 
     const slots = el('div', { class: 'slot-row' });
     item.syllables.forEach(() => slots.append(el('div', { class: 'slot' }, '')));
@@ -1969,23 +2168,7 @@ function renderCombat(a, body, done) {
           missed = true;
           b.classList.add('bad');
           setTimeout(() => b.classList.remove('bad'), 450);
-          // The foe counterattacks — and with the lives setting on, it hurts.
-          Sfx.thud();
-          foeImg.classList.remove('lunge');
-          void foeImg.offsetWidth;
-          foeImg.classList.add('lunge');
-          allyImg.classList.add('flinch');
-          setTimeout(() => allyImg.classList.remove('flinch'), 500);
-          if (maxLives !== -1) {
-            lives--;
-            paintHearts();
-            burst('💔');
-            if (lives <= 0) {
-              over = true;
-              Session.record(item.id, false);
-              return defeat();
-            }
-          }
+          if (foeStrikes(item)) return;
           await Voice.play(item.audio, item.prompt);
         }
       });
@@ -2007,7 +2190,7 @@ function renderCombat(a, body, done) {
   const attack = async (item, missed) => {
     if (over) return;
     Session.record(item.id, !missed);
-    const fast = !missed && performance.now() - t0 < 1400 * item.syllables.length + 800;
+    const fast = !missed && performance.now() - t0 < (item.math ? 6000 : 1400 * item.syllables.length + 800);
     stage.innerHTML = '';
     const who = partner ? `${partner.name} utilise ${move.name} !` : `Attaque ${move.name} !`;
     if (missed) {
@@ -2026,7 +2209,7 @@ function renderCombat(a, body, done) {
     const shot = el('span', { class: `projectile ${missed ? '' : 'big'}` }, move.fx);
     arena.append(shot);
     setTimeout(() => shot.remove(), 700);
-    const spoken = Voice.play(item.audio, item.prompt);
+    const spoken = item.math ? sayChain(item.math.say) : Voice.play(item.audio, item.prompt);
     await sleep(520);
     foeImg.classList.add('hit');
     burst(move.fx);

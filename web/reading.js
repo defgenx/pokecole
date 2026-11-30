@@ -14,8 +14,8 @@ const isVowel = (c) => !!c && READ_VOWELS.includes(c);
 // their last consonant (Caninos, Onix, Parasect), so this is a list, not a
 // rule: add a new name here when its ending is silent.
 const SILENT_ENDS = {
-  aspicot: 1, coconfort: 1, créfadet: 1, créfollet: 1, debugant: 1, farfuret: 1,
-  feunard: 1, leveinard: 1, noarfang: 1, osselait: 1, ptitard: 1, roucoups: 2,
+  aspicot: 1, chamallot: 1, coconfort: 1, créfadet: 1, créfollet: 1, debugant: 1, farfuret: 1,
+  feunard: 1, kraknoix: 1, leveinard: 1, noarfang: 1, osselait: 1, ptitard: 1, roucoups: 2,
   tarpaud: 1, tartard: 1,
 };
 

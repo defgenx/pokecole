@@ -39,6 +39,8 @@ type Item struct {
 	Dictee bool `json:"dictee,omitempty"`
 	// Spell flips « Lis le mot »: the picture is shown, the choices are written words.
 	Spell bool `json:"spell,omitempty"`
+	// Math: a calcul question (maths.go); the choices are numbers.
+	Math *MathQ `json:"math,omitempty"`
 }
 
 // GraphemeCard is the "new sound of the day" screen.
@@ -1477,6 +1479,7 @@ func (c *Curriculum) SpeechTexts() []SpeechItem {
 	for _, phrase := range c.progressionSpeech() {
 		add(phrase, speech.StyleNormal)
 	}
+	c.mathSpeech(add)
 	for _, phrase := range append(append([]string{FoundBalls, FoundSuperBall, FoundCandy, FoundBerry}, QuestPhrases...), LessonQuestPhrases...) {
 		add(phrase, speech.StyleNormal)
 	}

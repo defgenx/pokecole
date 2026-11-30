@@ -29,6 +29,9 @@ type adminEpisodeView struct {
 	BestStars   int       `json:"best_stars"`
 	LastPlayed  time.Time `json:"last_played"`
 	Catches     []int     `json:"catches"`
+	// Subject is "calcul" for a route of the calcul adventure; Level its year.
+	Subject string `json:"subject,omitempty"`
+	Level   string `json:"level,omitempty"`
 }
 
 type adminItemView struct {
@@ -120,6 +123,22 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 		out.Episodes = append(out.Episodes, v)
 		unlocked = unlocked && stat.Completions > 0
 	}
+	// The calcul adventure follows, a chain of its own.
+	unlocked = true
+	for _, ep := range s.cur.Maths {
+		stat := st.Episodes[ep.ID]
+		v := adminEpisodeView{
+			ID: ep.ID, Route: ep.Route, Title: ep.Title, Region: ep.Region, Legendary: ep.Legendary,
+			Subject: ep.Subject, Level: ep.Level,
+			Unlocked: unlocked, Completions: stat.Completions, BestStars: stat.BestStars,
+			LastPlayed: stat.LastPlayed, Catches: ep.CatchablePokemon(),
+		}
+		if ep.Badge != nil {
+			v.Badge = ep.Badge.Name
+		}
+		out.Episodes = append(out.Episodes, v)
+		unlocked = unlocked && stat.Completions > 0
+	}
 
 	for id, it := range st.Items {
 		out.Items = append(out.Items, adminItemView{
@@ -191,8 +210,9 @@ func (s *Server) handleAdminEpisodeReset(w http.ResponseWriter, r *http.Request)
 	// revert on their own.
 	st := s.store.Snapshot()
 	keep := map[int]bool{}
-	for i := range s.cur.Episodes {
-		other := &s.cur.Episodes[i]
+	all := s.cur.AllEpisodes()
+	for i := range all {
+		other := &all[i]
 		if other.ID != ep.ID && st.Episodes[other.ID].Completions > 0 {
 			for _, id := range other.CatchablePokemon() {
 				keep[id] = true

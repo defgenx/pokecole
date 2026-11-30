@@ -1,0 +1,19 @@
+{
+  "id": "c08b",
+  "route": 0,
+  "level": "CP",
+  "title": "Arène de l'Addition — Regice",
+  "region": "Bois des Additions",
+  "story": "Il fait froid, tout à coup. Un géant de glace glisse entre les arbres : Regice, un Pokémon légendaire ! Il veut voir si tu sais ajouter, enlever, et trouver les amis de dix.",
+  "legendary": true,
+  "badge": {
+    "id": "addition",
+    "name": "Badge de l'Addition"
+  },
+  "reward_pokemon": 378,
+  "boss": {
+    "pokemon": 378,
+    "hp": 5,
+    "taunt": "Regice souffle un vent glacé ! Calcule vite pour le vaincre !"
+  }
+}

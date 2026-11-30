@@ -7,7 +7,13 @@
    « Voir les chiffres » table. Data: state.sum.days (60 days, oldest first),
    state.sum.slowest, items, episodes, fluency, exams. */
 
-const KIND_NAMES = { son: 'Sons', syl: 'Syllabes', mot: 'Mots', phrase: 'Phrases' };
+const KIND_NAMES = {
+  son: 'Sons', syl: 'Syllabes', mot: 'Mots', phrase: 'Phrases',
+  // The calcul adventure (curriculum/maths.go: the prefix of a question's key).
+  cpt: 'Compter', nb: 'Nombres dictés', cmp: 'Comparer', suite: 'Suites', diz: 'Dizaines',
+  add: 'Additions', sub: 'Soustractions', cpl: 'Compléments', dbl: 'Doubles', moit: 'Moitiés',
+  mul: 'Multiplications', div: 'Divisions', pb: 'Problèmes',
+};
 
 const fmtS = (ms) => (ms ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : '—');
 const fmtMin = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`);
@@ -264,7 +270,7 @@ function weakest(n) {
     .sort((a, b) => a.box - b.box || (a.correct / a.seen) - (b.correct / b.seen)).slice(0, n);
 }
 
-const itemName = (id) => id.replace(/^(son|syl|mot|phrase):/, '');
+const itemName = (id) => id.replace(/^[a-z]+:/, '');
 const itemKind = (id) => KIND_NAMES[id.split(':')[0]] || '';
 
 /* ---------------------------------------------------------- dashboard --- */

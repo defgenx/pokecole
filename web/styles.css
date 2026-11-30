@@ -1686,6 +1686,25 @@ img.shiny.shiny-tint { filter: hue-rotate(300deg) saturate(1.3) brightness(1.06)
 .look-failles .ow-grass { background: rgba(170, 120, 255, .4); }
 .ow-map.look-academie { background: #a9d98e; }
 .look-academie .ow-path { background: rgba(240, 232, 214, .95); }
+/* The calcul adventure's regions. */
+.ow-map.look-prairie { background: #b9e68a; }
+.look-prairie .ow-path { background: rgba(250, 232, 170, .95); }
+.ow-map.look-bois { background: #7fbf7a; }
+.look-bois .ow-path { background: rgba(214, 180, 140, .95); }
+.ow-map.look-mont { background: #c9d6e2; }
+.look-mont .ow-path { background: rgba(255, 255, 255, .92); }
+.look-mont .ow-grass { background: rgba(90, 150, 120, .4); }
+.ow-map.look-cite { background: #b8bfcc; }
+.look-cite .ow-path { background: rgba(90, 98, 115, .55); }
+.ow-map.look-usine { background: #c9b8a6; }
+.look-usine .ow-path { background: rgba(120, 104, 92, .5); }
+.ow-map.look-desert { background: #f0d79a; }
+.look-desert .ow-path { background: rgba(255, 244, 210, .95); }
+.look-desert .ow-water { background: linear-gradient(180deg, #58d0d8, #2aa3c4); }
+.look-desert .ow-grass { background: rgba(150, 170, 70, .4); }
+.ow-map.look-sommet { background: #e6f1fb; }
+.look-sommet .ow-path { background: rgba(170, 196, 226, .9); }
+.look-sommet .ow-grass { background: rgba(120, 170, 200, .4); }
 .ow-tile {
   aspect-ratio: 1; display: grid; place-items: center; position: relative;
   font-size: calc(min(100vw, 1200px) / var(--ow-cols) * .62); line-height: 1; cursor: pointer;
@@ -2079,3 +2098,63 @@ body.font-cursive .exam-label {
 .day-moon { font-size: 96px; line-height: 1; animation: gem-pulse 2.4s ease-in-out infinite; }
 .chip.daily-chip { font-weight: 800; }
 .chip.daily-chip.over { background: #2c2f4a; color: #fff; }
+
+/* ------------------------------------------------------------------ calcul ---
+   The calcul questions (app.js mathQuestion): what is shown above the number
+   tiles. Digits are tabular so a column of numbers lines up. */
+.calc { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+.calc-show {
+  font-size: clamp(30px, 8vw, 84px); font-weight: 900; line-height: 1.1; letter-spacing: .02em; white-space: nowrap;
+  font-variant-numeric: tabular-nums; color: var(--ink); text-align: center;
+  background: var(--glass-solid); border-radius: var(--r-lg); padding: 14px 28px; box-shadow: var(--lift-2);
+}
+.calc-count {
+  display: grid; grid-template-columns: repeat(5, auto); gap: 6px; justify-content: center;
+  background: var(--glass-solid); border-radius: var(--r-lg); padding: 12px 16px; box-shadow: var(--lift-2);
+}
+.calc-count img { width: clamp(48px, 13vw, 92px); height: clamp(48px, 13vw, 92px); object-fit: contain; }
+.calc-count.many img { width: clamp(36px, 9vw, 60px); height: clamp(36px, 9vw, 60px); }
+.calc-seq { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.calc-seq span {
+  min-width: 1.9em; padding: 8px 12px; text-align: center; border-radius: var(--r-md);
+  font-size: clamp(30px, 8vw, 64px); font-weight: 900; font-variant-numeric: tabular-nums;
+  background: var(--glass-solid); box-shadow: var(--lift-1);
+}
+.calc-seq .hole { color: var(--red); box-shadow: inset 0 0 0 4px var(--red); }
+.calc-seq .hole.found { color: #1f8a3b; box-shadow: inset 0 0 0 4px #37b24d; }
+.calc-pic { width: clamp(90px, 22vw, 150px); height: clamp(90px, 22vw, 150px); object-fit: contain; }
+.calc-problem { font-size: clamp(22px, 4.6vw, 34px); max-width: 30em; text-align: center; }
+.calc-grid .calc-tile {
+  font-size: clamp(34px, 9vw, 68px); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.combat-right .calc { gap: 12px; }
+.combat-right .calc-show { font-size: clamp(26px, 5vw, 60px); padding: 10px 20px; }
+.combat-right .calc-count img { width: clamp(34px, 7vw, 56px); height: clamp(34px, 7vw, 56px); }
+.combat-right .calc-grid .calc-tile { font-size: clamp(28px, 6vw, 52px); }
+
+/* Base-ten blocks: unit cube, bar of ten, plate of a hundred, cube of a thousand. */
+.calc-blocks {
+  --u: clamp(8px, 1.9vw, 13px);
+  display: flex; flex-wrap: wrap; gap: calc(var(--u) * .8); align-items: flex-end; justify-content: center;
+  max-width: 100%; background: var(--glass-solid); border-radius: var(--r-lg); padding: 14px 18px; box-shadow: var(--lift-2);
+}
+.blk { display: block; box-sizing: border-box; border: 1.5px solid rgba(0, 0, 0, .35); border-radius: 2px; }
+.blk-u { width: var(--u); height: var(--u); background: #ffd23c; }
+.blk-t {
+  width: var(--u); height: calc(var(--u) * 10);
+  background: repeating-linear-gradient(180deg, #4d90d5 0 calc(var(--u) - 1.5px), rgba(0, 0, 0, .35) calc(var(--u) - 1.5px) var(--u));
+}
+.blk-h {
+  width: calc(var(--u) * 10); height: calc(var(--u) * 10);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--u) - 1.5px), rgba(0, 0, 0, .3) calc(var(--u) - 1.5px) var(--u)),
+    repeating-linear-gradient(90deg, #63bb5b 0 calc(var(--u) - 1.5px), rgba(0, 0, 0, .3) calc(var(--u) - 1.5px) var(--u));
+}
+.blk-k {
+  width: calc(var(--u) * 10); height: calc(var(--u) * 10); background: #ee5a5a; position: relative;
+  box-shadow: calc(var(--u) * .6) calc(var(--u) * -.6) 0 #b83232; margin: calc(var(--u) * .6) calc(var(--u) * .6) 0 0;
+}
+.blk-k::after {
+  content: '1000'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; font-weight: 900; font-size: calc(var(--u) * 3);
+}

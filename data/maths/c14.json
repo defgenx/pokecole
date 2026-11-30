@@ -1,0 +1,54 @@
+{
+  "id": "c14",
+  "route": 14,
+  "level": "CE1",
+  "title": "Route 14 — les additions jusqu'à 100",
+  "region": "Cité des Centaines",
+  "story": "Dans la cité, on additionne de plus grands nombres. Pour trente-quatre plus vingt-cinq, ajoute d'abord les dizaines, puis les unités. Dynavolt court d'une rue à l'autre plus vite que l'éclair.",
+  "skills": [
+    {
+      "kind": "addition",
+      "min": 10,
+      "max": 100
+    },
+    {
+      "kind": "addition",
+      "min": 20,
+      "max": 99,
+      "b_max": 9
+    },
+    {
+      "kind": "double",
+      "min": 10,
+      "max": 50,
+      "step": 5
+    },
+    {
+      "kind": "complement",
+      "to": 100,
+      "step": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Dynavolt court vingt-cinq mètres, puis encore trente mètres. Combien de mètres a-t-il couru ?",
+      "answer": 55,
+      "pokemon": 309
+    },
+    {
+      "text": "Dans le bus, il y a quarante-deux Pokémon. Sept montent encore. Combien de Pokémon sont dans le bus ?",
+      "answer": 49
+    },
+    {
+      "text": "Évoli a trente-six billes. Il en gagne douze. Combien de billes a Évoli ?",
+      "answer": 48,
+      "pokemon": 133
+    }
+  ],
+  "reward_pokemon": 309,
+  "boss": {
+    "pokemon": 309,
+    "hp": 4,
+    "taunt": "Dynavolt file comme l'éclair ! Additionne vite pour le rattraper !"
+  }
+}

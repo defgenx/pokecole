@@ -1,0 +1,75 @@
+{
+  "id": "c13",
+  "route": 13,
+  "level": "CE1",
+  "title": "Route 13 — les nombres jusqu'à 1 000",
+  "region": "Cité des Centaines",
+  "story": "Bienvenue à la Cité des Centaines ! Dix dizaines, ça fait une centaine : cent. Une plaque, c'est cent petits cubes. Ici, les nombres montent jusqu'à mille. Galekid garde la porte de la ville.",
+  "skills": [
+    {
+      "kind": "dizaines",
+      "min": 101,
+      "max": 999
+    },
+    {
+      "kind": "nombre",
+      "numbers": [
+        105,
+        120,
+        150,
+        199,
+        210,
+        234,
+        250,
+        308,
+        345,
+        400,
+        417,
+        480,
+        500,
+        562,
+        600,
+        671,
+        705,
+        780,
+        850,
+        999
+      ]
+    },
+    {
+      "kind": "grand",
+      "min": 100,
+      "max": 999
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 1000,
+      "step": 100
+    },
+    {
+      "kind": "suite",
+      "min": 100,
+      "max": 990,
+      "step": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Galekid a deux sacs de cent boulons, et trente boulons dans sa poche. Combien de boulons a-t-il ?",
+      "answer": 230,
+      "pokemon": 304
+    },
+    {
+      "text": "La tour a trois cents marches. Pikachu en monte encore cent. À quelle marche est-il ?",
+      "answer": 400,
+      "pokemon": 25
+    }
+  ],
+  "reward_pokemon": 304,
+  "boss": {
+    "pokemon": 304,
+    "hp": 4,
+    "taunt": "Galekid ferme la porte de la ville ! Lis les grands nombres pour entrer !"
+  }
+}

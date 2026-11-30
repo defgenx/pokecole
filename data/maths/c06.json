@@ -1,0 +1,45 @@
+{
+  "id": "c06",
+  "route": 6,
+  "level": "CP",
+  "title": "Route 6 — les soustractions jusqu'à 10",
+  "region": "Bois des Additions",
+  "story": "Bravo pour Posipi ! Voici son ami Négapi, le Pokémon du signe moins. Moins, ça veut dire qu'on enlève. Cinq baies, moins deux baies mangées : il en reste trois.",
+  "skills": [
+    {
+      "kind": "soustraction",
+      "max": 10
+    },
+    {
+      "kind": "addition",
+      "max": 10
+    },
+    {
+      "kind": "soustraction",
+      "max": 6
+    }
+  ],
+  "problems": [
+    {
+      "text": "Ronflex a huit pommes. Il en mange trois. Combien de pommes lui reste-t-il ?",
+      "answer": 5,
+      "pokemon": 143
+    },
+    {
+      "text": "Sept Roucool sont sur un fil. Deux s'envolent. Combien de Roucool reste-t-il ?",
+      "answer": 5,
+      "pokemon": 16
+    },
+    {
+      "text": "Pikachu a dix baies. Il en donne quatre à Évoli. Combien de baies lui reste-t-il ?",
+      "answer": 6,
+      "pokemon": 25
+    }
+  ],
+  "reward_pokemon": 312,
+  "boss": {
+    "pokemon": 312,
+    "hp": 3,
+    "taunt": "Négapi fait des étincelles ! Calcule les soustractions pour devenir son ami !"
+  }
+}

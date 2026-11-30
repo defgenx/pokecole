@@ -1,0 +1,53 @@
+{
+  "id": "c15",
+  "route": 15,
+  "level": "CE1",
+  "title": "Route 15 — les soustractions jusqu'à 100",
+  "region": "Cité des Centaines",
+  "story": "Et maintenant, on enlève. Pour cinquante-huit moins vingt, enlève deux dizaines : il reste trente-huit. Attention à Carvanha, il croque tout ce qui dépasse du canal !",
+  "skills": [
+    {
+      "kind": "soustraction",
+      "min": 20,
+      "max": 100,
+      "b_max": 9
+    },
+    {
+      "kind": "soustraction",
+      "max": 100,
+      "step": 10
+    },
+    {
+      "kind": "soustraction",
+      "min": 20,
+      "max": 100
+    },
+    {
+      "kind": "complement",
+      "to": 100,
+      "step": 5
+    }
+  ],
+  "problems": [
+    {
+      "text": "Carvanha a quarante-cinq dents. Il en perd cinq. Combien de dents lui reste-t-il ?",
+      "answer": 40,
+      "pokemon": 318
+    },
+    {
+      "text": "Il y a soixante baies au marché. On en vend vingt. Combien de baies reste-t-il ?",
+      "answer": 40
+    },
+    {
+      "text": "Miaouss a quatre-vingts pièces. Il en dépense trente. Combien de pièces lui reste-t-il ?",
+      "answer": 50,
+      "pokemon": 52
+    }
+  ],
+  "reward_pokemon": 318,
+  "boss": {
+    "pokemon": 318,
+    "hp": 4,
+    "taunt": "Carvanha montre ses dents ! Calcule les soustractions pour le calmer !"
+  }
+}

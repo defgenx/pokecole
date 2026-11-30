@@ -1,0 +1,52 @@
+{
+  "id": "c22",
+  "route": 22,
+  "level": "CE2",
+  "title": "Route 22 — les tables de 6 et de 7",
+  "region": "Désert des Milliers",
+  "story": "Les tables continuent ! Pour la table de six, pense à la table de trois, et prends le double. La table de sept est la plus coquine : il faut bien l'apprendre. Terhal flotte au-dessus des dunes.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        6
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        7
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Une semaine a sept jours. Combien de jours y a-t-il dans quatre semaines ?",
+      "answer": 28
+    },
+    {
+      "text": "Une boîte contient six œufs. Combien d'œufs y a-t-il dans cinq boîtes ?",
+      "answer": 30
+    },
+    {
+      "text": "Terhal a six aimants. Combien d'aimants ont sept Terhal ?",
+      "answer": 42,
+      "pokemon": 374
+    }
+  ],
+  "reward_pokemon": 374,
+  "boss": {
+    "pokemon": 374,
+    "hp": 4,
+    "taunt": "Terhal flotte sans bruit ! Récite tes tables pour le toucher !"
+  }
+}

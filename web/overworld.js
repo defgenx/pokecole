@@ -184,10 +184,110 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
     ],
   },
+  // The calcul adventure (data/maths/): its maps have no Tower, mini-games,
+  // trainers or professor — five stops, the Pokédex and the tall grass.
+  'Prairie des Nombres': {
+    look: 'prairie', tree: '🌾',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TggT2===3TFFT',
+      'Tgg.=TTT=T.PT',
+      'Tgg.=TTT=T.TT',
+      '<=1==TTT4=5=>',
+      'TFF.TTTTTT.TT',
+      'TF..TTTTTg.FT',
+      'TTTTTTTTTggTT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Bois des Additions': {
+    look: 'bois', tree: '🍄',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TP.TggT4===5T',
+      'T=.TggT=TTT=T',
+      'T1===.T=TTT=T',
+      '<=TT=TT3TTT=>',
+      'TTTT=TT=TTTTT',
+      'TggT2===.FFTT',
+      'Tgg......FTTT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Mont des Dizaines': {
+    look: 'mont', tree: '🏔️',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TggF.....5==>',
+      'TTTTTTTTT=TTT',
+      'TP..=====4.FT',
+      'TTTT=TTTTTTTT',
+      'T.F.3===2.ggT',
+      'TTTTTTTT=TTTT',
+      '<=1======.ggT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Cité des Centaines': {
+    look: 'cite', tree: '🏢',
+    map: [
+      'TTTTTTTTTTTTT',
+      'T2=====3.ggPT',
+      'T=TTTTT=TggTT',
+      'T=TF.FT=TTTTT',
+      '<1TF.FT4==5=>',
+      'TTT...TTTT=TT',
+      'T.g.....g.=FT',
+      'Tgg.FFF.gg.TT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Usine des Tables': {
+    look: 'usine', tree: '🏭',
+    map: [
+      'TTTTTTTTTTTTT',
+      '<==1===2=.ggT',
+      'TTTTTTTT=.ggT',
+      'TF.4===3=.TTT',
+      'TF.=TTTTTTTTT',
+      'Tgg=====5===>',
+      'Tgg.TTTTTTTTT',
+      'TP..F.F.F.F.T',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Désert des Milliers': {
+    look: 'desert', tree: '🏜️',
+    map: [
+      'TTTTTTTTTTTTT',
+      'Tgg.2====3.PT',
+      'Tgg.=WWWW=.TT',
+      '<=1==WWWW=F.T',
+      'TTTT.WWWW=TTT',
+      'T.F..TTTT4==T',
+      'T.gg.F.TTTT=T',
+      'T.gg...T.F5=>',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Sommet du Calcul': {
+    look: 'sommet', tree: '❄️',
+    map: [
+      'TTTTTTTTTTTTT',
+      'Tgg.4==5====>',
+      'TggT=TTTTTTTT',
+      'T...=TTTTTTTT',
+      'T.F.3=====TTT',
+      'TP..TTTTT=ggT',
+      'TTTTTTTTT=ggT',
+      '<=1======2..T',
+      'TTTTTTTTTTTTT',
+    ],
+  },
 };
 const OW_DEFAULT = OW_REGIONS['Forêt Émeraude'];
 // Water you can fish in: not lava, the Ultra void or the Académie fountain.
-const OW_NO_FISH = new Set(['volcan', 'failles', 'academie']);
+const OW_NO_FISH = new Set(['volcan', 'failles', 'academie', 'desert']);
 const owRegion = (name) => OW_REGIONS[name] || OW_DEFAULT;
 
 // spoken() marks a literal as a voice line: speech_coverage_test.go finds
@@ -210,7 +310,7 @@ const Overworld = {
 
   regions() {
     const out = [];
-    (App.state.episodes || []).forEach((e) => {
+    World.eps().forEach((e) => {
       let r = out[out.length - 1];
       if (!r || r.name !== e.region) out.push(r = { name: e.region, eps: [] });
       r.eps.push(e);
@@ -238,7 +338,7 @@ const Overworld = {
   // day, in landscape coordinates (what the server records).
   sparkles(region) {
     let h = 2166136261;
-    for (const c of `${new Date().toDateString()}:${region}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    for (const c of `${new Date().toDateString()}:${World.key(region)}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
     const ground = [];
     owRegion(this.regions()[region].name).map
@@ -246,7 +346,7 @@ const Overworld = {
     const spots = [];
     while (spots.length < 2 && ground.length) spots.push(ground.splice(Math.floor(rnd() * ground.length), 1)[0]);
     const found = new Set(App.state.found || []);
-    return spots.filter((sp) => !found.has(`${region}:${sp}`));
+    return spots.filter((sp) => !found.has(`${World.key(region)}:${sp}`));
   },
 
   // Landscape "x,y" ↔ the grid on screen (turned in portrait).
@@ -279,7 +379,7 @@ const Overworld = {
     const back = this.region;  // the region shown before (a battle, a game…)
     const backPos = this.pos;
     if (regionIdx === undefined) {
-      const nextReg = Math.max(0, regs.findIndex((r) => r.eps.some((e) => e.id === s.next_episode)));
+      const nextReg = Math.max(0, regs.findIndex((r) => r.eps.some((e) => e.id === World.next())));
       // Coming back from a session: the same region (in free play the next
       // route is route 1, and every return used to land in the first region).
       // Only moving on by itself when that region's routes are now all done
@@ -307,7 +407,7 @@ const Overworld = {
     if (regionIdx === regs.length - 1) this.block('>', 'v');
 
     this.spots = new Set(this.sparkles(regionIdx).map((sp) => { const p = this.toScreen(sp); return `${p.x},${p.y}`; }));
-    const nextIdx = reg.eps.findIndex((e) => e.id === s.next_episode);
+    const nextIdx = reg.eps.findIndex((e) => e.id === World.next());
     const stop = this.find(String(nextIdx >= 0 ? nextIdx + 1 : 1)) || this.find('1');
     // Back in the same region with no next route here: where he stood.
     const stay = !spawn && regionIdx === back && nextIdx < 0 && backPos && this.free(backPos.x, backPos.y) ? backPos : null;
@@ -315,6 +415,15 @@ const Overworld = {
     if (!Wild.pool && s.tower) Wild.load();
     this.render(reg);
     this.arrive(true);
+  },
+
+  // Through the door: the other adventure's map, at its next stop.
+  switchWorld() {
+    World.set(World.calcul ? 'lecture' : 'calcul');
+    this.region = null;
+    this.pos = null;
+    this.announce = World.calcul ? spoken('Bienvenue dans le monde du calcul !') : spoken('Retour au monde de la lecture !');
+    this.open();
   },
 
   block(...chars) {
@@ -385,7 +494,10 @@ const Overworld = {
           s.daily ? el('span', { class: `chip daily-chip ${s.daily.over ? 'over' : ''}` },
             s.daily.over ? '🌙' : s.daily.lessons_over ? '📅 ✓' : `📅 ${s.daily.done}/${s.daily.goal}`) : null,
         ].filter(Boolean)),
-        s.event ? el('button', { class: 'btn-icon exam-btn', title: 'Examen surprise', onclick: () => this.examDialog(s.event) }, '🎓') : null,
+        s.event && !World.calcul ? el('button', { class: 'btn-icon exam-btn', title: 'Examen surprise', onclick: () => this.examDialog(s.event) }, '🎓') : null,
+        // The door between the two adventures: 🔢 to the calcul world, 📖 back.
+        World.has ? el('button', { class: 'btn-icon world-btn', title: World.calcul ? 'Le monde de la lecture' : 'Le monde du calcul', onclick: () => this.switchWorld() },
+          World.calcul ? '📖' : '🔢') : null,
         el('button', { class: 'btn-icon', title: 'Mon équipe', onclick: () => Team.open() }, '👥'),
         el('button', { class: 'btn-icon quest-btn', title: 'Missions', onclick: () => Quests.panel() },
           `📜 ${(s.quests || []).filter((q) => q.done).length}/${(s.quests || []).length}`),
@@ -432,8 +544,14 @@ const Overworld = {
       const hello = spoken('Touche une case pour te déplacer, ou utilise les flèches !');
       Voice.lead(uiAudio(hello), hello);
     }
+    // Just through the door between the worlds: its welcome leads too.
+    if (this.announce) {
+      const line = this.announce;
+      this.announce = null;
+      Voice.lead(uiAudio(line), line);
+    }
     // A surprise exam waiting today: said once per visit of the map screen.
-    if (App.state.event && this.examSaid !== App.state.event.id) {
+    if (App.state.event && !World.calcul && this.examSaid !== App.state.event.id) {
       this.examSaid = App.state.event.id;
       const line = spoken('Un examen surprise est arrivé ! Trouve le professeur sur la carte !');
       Voice.play(uiAudio(line), line);
@@ -482,7 +600,7 @@ const Overworld = {
       case '>': case 'v': t.classList.add('ow-exit'); t.textContent = ch === '>' ? '➡️' : '⬇️'; break;
       default:
         if (ep) {
-          const isNext = ep.id === App.state.next_episode;
+          const isNext = ep.id === World.next();
           t.classList.add('ow-path', 'ow-stop');
           if (ep.done > 0) t.classList.add('done');
           if (isNext) t.classList.add('next');
@@ -660,7 +778,7 @@ const Overworld = {
     if (sp) sp.remove();
     let res;
     try {
-      res = await api('api/find', { region: this.region, spot: this.toSpot(this.pos) });
+      res = await api('api/find', { region: World.key(this.region), spot: this.toSpot(this.pos) });
       App.state = res.state;
     } catch (_) { return; }
     const r = res.reward;
@@ -691,8 +809,8 @@ const Overworld = {
     const stars = starRow(ep.stars);
     const sounds = el('span', { class: 'sounds' }, (ep.sounds || []).map((g) => el('i', {}, g)));
     if (!ep.unlocked) return this.show(`🔒 ${ep.legendary ? 'Arène légendaire' : `Route ${ep.route}`}`, '', null, null, spoken('Termine la route précédente !'));
-    const isNext = ep.id === App.state.next_episode && ep.done === 0;
-    this.show(ep.title, [sounds, el('span', { class: 'stars' }, stars)],
+    const isNext = ep.id === World.next() && ep.done === 0;
+    this.show(ep.title, [ep.level ? el('span', { class: 'sounds' }, el('i', {}, ep.level)) : sounds, el('span', { class: 'stars' }, stars)],
       isNext ? 'JOUER ▶' : 'REJOUER ▶', () => Session.start(ep.id),
       first && this.greeted && !isNext ? null
         : isNext ? spoken('C\'est la prochaine route ! Touche JOUER !') : spoken('Tu as déjà gagné ici. Tu veux rejouer ?'));

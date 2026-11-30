@@ -1,0 +1,19 @@
+{
+  "id": "c12b",
+  "route": 0,
+  "level": "CP",
+  "title": "Arène des Dizaines — Registeel",
+  "region": "Mont des Dizaines",
+  "story": "Tout en haut de la montagne, un géant de métal brille au soleil : Registeel, un Pokémon légendaire ! Il garde le sommet. Montre-lui que tu connais les nombres jusqu'à cent.",
+  "legendary": true,
+  "badge": {
+    "id": "dizaine",
+    "name": "Badge des Dizaines"
+  },
+  "reward_pokemon": 379,
+  "boss": {
+    "pokemon": 379,
+    "hp": 5,
+    "taunt": "Registeel brille comme un miroir ! Réponds sans te tromper pour le vaincre !"
+  }
+}

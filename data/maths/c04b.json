@@ -1,0 +1,19 @@
+{
+  "id": "c04b",
+  "route": 0,
+  "level": "CP",
+  "title": "Arène des Nombres — Regirock",
+  "region": "Prairie des Nombres",
+  "story": "La terre tremble dans la prairie. Un géant de pierre se lève : c'est Regirock, un Pokémon légendaire ! Il veut voir si tu connais bien tes nombres jusqu'à dix. Tu es prêt ?",
+  "legendary": true,
+  "badge": {
+    "id": "nombres",
+    "name": "Badge des Nombres"
+  },
+  "reward_pokemon": 377,
+  "boss": {
+    "pokemon": 377,
+    "hp": 5,
+    "taunt": "Regirock lève ses bras de pierre ! Réponds bien pour le vaincre !"
+  }
+}

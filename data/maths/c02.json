@@ -1,0 +1,32 @@
+{
+  "id": "c02",
+  "route": 2,
+  "level": "CP",
+  "title": "Route 2 — compter jusqu'à 10",
+  "region": "Prairie des Nombres",
+  "story": "Bravo pour Zigzaton ! Sur la route 2, on compte plus loin : jusqu'à dix, comme tes deux mains. Écoute bien le nom de chaque nombre. Une Nirondelle vole au-dessus de la prairie.",
+  "skills": [
+    {
+      "kind": "compte",
+      "min": 4,
+      "max": 10
+    },
+    {
+      "kind": "nombre",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "problems": [],
+  "reward_pokemon": 276,
+  "boss": {
+    "pokemon": 276,
+    "hp": 3,
+    "taunt": "Nirondelle tourne dans le ciel ! Trouve les bons nombres pour la rejoindre !"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "c19",
+  "route": 19,
+  "level": "CE1",
+  "title": "Route 19 — pour faire 100",
+  "region": "Usine des Tables",
+  "story": "Cent a ses amis, lui aussi. Soixante et quarante font cent. Soixante-quinze et vingt-cinq font cent. Les machines de l'usine remplissent des boîtes de cent. Altaria chante au-dessus des cheminées.",
+  "skills": [
+    {
+      "kind": "complement",
+      "to": 100,
+      "step": 10
+    },
+    {
+      "kind": "complement",
+      "to": 100,
+      "step": 5
+    },
+    {
+      "kind": "complement",
+      "to": 100,
+      "min": 80
+    },
+    {
+      "kind": "soustraction",
+      "min": 100,
+      "max": 100,
+      "step": 5
+    }
+  ],
+  "problems": [
+    {
+      "text": "Il faut cent baies pour remplir la boîte. Il y en a déjà soixante-dix. Combien de baies manque-t-il ?",
+      "answer": 30
+    },
+    {
+      "text": "Altaria doit voler cent kilomètres. Elle en a déjà fait quarante. Combien de kilomètres reste-t-il ?",
+      "answer": 60,
+      "pokemon": 334
+    },
+    {
+      "text": "Pikachu veut cent pièces. Il en a quatre-vingt-cinq. Combien de pièces lui manque-t-il ?",
+      "answer": 15,
+      "pokemon": 25
+    }
+  ],
+  "reward_pokemon": 334,
+  "boss": {
+    "pokemon": 334,
+    "hp": 4,
+    "taunt": "Altaria chante dans les nuages ! Trouve les amis de cent pour la rejoindre !"
+  }
+}

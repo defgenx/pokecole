@@ -1,0 +1,68 @@
+{
+  "id": "c28",
+  "route": 28,
+  "level": "CE2",
+  "title": "Route 28 — le grand mélange",
+  "region": "Sommet du Calcul",
+  "story": "Dernière route avant le sommet ! Additions, soustractions, multiplications, divisions : tout est mélangé. Regarde bien le signe avant de calculer. Métalosse et ses quatre cerveaux t'attendent.",
+  "skills": [
+    {
+      "kind": "addition",
+      "min": 50,
+      "max": 200
+    },
+    {
+      "kind": "soustraction",
+      "min": 50,
+      "max": 200,
+      "b_max": 60
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "kind": "division",
+      "tables": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Métalosse a quatre cerveaux. Chaque cerveau fait neuf calculs. Combien de calculs en tout ?",
+      "answer": 36,
+      "pokemon": 376
+    },
+    {
+      "text": "Il y a cent vingt baies. Les Pokémon en mangent cinquante. Combien de baies reste-t-il ?",
+      "answer": 70
+    },
+    {
+      "text": "Trente-cinq élèves font des équipes de cinq. Combien d'équipes y a-t-il ?",
+      "answer": 7
+    }
+  ],
+  "reward_pokemon": 376,
+  "boss": {
+    "pokemon": 376,
+    "hp": 5,
+    "taunt": "Métalosse allume ses quatre cerveaux ! Calcule plus vite qu'un ordinateur !"
+  }
+}

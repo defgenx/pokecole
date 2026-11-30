@@ -1,0 +1,56 @@
+{
+  "id": "c27",
+  "route": 27,
+  "level": "CE2",
+  "title": "Route 27 — calculer avec les grands nombres",
+  "region": "Sommet du Calcul",
+  "story": "Avec les milliers, tu calcules comme avec les petits nombres. Deux mille plus trois mille, cinq mille. Et mille a ses amis : sept cents et trois cents font mille. Kecleon change de couleur à chaque réponse.",
+  "skills": [
+    {
+      "kind": "addition",
+      "max": 10000,
+      "step": 1000
+    },
+    {
+      "kind": "addition",
+      "min": 1000,
+      "max": 10000,
+      "step": 100,
+      "b_max": 900
+    },
+    {
+      "kind": "soustraction",
+      "min": 1000,
+      "max": 10000,
+      "step": 100,
+      "b_max": 900
+    },
+    {
+      "kind": "complement",
+      "to": 1000,
+      "step": 50
+    }
+  ],
+  "problems": [
+    {
+      "text": "La montagne mesure trois mille mètres. Kecleon a grimpé deux mille mètres. Combien de mètres reste-t-il ?",
+      "answer": 1000,
+      "pokemon": 352
+    },
+    {
+      "text": "Un avion vole à cinq mille mètres. Il monte de deux mille mètres. À quelle hauteur est-il ?",
+      "answer": 7000
+    },
+    {
+      "text": "Il faut mille pièces pour le trésor. Miaouss en a six cents. Combien de pièces manque-t-il ?",
+      "answer": 400,
+      "pokemon": 52
+    }
+  ],
+  "reward_pokemon": 352,
+  "boss": {
+    "pokemon": 352,
+    "hp": 4,
+    "taunt": "Kecleon change de couleur ! Calcule avec les grands nombres pour le voir !"
+  }
+}

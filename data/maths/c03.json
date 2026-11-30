@@ -1,0 +1,38 @@
+{
+  "id": "c03",
+  "route": 3,
+  "level": "CP",
+  "title": "Route 3 — plus grand, plus petit",
+  "region": "Prairie des Nombres",
+  "story": "Tu sais compter jusqu'à dix ! Maintenant, on compare. Quel nombre est le plus grand ? Lequel est le plus petit ? Et on apprend aussi à compter à l'envers. Un Skitty joue dans l'herbe.",
+  "skills": [
+    {
+      "kind": "grand",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "kind": "petit",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 10,
+      "back": true
+    },
+    {
+      "kind": "compte",
+      "min": 6,
+      "max": 10
+    }
+  ],
+  "problems": [],
+  "reward_pokemon": 300,
+  "boss": {
+    "pokemon": 300,
+    "hp": 3,
+    "taunt": "Skitty court après sa queue ! Compare les nombres pour l'arrêter !"
+  }
+}

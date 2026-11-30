@@ -146,6 +146,9 @@ var Badges = map[string]bool{
 	"glace": true, "orage": true, "psy": true, "volcan": true,
 	"maree": true, "arcenciel": true, "tonnerre": true, "ciel": true,
 	"champion": true, "diplome": true,
+	// The calcul adventure.
+	"nombres": true, "addition": true, "dizaine": true, "centaine": true,
+	"tables": true, "millier": true, "calcul": true,
 }
 
 // Episode is one ~12 minute session: a declaration of content, not a script.
@@ -178,6 +181,14 @@ type Episode struct {
 	// RequiresExam: a surprise exam (events.json id) that must be passed to
 	// enter this episode — the exam is the door (README « examen d'entrée »).
 	RequiresExam string `json:"requires_exam,omitempty"`
+
+	// The calcul adventure (maths.go): Subject is set at load for a
+	// data/maths episode, Level is its school year, Skills what it practises
+	// and Problems its word problems.
+	Subject  string    `json:"subject,omitempty"`
+	Level    string    `json:"level,omitempty"`
+	Skills   []Skill   `json:"skills,omitempty"`
+	Problems []Problem `json:"problems,omitempty"`
 
 	// Cameo: Pokémon the story names (any Pokémon, read TO the child),
 	// pictured on the story screen.
@@ -264,6 +275,13 @@ type Curriculum struct {
 
 	// Events are the surprise exams (data/events.json), in priority order.
 	Events []Event
+
+	// Maths is the calcul adventure (data/maths/), a course of its own; its
+	// episodes answer Episode(id) but are not in Episodes. mathNumbers are
+	// the numbers above 100 the voice can say.
+	Maths       []Episode
+	mathNumbers map[int]bool
+	respell     *strings.Replacer // Pokémon names → say_as, see voiced()
 }
 
 // Roster is every Pokémon the mini-games may show — the course's and the
@@ -378,6 +396,9 @@ func Load(dir string) (*Curriculum, error) {
 
 	if len(c.Episodes) == 0 {
 		return nil, fmt.Errorf("curriculum: no episode found in %s/episodes", dir)
+	}
+	if err := c.loadMaths(dir); err != nil {
+		return nil, err
 	}
 	allSigns = c.allGraphemes()
 	soundKeys.Clear()
@@ -569,6 +590,7 @@ func (c *Curriculum) Validate() []error {
 	errs = append(errs, c.validateWild()...)
 	errs = append(errs, c.validateEvents()...)
 	errs = append(errs, c.validateGames()...)
+	errs = append(errs, c.validateMaths()...)
 	seen := map[int]bool{}
 	for _, p := range c.Arcade {
 		switch _, inCourse := c.Pokemon[p.ID]; {
@@ -590,7 +612,7 @@ func (c *Curriculum) Validate() []error {
 // climbing the Tour de Combat, so they are exempt from the episode check.
 func (c *Curriculum) checkPokedexCompletable() []error {
 	catchable := map[int]bool{}
-	for _, ep := range c.Episodes {
+	for _, ep := range c.AllEpisodes() {
 		for _, id := range ep.CatchablePokemon() {
 			catchable[id] = true
 		}
