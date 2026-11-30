@@ -2190,3 +2190,18 @@ body.font-cursive .exam-label {
   content: '1000'; position: absolute; inset: 0; display: grid; place-items: center;
   color: #fff; font-weight: 900; font-size: calc(var(--u) * 3);
 }
+
+/* Evolution stones in « Mon équipe » (README « Les pierres d'évolution »): the
+   bag's stones on top, and under a Pokémon the stones that can evolve it. */
+.team-slot { display: flex; flex-direction: column; gap: 6px; }
+.team-slot .team-cell { width: 100%; }
+.team-slot.can-evolve .team-cell { box-shadow: 0 0 0 3px #ffcb05, var(--lift-1); }
+.team-stones { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.stone-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 10px;
+  border: 0; border-radius: var(--r-md); background: #fff6d8; box-shadow: var(--lift-1);
+  font: inherit; font-weight: 900; color: var(--ink); cursor: pointer;
+}
+.stone-btn .stone-emoji { font-size: 26px; }
+.stone-btn img { width: 40px; height: 40px; object-fit: contain; }
+.stone-bag { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

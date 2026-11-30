@@ -691,37 +691,58 @@ const Team = {
     Voice.stop();
     let data;
     try { data = await api('api/team'); } catch (_) { return App.home(); }
-    const grid = el('div', { class: 'team-grid' },
-      data.members.map((m) => el('button', {
-        class: `team-cell ${m.active ? 'active' : ''}`,
-        onclick: async () => {
-          Voice.play(m.name_audio, m.name);
-          if (m.active) return;
-          try { const r = await api('api/team', { species: m.species }); App.state = r.state; } catch (_) { return; }
-          Sfx.catch_();
-          burst('💫');
-          await Voice.play(m.name_audio, m.name);
-          await Voice.play(data.chosen.audio, data.chosen.text);
-          this.open();
-        },
+    // A stone under a Pokémon it can evolve: one tap, and it evolves on screen.
+    const useStone = async (m, st) => {
+      let r;
+      try { r = await api('api/evolve', { species: m.species, item: st.item }); } catch (_) { return; }
+      App.state = r.state;
+      await celebrateAll(r); // plays the evolution (Partner.celebrate)
+      this.open();
+    };
+    const cell = (m) => el('button', {
+      class: `team-cell ${m.active ? 'active' : ''}`,
+      onclick: async () => {
+        Voice.play(m.name_audio, m.name);
+        if (m.active) return;
+        try { const r = await api('api/team', { species: m.species }); App.state = r.state; } catch (_) { return; }
+        Sfx.catch_();
+        burst('💫');
+        await Voice.play(m.name_audio, m.name);
+        await Voice.play(data.chosen.audio, data.chosen.text);
+        this.open();
       },
-        el('img', { src: `sprites/art/${m.species}.png`, alt: '', loading: 'lazy' }),
-        el('b', {}, m.name),
-        el('span', { class: 'lvl' }, `N.${m.level}`),
-        m.next_name ? el('small', {}, `✨ ${m.next_name} au N.${m.next_level}`) : null,
-        m.active ? el('span', { class: 'team-active' }, 'Partenaire') : null,
-      )),
+    },
+      el('img', { src: `sprites/art/${m.species}.png`, alt: '', loading: 'lazy' }),
+      el('b', {}, m.name),
+      el('span', { class: 'lvl' }, `N.${m.level}`),
+      m.next_name ? el('small', {}, `✨ ${m.next_name} au N.${m.next_level}`) : null,
+      m.active ? el('span', { class: 'team-active' }, 'Partenaire') : null,
     );
+    const stonesOf = (m) => ((m.stones || []).length ? el('div', { class: 'team-stones' },
+      m.stones.map((st) => el('button', { class: 'stone-btn', title: `${st.name} : ${st.to_name}`, onclick: () => useStone(m, st) },
+        el('span', { class: 'stone-emoji' }, st.emoji), '➜',
+        el('img', { src: `sprites/art/${st.to}.png`, alt: st.to_name, loading: 'lazy' })))) : null);
+    const grid = el('div', { class: 'team-grid' },
+      data.members.map((m) => el('div', { class: `team-slot ${(m.stones || []).length ? 'can-evolve' : ''}` }, cell(m), stonesOf(m))));
+    // The stones in his bag, and what to do with one that can be used now.
+    const bag = (data.stones || []).length ? el('div', { class: 'stone-bag' },
+      data.stones.map((st) => el('span', { class: 'chip', title: st.name }, `${st.emoji} ${st.name}${st.count > 1 ? ` ×${st.count}` : ''}`))) : null;
+    const usable = data.members.some((m) => (m.stones || []).length);
+    const stoneHint = usable ? el('button', { class: 'hint hint-voice', onclick: () => Voice.play(data.stone.audio, data.stone.text) }, '🔊 ', data.stone.text) : null;
     App.screen(
       App.topbar(el('button', { class: 'btn-icon', onclick: () => App.home() }, '✕')),
       el('div', { class: 'page' },
         el('div', { class: 'act' },
           el('h2', {}, '👥 Mon équipe'),
           el('button', { class: 'hint hint-voice', onclick: () => Voice.play(data.prompt.audio, data.prompt.text) }, '🔊 ', data.prompt.text),
+          bag,
+          stoneHint,
           grid,
         ),
       ),
     );
-    Voice.lead(data.prompt.audio, data.prompt.text);
+    // With a stone to use, that is what the screen says first.
+    if (usable) Voice.lead(data.stone.audio, data.stone.text);
+    else Voice.lead(data.prompt.audio, data.prompt.text);
   },
 };

@@ -120,6 +120,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/team", s.play((*Server).handleTeam))
 	mux.HandleFunc("POST /api/team", s.play((*Server).handleTeamChoose))
 	mux.HandleFunc("POST /api/feed", s.play((*Server).handleFeed))
+	mux.HandleFunc("POST /api/evolve", s.play((*Server).handleEvolve))
 
 	// Players: who plays on this device ("Qui joue ?").
 	mux.HandleFunc("GET /api/players", s.handlePlayers)
@@ -151,6 +152,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/admin/settings", s.guard(s.adminPlay((*Server).handleAdminSettings)))
 	mux.HandleFunc("POST /api/admin/episodes/{id}/stars", s.guard(s.adminPlay((*Server).handleAdminEpisodeStars)))
 	mux.HandleFunc("POST /api/admin/records/reset", s.guard(s.adminPlay((*Server).handleAdminRecordsReset)))
+	mux.HandleFunc("POST /api/admin/stone", s.guard(s.adminPlay((*Server).handleAdminStone)))
 	mux.HandleFunc("POST /api/admin/events/{id}/today", s.guard(s.adminPlay((*Server).handleAdminEventToday)))
 	mux.HandleFunc("GET /api/admin/fluency/words", s.guard(s.adminPlay((*Server).handleAdminFluencyWords)))
 	mux.HandleFunc("POST /api/admin/fluency", s.guard(s.adminPlay((*Server).handleAdminFluency)))

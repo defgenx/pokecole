@@ -1397,6 +1397,34 @@ suivie d'une voyelle, un `er` au milieu du mot, un `s` entre voyelles, un
   (`data/evolutions.json` : 47 lignées tirées du roster existant, ex. Roucool →
   Roucoups → Roucarnage). La forme évoluée **entre dans sa collection** (le
   Pokédex, ou le Pokédex sauvage) : un autre chemin pour les compléter.
+- **Les pierres d'évolution.** Certains Pokémon n'évoluent à aucun niveau : il
+  leur faut un objet (`data/stones.json`). Un objet caché de la carte (✨) sur
+  huit est une pierre — d'abord une qu'il peut utiliser tout de suite sur un
+  Pokémon de son équipe, jamais une qu'il a déjà dans le sac, plus aucune quand
+  toutes les évolutions sont à lui. Dans **Mon équipe** (👥), la pierre apparaît
+  sous le Pokémon qu'elle fait évoluer, avec l'image de ce qu'il deviendra : un
+  toucher, et il évolue à l'écran. La nouvelle forme entre dans sa collection
+  au même niveau et devient le partenaire ; la première forme **reste** dans
+  l'équipe — un seul Évoli peut donc donner ses huit évolutions, une pierre
+  chacune. Le parent peut donner une pierre (admin, Mini-jeux et Tour).
+
+  | Objet | Évolutions |
+  |---|---|
+  | 💧 Pierre Eau | Évoli → Aquali · Kokiyas → Crustabri · Stari → Staross |
+  | ⚡ Pierre Foudre | Évoli → Voltali |
+  | 🔥 Pierre Feu | Évoli → Pyroli |
+  | 🍃 Pierre Plante | Évoli → Phyllali · Noeunoeuf → Noadkoko |
+  | ❄️ Pierre Glace | Évoli → Givrali |
+  | ☀️ Pierre Soleil | Évoli → Mentali · Ortide → Joliflor |
+  | 🌙 Pierre Lune | Évoli → Noctali |
+  | ✨ Pierre Éclat | Évoli → Nymphali |
+  | 🔩 Peau Métal | Onix → Steelix · Insécateur → Cizayox |
+  | 🐉 Écaille Draco | Hypocéan → Hyporoi |
+  | 💾 Améliorator | Porygon → Porygon2 |
+  | 👑 Roche Royale | Têtarte → Tarpaud |
+
+  Ajouter une évolution = une ligne dans `stones.json` ; `pokecontent check`
+  refuse une forme déjà donnée par un niveau ou par une autre pierre.
 - **Le Pokédex dit où trouver chacun.** Toucher une silhouette : « Il t'attend
   sur la route 7 ! », « … à l'étage 12 de la Tour de Combat ! », « Fais
   évoluer un de tes Pokémon pour l'avoir ! » (`curriculum.Where`). Les 192 sont

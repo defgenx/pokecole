@@ -1480,6 +1480,9 @@ func (c *Curriculum) SpeechTexts() []SpeechItem {
 		add(phrase, speech.StyleNormal)
 	}
 	c.mathSpeech(add)
+	for _, phrase := range c.stoneSpeech() {
+		add(phrase, speech.StyleNormal)
+	}
 	for _, phrase := range append(append([]string{FoundBalls, FoundSuperBall, FoundCandy, FoundBerry}, QuestPhrases...), LessonQuestPhrases...) {
 		add(phrase, speech.StyleNormal)
 	}

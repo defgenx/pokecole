@@ -1,0 +1,14 @@
+[
+  {"id": "pierre-eau", "name": "Pierre Eau", "emoji": "💧", "evolves": [{"from": 133, "to": 134}, {"from": 90, "to": 91}, {"from": 120, "to": 121}]},
+  {"id": "pierre-foudre", "name": "Pierre Foudre", "emoji": "⚡", "evolves": [{"from": 133, "to": 135}]},
+  {"id": "pierre-feu", "name": "Pierre Feu", "emoji": "🔥", "evolves": [{"from": 133, "to": 136}]},
+  {"id": "pierre-plante", "name": "Pierre Plante", "emoji": "🍃", "evolves": [{"from": 133, "to": 470}, {"from": 102, "to": 103}]},
+  {"id": "pierre-glace", "name": "Pierre Glace", "emoji": "❄️", "evolves": [{"from": 133, "to": 471}]},
+  {"id": "pierre-soleil", "name": "Pierre Soleil", "emoji": "☀️", "evolves": [{"from": 133, "to": 196}, {"from": 44, "to": 182}]},
+  {"id": "pierre-lune", "name": "Pierre Lune", "emoji": "🌙", "evolves": [{"from": 133, "to": 197}]},
+  {"id": "pierre-eclat", "name": "Pierre Éclat", "emoji": "✨", "evolves": [{"from": 133, "to": 700}]},
+  {"id": "peau-metal", "name": "Peau Métal", "emoji": "🔩", "evolves": [{"from": 95, "to": 208}, {"from": 123, "to": 212}]},
+  {"id": "ecaille-draco", "name": "Écaille Draco", "emoji": "🐉", "evolves": [{"from": 117, "to": 230}]},
+  {"id": "ameliorator", "name": "Améliorator", "emoji": "💾", "evolves": [{"from": 137, "to": 233}]},
+  {"id": "roche-royale", "name": "Roche Royale", "emoji": "👑", "evolves": [{"from": 61, "to": 186}]}
+]

@@ -84,6 +84,8 @@ type memberView struct {
 	Active    bool   `json:"active"`
 	NextName  string `json:"next_name,omitempty"`
 	NextLevel int    `json:"next_level,omitempty"`
+	// Stones: the stones in his bag that can evolve it now.
+	Stones []stoneView `json:"stones,omitempty"`
 }
 
 // team lists every Pokémon he owns, one per evolution line: its current
@@ -122,6 +124,7 @@ func (s *Server) team(st progress.State) []memberView {
 		out = append(out, memberView{
 			Species: v.Species, Base: b, Name: v.Name, NameAudio: v.NameAudio, Level: v.Level,
 			Active: b == activeBase, NextName: v.NextName, NextLevel: v.NextLevel,
+			Stones: s.stoneChoices(st, v.Species),
 		})
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -137,10 +140,13 @@ func (s *Server) team(st progress.State) []memberView {
 }
 
 func (s *Server) handleTeam(w http.ResponseWriter, r *http.Request) {
+	st := s.store.Snapshot()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"members": s.team(s.store.Snapshot()),
+		"members": s.team(st),
+		"stones":  s.stoneBag(st),
 		"prompt":  s.line(curriculum.TeamPrompt, curriculum.TeamPrompt),
 		"chosen":  s.line(curriculum.TeamChosen, curriculum.TeamChosen),
+		"stone":   s.line(curriculum.StoneHint, curriculum.StoneHint),
 	})
 }
 

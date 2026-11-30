@@ -277,6 +277,9 @@ type Curriculum struct {
 	// Events are the surprise exams (data/events.json), in priority order.
 	Events []Event
 
+	// Stones are the evolution objects (data/stones.json, stones.go).
+	Stones []Stone
+
 	// Maths is the calcul adventure (data/maths/), a course of its own; its
 	// episodes answer Episode(id) but are not in Episodes. mathNumbers are
 	// the numbers above 100 the voice can say.
@@ -399,6 +402,9 @@ func Load(dir string) (*Curriculum, error) {
 		return nil, fmt.Errorf("curriculum: no episode found in %s/episodes", dir)
 	}
 	if err := c.loadMaths(dir); err != nil {
+		return nil, err
+	}
+	if err := c.loadStones(dir); err != nil {
 		return nil, err
 	}
 	allSigns = c.allGraphemes()
@@ -592,6 +598,7 @@ func (c *Curriculum) Validate() []error {
 	errs = append(errs, c.validateEvents()...)
 	errs = append(errs, c.validateGames()...)
 	errs = append(errs, c.validateMaths()...)
+	errs = append(errs, c.validateStones()...)
 	seen := map[int]bool{}
 	for _, p := range c.Arcade {
 		switch _, inCourse := c.Pokemon[p.ID]; {

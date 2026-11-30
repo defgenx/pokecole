@@ -187,9 +187,12 @@ func (s *Server) give(reward string) {
 const objectsPerRegion = 2
 
 type findReward struct {
-	Kind  string    `json:"kind"` // balls | superball | candy | berry
+	Kind  string    `json:"kind"` // balls | superball | candy | berry | stone
 	Count int       `json:"count"`
 	Line  voiceLine `json:"line"`
+	// A stone's name and picture (kind "stone").
+	Name  string `json:"name,omitempty"`
+	Emoji string `json:"emoji,omitempty"`
 }
 
 func (s *Server) handleFind(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +220,17 @@ func (s *Server) handleFind(w http.ResponseWriter, r *http.Request) {
 	}
 	var rw findReward
 	var ev *partnerEvent
+	// One object in eight is an evolution stone, while one is still of use;
+	// the others keep their usual odds.
+	if rand.Float64() < stoneChance {
+		if stone, ok := s.cur.Stone(s.stoneToFind(st)); ok {
+			s.store.AddItem(stone.ID, 1)
+			rw = findReward{Kind: "stone", Count: 1, Name: stone.Name, Emoji: stone.Emoji,
+				Line: s.line(curriculum.FoundStone, curriculum.FoundStone)}
+		}
+	}
 	switch roll := rand.Float64(); {
+	case rw.Kind != "":
 	case roll < 0.40:
 		rw = findReward{Kind: "balls", Count: 1 + rand.IntN(2)}
 		s.store.AddBalls(rw.Count)
@@ -243,9 +256,10 @@ func (s *Server) handleFind(w http.ResponseWriter, r *http.Request) {
 }
 
 const (
-	candyXP   = 30
-	berryXP   = 15
-	trainerXP = 20
+	stoneChance = 0.125
+	candyXP     = 30
+	berryXP     = 15
+	trainerXP   = 20
 )
 
 /* ---------------------------------------------------------------- feed --- */

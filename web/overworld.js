@@ -838,11 +838,11 @@ const Overworld = {
       App.state = res.state;
     } catch (_) { return; }
     const r = res.reward;
-    const icon = { balls: '🔴', superball: '🔵', candy: '🍬', berry: '🍓' }[r.kind] || '🎁';
+    const icon = r.emoji || { balls: '🔴', superball: '🔵', candy: '🍬', berry: '🍓' }[r.kind] || '🎁';
     Sfx.catch_();
     burst(icon);
     confetti(30);
-    this.show(`${icon} Objet trouvé !`, r.kind === 'balls' ? `+${r.count} Poké Ball${r.count > 1 ? 's' : ''}` : '', null, null, null);
+    this.show(`${icon} Objet trouvé !`, r.kind === 'balls' ? `+${r.count} Poké Ball${r.count > 1 ? 's' : ''}` : r.name || '', null, null, null);
     await Voice.play(r.line.audio, r.line.text);
     await celebrateAll(res);
   },

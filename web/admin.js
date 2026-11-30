@@ -29,7 +29,7 @@ const TABS = [
   ['pokedex', '📘', 'Pokédex', 'Collection', 'Ses Pokémon, attrapés ou non'],
   ['studio', '🎙', 'Studio voix', 'Voix', 'Ta propre voix sur n\'importe quelle phrase du jeu'],
   ['rules', '⚙️', 'Règles du jeu', 'Réglages', 'Déblocage, vies, limite du jour, police de lecture'],
-  ['games', '🎮', 'Mini-jeux et Tour', 'Réglages', 'Records et étage de la Tour'],
+  ['games', '🎮', 'Mini-jeux et Tour', 'Réglages', 'Records, étage de la Tour, pierres d\'évolution'],
   ['player', '👤', 'Joueur', 'Réglages', 'Prénom, code privé, remise à zéro'],
 ];
 
@@ -615,6 +615,23 @@ function dangerTab(list) {
     el('p', { style: 'color:#6a7180;font-size:13px;margin-top:6px' },
       'Le prochain score joué devient le nouveau record. Memory et les paires se jouent en temps : le plus petit gagne.'),
   ));
+
+  // Evolution stones: what he holds, and one more as a reward.
+  if ((s.stones || []).length) {
+    list.append(el('div', { class: 'section', 'data-page': 'games' },
+      el('h2', {}, 'Pierres d\'évolution'),
+      el('p', { style: 'color:#6a7180;font-size:13px' },
+        'Il en trouve parmi les objets cachés de la carte (✨), une fois sur huit. Une pierre fait évoluer un Pokémon ' +
+        'qu\'aucun niveau ne fera évoluer (Évoli, Onix…) ; elle s\'utilise dans « Mon équipe » (👥). ' +
+        'Tu peux en donner une en récompense.'),
+      el('table', { class: 'rec-table' },
+        el('tr', {}, el('th', {}, 'Pierre'), el('th', {}, 'Dans son sac'), el('th', {}, '')),
+        s.stones.map((st) => el('tr', {},
+          el('td', {}, `${st.emoji} ${st.name}`),
+          el('td', { style: 'font-weight:700' }, st.count ? String(st.count) : '—'),
+          el('td', {}, el('button', { class: 'linkbtn', onclick: () => act('api/admin/stone', { item: st.item }) }, '＋ En donner une'))))),
+    ));
+  }
 
   list.append(el('div', { class: 'section', 'data-page': 'player' },
     el('h2', {}, 'Zone dangereuse'),
