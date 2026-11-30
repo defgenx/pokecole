@@ -62,6 +62,11 @@ func elevenSpeak(text, voice string, style speech.Style, out string) error {
 		body["previous_text"] = frenchContext
 		body["text"] = circumflex(text)
 	}
+	// A lone word is said as written too: normalization read the number
+	// "sept" as the abbreviation of "septembre".
+	if style == speech.StyleWord && !strings.ContainsAny(text, " .!?") {
+		body["apply_text_normalization"] = "off"
+	}
 	// Forcing French matters for bare syllables ("ta", "pi"), which a model
 	// left to detect the language may read in English. Only the v2.5+ models
 	// accept the field; multilingual_v2 rejects it.
