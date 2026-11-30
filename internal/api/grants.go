@@ -71,7 +71,7 @@ type unlockView struct {
 
 func (s *Server) unlocks(st progress.State) []unlockView {
 	out := []unlockView{{ID: curriculum.GrantRod, Earned: s.cur.RodEarned(st), Granted: st.Settings.Has(curriculum.GrantRod)}}
-	for _, g := range curriculum.GameUnlocks {
+	for _, g := range append(append([]struct{ Game, After string }(nil), curriculum.GameUnlocks...), curriculum.MathGameUnlocks...) {
 		id := curriculum.GrantGame + g.Game
 		v := unlockView{ID: id, Earned: s.cur.GameEarned(g.Game, st), Granted: st.Settings.Has(id)}
 		if ep, ok := s.cur.Episode(g.After); ok {

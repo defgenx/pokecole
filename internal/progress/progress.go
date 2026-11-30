@@ -395,6 +395,9 @@ type State struct {
 	// Days is the statistics' history, one entry per played day (DaysKept).
 	Days map[string]DayStat `json:"days,omitempty"`
 
+	// GamesKept marks the one-time carry-over of the mini-games a save had
+	// open under the earlier unlock schedule.
+	GamesKept bool `json:"games_kept,omitempty"`
 	// Told lists the granted unlocks already announced to the child on the
 	// map (each is told once).
 	Told []string `json:"told,omitempty"`
@@ -1201,6 +1204,13 @@ func (s *Store) Grant(id string, on bool) {
 	} else {
 		s.state.Told = drop(s.state.Told)
 	}
+}
+
+// KeepGames marks the carry-over of the earlier schedule's games as done.
+func (s *Store) KeepGames() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.state.GamesKept = true
 }
 
 // Tell records that a granted unlock was announced to the child.

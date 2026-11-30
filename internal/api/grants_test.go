@@ -138,3 +138,36 @@ func TestTheParentGivesObjects(t *testing.T) {
 		t.Errorf("unknown object: %d", code)
 	}
 }
+
+// A save from before the reading games were spaced out keeps the games it
+// had: carried over once, without an announcement, and never again.
+func TestASaveKeepsTheGamesItHad(t *testing.T) {
+	srv, store := stoneServer(t)
+	for _, id := range []string{"ep01", "ep02", "ep03", "ep03b"} {
+		store.CompleteEpisode(id, 3, time.Now())
+	}
+	st := srv.state()
+	open := map[string]bool{}
+	for _, g := range st.Games {
+		open[g] = true
+	}
+	// Under the earlier schedule ep03b had opened these five.
+	for _, g := range []string{"memory", "chasse", "livre", "lecture", "oreille"} {
+		if !open[g] {
+			t.Errorf("%s was open before and is closed now", g)
+		}
+	}
+	if open["atelier"] || len(st.Gifts) != 0 {
+		t.Errorf("atelier open %v, announcements %+v", open["atelier"], st.Gifts)
+	}
+	// A new save gets the new, slower schedule: nothing is carried over later.
+	srv2, store2 := stoneServer(t)
+	srv2.state() // the carry-over runs on an empty save
+	for _, id := range []string{"ep01", "ep02", "ep03", "ep03b"} {
+		store2.CompleteEpisode(id, 3, time.Now())
+	}
+	got := srv2.state().Games
+	if len(got) != 3 {
+		t.Errorf("a new save after ep03b has %v", got)
+	}
+}

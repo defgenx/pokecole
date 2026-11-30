@@ -2208,3 +2208,82 @@ body.font-cursive .exam-label {
 
 /* The picture of an unlock announced on the map (overworld.js gift()). */
 .ow-gift { font-size: 44px; line-height: 1; }
+
+/* ------------------------------------------------- calcul mini-games ---
+   web/calcul-games.js (README « Les mini-jeux du calcul »). */
+
+/* La piste des nombres: the line, its marks, the partner who jumps on it. */
+.piste {
+  position: relative; width: min(100%, 900px); height: 150px; margin: 30px auto 10px; cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(var(--ink), var(--ink)) left 50% / 100% 6px no-repeat;
+}
+.piste-mark { position: absolute; top: 50%; width: 4px; height: 26px; margin: -13px 0 0 -2px; background: var(--ink); border-radius: 2px; }
+.piste-mark.named { height: 44px; margin-top: -22px; }
+.piste-mark small { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 900; font-style: normal; white-space: nowrap; }
+.piste-walker { position: absolute; left: 0; bottom: 50%; width: 76px; height: 76px; margin-left: -38px; object-fit: contain; opacity: 0; transition: left .25s ease-out; pointer-events: none; }
+.piste-walker.on { opacity: 1; }
+.piste-flag { position: absolute; bottom: 50%; margin-left: -6px; font-size: 40px; font-style: normal; line-height: 1; pointer-events: none; }
+
+/* Du plus petit au plus grand: the Pokémon cards and their numbers. */
+.rang-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.rang-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 110px; padding: 10px 14px;
+  border: 0; border-radius: var(--r-lg); background: var(--glass-solid); box-shadow: var(--lift-2); font: inherit; cursor: pointer;
+}
+.rang-card img { width: 84px; height: 84px; object-fit: contain; }
+.rang-card b { font-size: clamp(30px, 6vw, 46px); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--blue); }
+.rang-card.good { background: #d9f7df; box-shadow: 0 0 0 4px #37b24d; }
+.rang-card.bad { animation: shake .35s; }
+
+/* La cible: the target number, and the Poké Balls to add up. */
+.cible-target {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 30px; border-radius: var(--r-lg);
+  background: var(--glass-solid); box-shadow: var(--lift-2); font-size: clamp(40px, 9vw, 76px); font-weight: 900;
+}
+.cible-target b { font-variant-numeric: tabular-nums; color: var(--red); }
+.cible-target b.pop { animation: pop .35s; }
+.cible-balls { display: grid; grid-template-columns: repeat(3, auto); gap: 16px; justify-content: center; }
+.cible-ball {
+  width: clamp(84px, 20vw, 130px); aspect-ratio: 1; border-radius: 50%; border: 5px solid var(--ink); cursor: pointer;
+  background: linear-gradient(#ee1515 0 46%, var(--ink) 46% 54%, #fff 54%);
+  font: inherit; font-size: clamp(28px, 6.5vw, 46px); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink);
+  text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 0 3px #fff; box-shadow: var(--lift-2);
+}
+.cible-ball.picked { transform: translateY(-10px) scale(1.06); box-shadow: 0 0 0 6px #ffcb05, var(--lift-2); }
+.cible-ball.good { box-shadow: 0 0 0 6px #37b24d, var(--lift-2); }
+
+/* Le clavier éclair: the keypad. */
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(72px, 110px)); gap: 10px; justify-content: center; }
+.key {
+  min-height: 68px; border: 0; border-radius: var(--r-md); background: var(--glass-solid); box-shadow: var(--lift-1);
+  font: inherit; font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--blue); cursor: pointer;
+}
+.key:active { transform: scale(.95); }
+.key-ok { background: #37b24d; color: #fff; }
+.key-del { color: var(--red); }
+.calc-show.found { box-shadow: 0 0 0 5px #37b24d, var(--lift-2); }
+.calc-show.told { box-shadow: 0 0 0 5px var(--red), var(--lift-2); }
+
+/* Les bulles: the sky they rise through. */
+.bulles-sky {
+  position: relative; width: 100%; height: min(52dvh, 460px); overflow: hidden; border-radius: var(--r-lg);
+  background: linear-gradient(180deg, #cfeeff, #7fc4f0); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .7);
+}
+.bulle {
+  position: absolute; bottom: -90px; padding: 16px 18px; border-radius: 999px; border: 3px solid rgba(255, 255, 255, .9); cursor: pointer;
+  background: radial-gradient(circle at 30% 25%, #fff, rgba(255, 255, 255, .55) 45%, rgba(190, 230, 255, .75));
+  font: inherit; font-size: clamp(20px, 4.6vw, 30px); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap;
+  animation: bulle-rise 7s linear forwards;
+}
+.bulle.popped { transform: scale(1.5); opacity: 0; transition: transform .2s, opacity .2s; }
+.bulle.bad { background: #ffd9d9; opacity: .55; }
+@keyframes bulle-rise { to { bottom: 105%; } }
+
+/* Le bingo des tables: the grid of results. */
+.bingo-grid { display: grid; grid-template-columns: repeat(3, minmax(80px, 130px)); gap: 10px; justify-content: center; }
+.bingo-cell {
+  aspect-ratio: 1; border: 0; border-radius: var(--r-md); background: var(--glass-solid); box-shadow: var(--lift-2); cursor: pointer;
+  font: inherit; font-size: clamp(28px, 7vw, 46px); font-weight: 900; font-variant-numeric: tabular-nums; color: var(--blue);
+}
+.bingo-cell.done { background: #ffe17a; color: var(--ink); }
+.bingo-cell.line { background: #37b24d; color: #fff; }

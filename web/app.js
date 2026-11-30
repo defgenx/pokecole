@@ -2557,7 +2557,11 @@ const Arcade = {
     const open = new Set((App.state && App.state.games) || []);
     const tickets = (App.state && App.state.bag && App.state.bag.ticket) || 0;
     const play = (g) => this.play(g);
-    const cards = this.GAMES.map((g) => {
+    // Each adventure has its own games: the calcul ones are played with
+    // numbers (calcul-games.js), sized on the calcul routes done.
+    const calcul = World.calcul;
+    if (calcul) await Calc.load();
+    const cards = (calcul ? this.CALC_GAMES : this.GAMES).map((g) => {
       const best = this.record(g.id);
       if (!open.has(g.id)) {
         return el('button', { class: 'game-card locked', onclick: () => say('Ce jeu s\'ouvrira plus loin dans l\'aventure !') },
@@ -2577,7 +2581,7 @@ const Arcade = {
       App.topbar(el('span', { class: 'chip' }, `🎟️ ${tickets}`), el('button', { class: 'btn-icon', onclick: () => App.home() }, '✕')),
       el('div', { class: 'page' },
         el('div', { class: 'act' },
-          el('h2', {}, '🎮 Mini-jeux'),
+          el('h2', {}, calcul ? '🎮 Mini-jeux du calcul' : '🎮 Mini-jeux'),
           hint('Choisis un jeu, et bats tes records !'),
           el('div', { class: 'game-grid' }, cards),
         ),
@@ -2646,7 +2650,7 @@ const Arcade = {
       beaten = res.beaten;
     } catch (_) {}
     this.items = [];
-    const g = this.GAMES.find((x) => x.id === game);
+    const g = [...this.GAMES, ...(this.CALC_GAMES || [])].find((x) => x.id === game);
     App.screen(
       App.topbar(),
       el('div', { class: 'page' },

@@ -45,9 +45,9 @@ func overworldRegions(t *testing.T) map[string]owRegion {
 // trainer standing next to an exit or the professor (his dialog would win).
 func checkMap(m []string) []string { return checkMapWith(m, "<>OAPDEX12345", "DE") }
 
-// mathPlaces is what a calcul map must hold: the exits, five stops and the
-// Pokédex — no Tower, mini-games, trainers or professor there.
-const mathPlaces = "<>P12345"
+// mathPlaces is what a calcul map must hold: the exits, five stops, the
+// Pokédex and its mini-games — no Tower, trainers or professor there.
+const mathPlaces = "<>PA12345"
 
 func checkMapWith(m []string, places, trainers string) []string {
 	const w, h = 13, 9

@@ -184,13 +184,13 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
     ],
   },
-  // The calcul adventure (data/maths/): its maps have no Tower, mini-games,
-  // trainers or professor — five stops, the Pokédex and the tall grass.
+  // The calcul adventure (data/maths/): five stops, the Pokédex, the tall
+  // grass and its own mini-games (A) — no Tower, trainers or professor.
   'Prairie des Nombres': {
     look: 'prairie', tree: '🌾',
     map: [
       'TTTTTTTTTTTTT',
-      'TggT2===3TFFT',
+      'TggT2===3TAFT',
       'Tgg.=TTT=T.PT',
       'Tgg.=TTT=T.TT',
       '<=1==TTT4=5=>',
@@ -209,7 +209,7 @@ const OW_REGIONS = {
       'T1===.T=TTT=T',
       '<=TT=TT3TTT=>',
       'TTTT=TT=TTTTT',
-      'TggT2===.FFTT',
+      'TggT2===.AFTT',
       'Tgg......FTTT',
       'TTTTTTTTTTTTT',
     ],
@@ -218,7 +218,7 @@ const OW_REGIONS = {
     look: 'mont', tree: '🏔️',
     map: [
       'TTTTTTTTTTTTT',
-      'TggF.....5==>',
+      'TggA.....5==>',
       'TTTTTTTTT=TTT',
       'TP..=====4.FT',
       'TTTT=TTTTTTTT',
@@ -234,7 +234,7 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
       'T2=====3.ggPT',
       'T=TTTTT=TggTT',
-      'T=TF.FT=TTTTT',
+      'T=TA.FT=TTTTT',
       '<1TF.FT4==5=>',
       'TTT...TTTT=TT',
       'T.g.....g.=FT',
@@ -248,7 +248,7 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
       '<==1===2=.ggT',
       'TTTTTTTT=.ggT',
-      'TF.4===3=.TTT',
+      'TA.4===3=.TTT',
       'TF.=TTTTTTTTT',
       'Tgg=====5===>',
       'Tgg.TTTTTTTTT',
@@ -262,7 +262,7 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
       'Tgg.2====3.PT',
       'Tgg.=WWWW=.TT',
-      '<=1==WWWW=F.T',
+      '<=1==WWWW=A.T',
       'TTTT.WWWW=TTT',
       'T.F..TTTT4==T',
       'T.gg.F.TTTT=T',
@@ -277,7 +277,7 @@ const OW_REGIONS = {
       'Tgg.4==5====>',
       'TggT=TTTTTTTT',
       'T...=TTTTTTTT',
-      'T.F.3=====TTT',
+      'T.A.3=====TTT',
       'TP..TTTTT=ggT',
       'TTTTTTTTT=ggT',
       '<=1======2..T',
@@ -288,7 +288,7 @@ const OW_REGIONS = {
     look: 'archipel', tree: '🏝️',
     map: [
       'TTTTTTTTTTTTT',
-      'TggWWWWWWWFPT',
+      'TggWWWWWWWAPT',
       'Tgg=2===3W..T',
       'TWW=WWWW=W.TT',
       '<=1=WWWW4=5=>',
@@ -302,7 +302,7 @@ const OW_REGIONS = {
     look: 'lac', tree: '🐚',
     map: [
       'TTTTTTTTTTTTT',
-      'TP.2=====3.FT',
+      'TP.2=====3.AT',
       'T..=WWWWW=ggT',
       'T.F=WWWWW=ggT',
       '<=1=WWWWW4==T',
@@ -318,7 +318,7 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
       '<=1====2TggPT',
       'TTTTTTT=TggTT',
-      'TF.4===3.g.TT',
+      'TA.4===3.g.TT',
       'TF.=TTTTTTTTT',
       'T..=====5===>',
       'TggTTTTTTTTTT',
@@ -330,7 +330,7 @@ const OW_REGIONS = {
     look: 'etoiles', tree: '⭐',
     map: [
       'TTTTTTTTTTTTT',
-      'TFF.T3===4TPT',
+      'TAF.T3===4TPT',
       'T...T=TTT=T.T',
       'T.gg.=TTT=T.T',
       '<=1==2TTT5==>',
@@ -800,7 +800,8 @@ const Overworld = {
           s.tower_next ? el('span', { class: 'ow-dialog-reward' }, '🎁 ', el('img', { class: 'ow-dialog-mon', src: `sprites/art/${s.tower_next.pokemon}.png`, alt: '' }), ` étage ${s.tower_next.floor}`) : null],
         'ENTRER ▶', () => Session.start('tour'), spoken('La Tour de Combat ! Monte les étages en lisant !'))
         : this.show('🗼 La Tour de Combat', '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
-      case 'A': return s.tower
+      // The calcul world's corner opens with its own first route.
+      case 'A': return (World.calcul ? (s.maths || []).some((e) => e.done > 0) || (s.games || []).some((g) => Arcade.CALC_GAMES.some((c) => c.id === g)) : s.tower)
         ? this.show('🎮 Les mini-jeux', '', 'ENTRER ▶', () => Arcade.hub(), spoken('Le coin des mini-jeux !'))
         : this.show('🎮 Les mini-jeux', '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
       case 'P': return this.show('📘 Le Pokédex', '', 'OUVRIR ▶', () => App.pokedex(), spoken('Ton Pokédex ! Regarde tous tes Pokémon.'));

@@ -1488,10 +1488,14 @@ premier événement d'un nouveau jour.
 
 Un coin **🎮 Mini-jeux** sur l'accueil (et à la fin de chaque séance) : dix
 jeux, **débloqués un à un dans l'aventure** (`curriculum.GameUnlocks`) —
-Memory après la route 1, la chasse et **Mon livre** après la 2, Lis et attrape après la 3,
-l'oreille fine après l'Arène de Glace, l'atelier après la route 5, Pokémon
-mystère après l'Arène de l'Orage, les paires après la route 8, le tambour
-après l'Arène Psy, le son manquant après l'Arène du Volcan. Un jeu fermé
+Memory après la route 1, la chasse après la 2, **Mon livre** après l'Arène de
+Glace, Lis et attrape après la route 5, l'oreille fine après l'Arène de
+l'Orage, l'atelier après la route 9, Pokémon mystère après la 12, les paires
+après la 15, le tambour après la 18, le son manquant après l'Arène du
+Tonnerre. Ce rythme est plus lent qu'avant (tout était ouvert à l'Arène du
+Volcan) : une sauvegarde qui avait déjà un jeu ouvert **le garde**
+(`curriculum.KeptGames`, une fois par sauvegarde) — rien de ce à quoi un enfant
+joue n'est refermé. Le monde du calcul a ses propres jeux (plus bas). Un jeu fermé
 montre un 🔒 et se dit « plus loin dans l'aventure » ; l'écran de fin
 annonce le jeu qui vient de s'ouvrir. Le mode libre de l'admin ouvre tout.
 **Les tickets 🎟️** : Memory et La chasse sont les deux jeux sans lecture ;
@@ -1537,6 +1541,33 @@ lecture déguisée :
 
 Les records se gèrent dans l'admin (onglet Réglages) : un tableau des dix mini-jeux, joués ou non, avec leur meilleur score et son unité (le temps pour Memory et les paires, où le plus petit gagne ; les mots pour Mon livre), un 🔒 pour ceux qui ne sont pas encore ouverts, et **un bouton « Remettre à zéro » par jeu** — plus un pour tous, avec confirmation. Chaque partie
 rapporte aussi de l'expérience au partenaire.
+
+### Les mini-jeux du calcul
+
+Le coin 🎮 des cartes du calcul ouvre **six jeux à lui**
+(`web/calcul-games.js`), pas les jeux de lecture repeints : on y joue avec des
+nombres. Ils s'ouvrent lentement, le long des routes de calcul
+(`curriculum.MathGameUnlocks`), et se donnent en avance comme les autres
+(admin, Jeux, objets, déblocages).
+
+| Jeu | S'ouvre après | Ce qu'on y fait |
+|---|---|---|
+| 📏 La piste des nombres | route 2 | un nombre, une ligne avec quelques repères : toucher là où il se trouve, le partenaire y saute. De moins en moins de repères ; la ligne va jusqu'à 20, 100, 1 000, puis de 0 à 1 (dixièmes) à partir des décimaux |
+| 📶 Du plus petit au plus grand | route 5 | trois à cinq Pokémon portent un nombre : les toucher dans l'ordre. Des nombres de plus en plus proches |
+| 🎯 La cible | Arène de l'Addition | un nombre sur la cible, six Poké Balls : exactement deux font ce nombre. Des dizaines entières quand le parcours atteint 100 |
+| 🔢 Le clavier éclair | Arène des Dizaines | le seul endroit où la réponse se **tape** au clavier, sans tuiles à éliminer. Deux essais, puis la réponse est montrée |
+| 💧 Les bulles | Arène des Centaines | un nombre en haut ; des bulles montent avec un calcul chacune : éclater celles qui font ce nombre. Le nombre change toutes les trois bulles |
+| 🎲 Le bingo des tables | Arène des Tables | une grille 3 × 3 de résultats ; une multiplication est annoncée, toucher son résultat. Une ligne complète = bingo, points en plus et nouvelle grille |
+
+Chaque jeu se règle sur **la plus haute route de calcul terminée**
+(`/api/calcul`, `Calc.know()` dans `calcul-games.js`) : la soustraction
+n'arrive qu'après la route 6, les tables une à une à partir de la 16, la
+division après la 25. Les niveaux en cours de partie (1 à 5) agrandissent les
+nombres à l'intérieur de ce que le parcours a enseigné. Les calculs joués
+portent les mêmes clés que ceux des routes (`add:3+4`, `mul:6x7`) : un calcul
+raté dans un jeu revient à l'échauffement de la route suivante, et les
+statistiques les comptent côté calcul. Records, Poké Balls, expérience et
+missions : comme les jeux de lecture.
 
 ### Mini-jeux : des niveaux
 

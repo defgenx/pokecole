@@ -168,7 +168,26 @@ var mathItemKinds = map[string]bool{
 	"cpl": true, "dbl": true, "moit": true, "mul": true, "div": true, "pb": true,
 	"mult": true, "divr": true, "frac": true, "fde": true, "fadd": true, "fdec": true,
 	"dcmp": true, "dadd": true, "dsub": true, "dmul": true, "ddiv": true, "pct": true,
+	"piste": true, // the number line of the mini-game La piste des nombres
 }
+
+// MathRoute is the highest calcul route he has completed, 0 before the
+// first: what the calcul mini-games size their numbers on.
+func (c *Curriculum) MathRoute(st progress.State) int {
+	route := 0
+	for _, ep := range c.Maths {
+		if st.Episodes[ep.ID].Completions > 0 {
+			route = max(route, ep.Route)
+		}
+	}
+	if st.Settings.Rules(progress.WorldCalcul).FreePlay && len(c.Maths) > 0 {
+		route = max(route, 1)
+	}
+	return route
+}
+
+// NumberAudio is the clip of a number from 0 to 100.
+func NumberAudio(n int) string { return numberURL(n) }
 
 // WorldOfKind says which adventure a kind of question ("mot", "add") is from.
 func WorldOfKind(kind string) string {

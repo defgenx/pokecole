@@ -172,6 +172,18 @@ var arcadeGames = map[string]bool{"livre": true,
 	"memory": true, "chasse": true, "lecture": true, "oreille": true,
 	"atelier": true, "mystere": true, "paires": true,
 	"tambour": true, "trou": true,
+	// The calcul adventure's games (curriculum.MathGameUnlocks).
+	"piste": true, "rangement": true, "cible": true, "clavier": true, "bulles": true, "bingo": true,
+}
+
+// handleCalcul gives the calcul mini-games what they size themselves on:
+// how far he is in the calcul course, and the voice's numbers 0 to 100.
+func (s *Server) handleCalcul(w http.ResponseWriter, r *http.Request) {
+	numbers := make([]string, 101)
+	for n := range numbers {
+		numbers[n] = curriculum.NumberAudio(n)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"route": s.cur.MathRoute(s.store.Snapshot()), "numbers": numbers})
 }
 
 func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request) {
@@ -188,7 +200,11 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request) {
 			s.store.LogAnswer(it.ID, it.Correct, 0, now)
 		}
 	}
-	s.store.LogSession(req.ElapsedMS, progress.WorldLecture, now)
+	world := progress.WorldLecture
+	if curriculum.MathGame(req.Game) {
+		world = progress.WorldCalcul
+	}
+	s.store.LogSession(req.ElapsedMS, world, now)
 	beaten := s.store.Record(req.Game, req.Score, req.Lower)
 	balls := 0
 	if beaten {

@@ -12,14 +12,68 @@ import (
 var GameUnlocks = []struct{ Game, After string }{
 	{"memory", "ep01"},
 	{"chasse", "ep02"},
-	{"livre", "ep02"},
-	{"lecture", "ep03"},
-	{"oreille", "ep03b"},
-	{"atelier", "ep05"},
-	{"mystere", "ep06b"},
-	{"paires", "ep08"},
-	{"tambour", "ep09b"},
-	{"trou", "ep12b"},
+	{"livre", "ep03b"},
+	{"lecture", "ep05"},
+	{"oreille", "ep06b"},
+	{"atelier", "ep09"},
+	{"mystere", "ep12"},
+	{"paires", "ep15"},
+	{"tambour", "ep18"},
+	{"trou", "ep21b"},
+}
+
+// gameUnlocksBefore is the schedule the reading games had until they were
+// spaced out (everything open by ep12b). KeptGames reads it once per save.
+var gameUnlocksBefore = []struct{ Game, After string }{
+	{"memory", "ep01"}, {"chasse", "ep02"}, {"livre", "ep02"}, {"lecture", "ep03"}, {"oreille", "ep03b"},
+	{"atelier", "ep05"}, {"mystere", "ep06b"}, {"paires", "ep08"}, {"tambour", "ep09b"}, {"trou", "ep12b"},
+}
+
+// KeptGames lists the games a save had open under the earlier schedule and
+// would lose under GameUnlocks: nothing a child plays is ever locked again.
+func (c *Curriculum) KeptGames(st progress.State) []string {
+	var out []string
+	for _, g := range gameUnlocksBefore {
+		if c.ReachedEpisode(g.After, st) && !c.GameEarned(g.Game, st) {
+			out = append(out, g.Game)
+		}
+	}
+	return out
+}
+
+// MathGameUnlocks opens the calcul adventure's own mini-games (web/
+// calcul-games.js) along its routes, one every few routes.
+var MathGameUnlocks = []struct{ Game, After string }{
+	{"piste", "c02"},
+	{"rangement", "c05"},
+	{"cible", "c08b"},
+	{"clavier", "c12b"},
+	{"bulles", "c16b"},
+	{"bingo", "c20b"},
+}
+
+// MathGame reports whether a mini-game belongs to the calcul adventure.
+func MathGame(game string) bool {
+	for _, g := range MathGameUnlocks {
+		if g.Game == game {
+			return true
+		}
+	}
+	return false
+}
+
+// mathReached reports whether a calcul episode, or a later one, is done.
+func (c *Curriculum) mathReached(id string, st progress.State) bool {
+	idx := c.MathIndex(id)
+	if idx < 0 {
+		return false
+	}
+	for _, ep := range c.Maths[idx:] {
+		if st.Episodes[ep.ID].Completions > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // TicketGames are the pure-fun games (no reading in them): each round costs
@@ -41,12 +95,20 @@ func (c *Curriculum) GamesOpen(st progress.State) []string {
 			out = append(out, g.Game)
 		}
 	}
+	for _, g := range MathGameUnlocks {
+		if c.GameEarned(g.Game, st) || st.Settings.Has(GrantGame+g.Game) {
+			out = append(out, g.Game)
+		}
+	}
 	return out
 }
 
 // GameEarned reports whether the story itself has opened a mini-game.
 func (c *Curriculum) GameEarned(game string, st progress.State) bool {
 	after := GameAfter(game)
+	if MathGame(game) {
+		return st.Settings.Rules(progress.WorldCalcul).FreePlay || c.mathReached(after, st)
+	}
 	return after != "" && (st.Settings.FreePlay || c.ReachedEpisode(after, st))
 }
 
@@ -58,11 +120,24 @@ const (
 	RodKeptLine   = "Bravo ! Tu as réussi le défi du Pêcheur ! Sa canne à pêche est à toi pour toujours !"
 )
 
-func init() { UIPhrases = append(UIPhrases, RodLentLine, RodFisherLent, RodKeptLine) }
+// MathGameHints are the spoken instructions of the calcul mini-games.
+var MathGameHints = []string{
+	"Touche la ligne, là où se trouve le nombre !",
+	"Touche les nombres, du plus petit au plus grand !",
+	"Touche deux Poké Balls pour faire le nombre de la cible !",
+	"Calcule, tape le résultat, puis touche OK !",
+	"Éclate les bulles qui font le nombre du haut !",
+	"Calcule, et touche le résultat dans la grille !",
+}
+
+func init() {
+	UIPhrases = append(UIPhrases, RodLentLine, RodFisherLent, RodKeptLine)
+	UIPhrases = append(UIPhrases, MathGameHints...)
+}
 
 // GameAfter is the episode that opens a game ("" if the game is unknown).
 func GameAfter(game string) string {
-	for _, g := range GameUnlocks {
+	for _, g := range append(append([]struct{ Game, After string }(nil), GameUnlocks...), MathGameUnlocks...) {
 		if g.Game == game {
 			return g.After
 		}
@@ -75,6 +150,11 @@ func (c *Curriculum) validateGames() []error {
 	for _, g := range GameUnlocks {
 		if c.Index(g.After) < 0 {
 			errs = append(errs, fmt.Errorf("mini-jeu %q : épisode %q inconnu", g.Game, g.After))
+		}
+	}
+	for _, g := range MathGameUnlocks {
+		if len(c.Maths) > 0 && c.MathIndex(g.After) < 0 {
+			errs = append(errs, fmt.Errorf("mini-jeu %q : épisode de calcul %q inconnu", g.Game, g.After))
 		}
 	}
 	return errs

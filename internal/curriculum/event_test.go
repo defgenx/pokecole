@@ -98,11 +98,24 @@ func TestGamesOpenAlongTheStory(t *testing.T) {
 	}
 	// An arena done but its route replayed-as-new: still open.
 	st.Episodes = map[string]progress.EpisodeStat{"ep03b": {Completions: 1}}
-	if got := c.GamesOpen(st); len(got) != 5 {
+	if got := c.GamesOpen(st); len(got) != 3 {
 		t.Fatalf("after ep03b only: %v", got)
 	}
+	// The save had five games open under the earlier schedule: the two it
+	// would lose are the ones to keep.
+	if kept := c.KeptGames(st); len(kept) != 2 || kept[0] != "lecture" || kept[1] != "oreille" {
+		t.Fatalf("games to keep after ep03b: %v", kept)
+	}
 	st.Settings.FreePlay = true
-	if got := c.GamesOpen(st); len(got) != len(GameUnlocks) {
+	if got := c.GamesOpen(st); len(got) != len(GameUnlocks)+len(MathGameUnlocks) {
 		t.Fatalf("free play: %v", got)
+	}
+	// The calcul games follow the calcul routes, not the reading ones.
+	st = progress.State{Episodes: map[string]progress.EpisodeStat{"c05": {Completions: 1}}}
+	if got := c.GamesOpen(st); len(got) != 2 || got[0] != "piste" || got[1] != "rangement" {
+		t.Fatalf("after calcul route 5: %v", got)
+	}
+	if c.MathRoute(st) != 5 {
+		t.Fatalf("calcul route %d", c.MathRoute(st))
 	}
 }

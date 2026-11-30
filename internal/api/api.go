@@ -108,6 +108,7 @@ func (s *Server) Routes() http.Handler {
 
 	// Mini-games: learned material to play with, and best scores to beat.
 	mux.HandleFunc("GET /api/arcade", s.play((*Server).handleArcade))
+	mux.HandleFunc("GET /api/calcul", s.play((*Server).handleCalcul))
 	mux.HandleFunc("POST /api/records", s.play((*Server).handleRecord))
 	mux.HandleFunc("POST /api/ticket", s.play((*Server).handleTicket))
 
@@ -311,6 +312,15 @@ func (s *Server) state() stateView {
 		}
 	}
 	s.store.GrantTickets()
+	// A save from before the reading games were spaced out keeps the ones it
+	// had open (README « Mini-jeux »): granted once, and not announced.
+	if snap := s.store.Snapshot(); !snap.GamesKept {
+		for _, g := range s.cur.KeptGames(snap) {
+			s.store.Grant(curriculum.GrantGame+g, true)
+			s.store.Tell(curriculum.GrantGame + g)
+		}
+		s.store.KeepGames()
+	}
 	st := s.store.Snapshot()
 
 	out := stateView{
