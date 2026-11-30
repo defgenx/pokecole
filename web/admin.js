@@ -554,7 +554,7 @@ function dangerTab(list) {
       world, min_stars: Number(minStars.value), free_play: freePlay.checked, battle_lives: Number(lives.value),
     });
     [minStars, freePlay, lives].forEach((c) => c.addEventListener('change', apply));
-    list.append(el('div', { class: 'section', 'data-page': 'rules' },
+    const section = el('div', { class: 'section', 'data-page': 'rules' },
       el('h2', {}, title),
       own ? null : el('p', { style: 'color:#6a7180;font-size:13px;margin-bottom:8px' },
         'Pour l\'instant, le calcul suit les règles de la lecture. Le premier réglage changé ici lui donne les siennes.'),
@@ -563,7 +563,8 @@ function dangerTab(list) {
         el('label', { style: 'display:flex;align-items:center;gap:8px' },
           freePlay, 'Tout débloquer (mode libre — l\'ordre reste conseillé, plus imposé)')),
       el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, 'Erreurs permises en combat : '), lives),
-    ));
+    );
+    list.append(section);
   };
   worldRules('lecture', '📖 Règles de la lecture', true);
   if (hasCalcul()) worldRules('calcul', '🔢 Règles du calcul', !!set.calcul);
