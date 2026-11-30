@@ -1017,8 +1017,14 @@ function readChips(words, onTap) {
 function dayOver() {
   return !!(App.state && App.state.daily && App.state.daily.over);
 }
-function lessonsOver() {
-  return !!(App.state && App.state.daily && App.state.daily.lessons_over);
+// lessonsOver(): every lesson of the day is done. lessonsOver(id): the world
+// of that route is closed for today — each adventure has its own lessons.
+function lessonsOver(id) {
+  const d = App.state && App.state.daily;
+  if (!d) return false;
+  if (id === undefined) return !!d.lessons_over;
+  const calcul = (App.state.maths || []).some((e) => e.id === id);
+  return !!(calcul ? d.calcul_over : d.lecture_over);
 }
 // A session that is a lesson: a route or an exam (not the Tower or a trainer).
 const isLesson = (id) => id !== 'tour' && !String(id).startsWith('dresseur-');
@@ -1075,7 +1081,7 @@ const Session = {
     Voice.stop();
     this.startedAt = Date.now();
     if (dayOver()) return dayDone();
-    if (lessonsOver() && isLesson(id)) return lessonsDone();
+    if (isLesson(id) && lessonsOver(id)) return lessonsDone();
     App.screen(el('div', { class: 'loading' }, pokeball('spin-fast')));
     try {
       this.data = await api(`api/session/${id}`);

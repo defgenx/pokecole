@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/adelvecchio/pokecole/internal/curriculum"
 	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
@@ -29,13 +30,16 @@ type adminEpisodeView struct {
 	BestStars   int       `json:"best_stars"`
 	LastPlayed  time.Time `json:"last_played"`
 	Catches     []int     `json:"catches"`
-	// Subject is "calcul" for a route of the calcul adventure; Level its year.
+	// World is the adventure (lecture | calcul); Subject is "calcul" for a
+	// route of the calcul adventure; Level its year.
+	World   string `json:"world"`
 	Subject string `json:"subject,omitempty"`
 	Level   string `json:"level,omitempty"`
 }
 
 type adminItemView struct {
 	ID       string    `json:"id"`
+	World    string    `json:"world"` // lecture | calcul
 	Box      int       `json:"box"`
 	Seen     int       `json:"seen"`
 	Correct  int       `json:"correct"`
@@ -63,9 +67,14 @@ type adminSummary struct {
 	Records    map[string]int    `json:"records"`
 	GamesOpen  []string          `json:"games_open"` // the mini-games unlocked for this child
 	Settings   progress.Settings `json:"settings"`
+	// Rules is each world's policy in force (calcul falls back on reading's
+	// until it is given its own) and DailyGoals its lessons under the limit.
+	Rules      map[string]progress.WorldRules `json:"rules"`
+	DailyGoals map[string]int                 `json:"daily_goals"`
 	Today      struct {
 		Lessons int `json:"lessons"`
-	} `json:"today"` // the daily limit's counter
+		Calcul  int `json:"calcul"` // those of Lessons that were calcul routes
+	} `json:"today"` // the daily limit's counters
 	Episodes []adminEpisodeView            `json:"episodes"`
 	Items    []adminItemView               `json:"items"`
 	Pokedex  []adminPokemonView            `json:"pokedex"`
@@ -99,6 +108,12 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 		Speed:      st.Speed,
 	}
 	out.Today.Lessons = st.LessonsToday(time.Now())
+	out.Today.Calcul = st.LessonsTodayIn(progress.WorldCalcul, time.Now())
+	out.Rules, out.DailyGoals = map[string]progress.WorldRules{}, map[string]int{}
+	for _, w := range []string{progress.WorldLecture, progress.WorldCalcul} {
+		out.Rules[w] = st.Settings.Rules(w)
+		out.DailyGoals[w] = st.Settings.DailyGoalIn(w)
+	}
 	out.GamesOpen = s.cur.GamesOpen(st)
 	out.Days, out.Slowest = adminStats(st, time.Now())
 
@@ -111,6 +126,7 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 			Title:       ep.Title,
 			Region:      ep.Region,
 			Legendary:   ep.Legendary,
+			World:       progress.WorldLecture,
 			Unlocked:    unlocked,
 			Completions: stat.Completions,
 			BestStars:   stat.BestStars,
@@ -129,7 +145,7 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 		stat := st.Episodes[ep.ID]
 		v := adminEpisodeView{
 			ID: ep.ID, Route: ep.Route, Title: ep.Title, Region: ep.Region, Legendary: ep.Legendary,
-			Subject: ep.Subject, Level: ep.Level,
+			Subject: ep.Subject, Level: ep.Level, World: progress.WorldCalcul,
 			Unlocked: unlocked, Completions: stat.Completions, BestStars: stat.BestStars,
 			LastPlayed: stat.LastPlayed, Catches: ep.CatchablePokemon(),
 		}
@@ -141,8 +157,10 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for id, it := range st.Items {
+		kind, _, _ := strings.Cut(id, ":")
 		out.Items = append(out.Items, adminItemView{
 			ID:       id,
+			World:    curriculum.WorldOfKind(kind),
 			Box:      it.Box,
 			Seen:     it.Seen,
 			Correct:  it.Correct,
@@ -277,9 +295,13 @@ func (s *Server) handleAdminPokedex(w http.ResponseWriter, r *http.Request) {
 // episode needs before the next one unlocks, or free play (all unlocked).
 func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		MinStars    int  `json:"min_stars"`
-		FreePlay    bool `json:"free_play"`
-		BattleLives int  `json:"battle_lives"`
+		// World: whose rules these are — "calcul", else reading's.
+		World       string `json:"world"`
+		MinStars    int    `json:"min_stars"`
+		FreePlay    bool   `json:"free_play"`
+		BattleLives int    `json:"battle_lives"`
+		// CalculLessons: the day's calcul lessons; left as is when absent.
+		CalculLessons *int `json:"calcul_lessons"`
 		// The daily limit (README « La limite du jour »): left as is when absent.
 		DailyLimit    *bool `json:"daily_limit"`
 		DailyLessons  int   `json:"daily_lessons"`
@@ -291,9 +313,16 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "réglages invalides", http.StatusBadRequest)
 		return
 	}
-	s.store.UpdateSettings(req.MinStars, req.FreePlay, req.BattleLives)
+	world := progress.WorldLecture
+	if req.World == progress.WorldCalcul {
+		world = progress.WorldCalcul
+	}
+	s.store.UpdateRules(world, req.MinStars, req.FreePlay, req.BattleLives)
 	if req.DailyLimit != nil {
 		s.store.SetDailyLimit(*req.DailyLimit, req.DailyLessons, req.DailyMissions)
+	}
+	if req.CalculLessons != nil {
+		s.store.SetCalculLessons(*req.CalculLessons)
 	}
 	s.adminDone(w)
 }
@@ -357,17 +386,31 @@ type adminDayView struct {
 	AvgMS    int                      `json:"avg_ms"` // over timed right answers; 0 = none
 	Timed    int                      `json:"timed"`  // those answers, to weigh AvgMS over days
 	Kinds    map[string]adminKindView `json:"kinds"`
+	// Worlds is the same day, one adventure at a time (lecture, calcul).
+	Worlds map[string]adminWorldDay `json:"worlds"`
+}
+
+// adminWorldDay is adminDayView's numbers for one adventure.
+type adminWorldDay struct {
+	PlayMin  int `json:"play_min"`
+	Sessions int `json:"sessions"`
+	Answers  int `json:"answers"`
+	Right    int `json:"right"`
+	AvgMS    int `json:"avg_ms"`
+	Timed    int `json:"timed"`
 }
 
 type adminKindView struct {
-	Answers int `json:"answers"`
-	Right   int `json:"right"`
-	AvgMS   int `json:"avg_ms"`
-	Timed   int `json:"timed"`
+	Answers int    `json:"answers"`
+	Right   int    `json:"right"`
+	AvgMS   int    `json:"avg_ms"`
+	Timed   int    `json:"timed"`
+	World   string `json:"world"`
 }
 
 type adminSlowView struct {
 	ID      string `json:"id"`
+	World   string `json:"world"`
 	Kind    string `json:"kind"`
 	Text    string `json:"text"`
 	AvgMS   int    `json:"avg_ms"`
@@ -384,13 +427,26 @@ func adminStats(st progress.State, now time.Time) ([]adminDayView, []adminSlowVi
 		day := now.AddDate(0, 0, -i).Format("2006-01-02")
 		d := st.Days[day]
 		v := adminDayView{Day: day, PlayMin: (d.PlayMS + 30000) / 60000, Sessions: d.Sessions, Kinds: map[string]adminKindView{}}
+		calcul := adminWorldDay{PlayMin: (d.CalculMS + 30000) / 60000, Sessions: d.CalculSessions}
+		// Reading is the rest, minute for minute, so the two add up to the day.
+		lecture := adminWorldDay{PlayMin: v.PlayMin - calcul.PlayMin, Sessions: d.Sessions - d.CalculSessions}
+		worldMS := map[string]int{}
 		timed, ms := 0, 0
 		for kind, k := range d.Kinds {
 			v.Answers += k.N
 			v.Right += k.Right
 			timed += k.Timed
 			ms += k.MS
-			kv := adminKindView{Answers: k.N, Right: k.Right, Timed: k.Timed}
+			world := curriculum.WorldOfKind(kind)
+			w := &lecture
+			if world == progress.WorldCalcul {
+				w = &calcul
+			}
+			w.Answers += k.N
+			w.Right += k.Right
+			w.Timed += k.Timed
+			worldMS[world] += k.MS
+			kv := adminKindView{Answers: k.N, Right: k.Right, Timed: k.Timed, World: world}
 			if k.Timed > 0 {
 				kv.AvgMS = k.MS / k.Timed
 			}
@@ -399,6 +455,13 @@ func adminStats(st progress.State, now time.Time) ([]adminDayView, []adminSlowVi
 		if timed > 0 {
 			v.AvgMS, v.Timed = ms/timed, timed
 		}
+		if lecture.Timed > 0 {
+			lecture.AvgMS = worldMS[progress.WorldLecture] / lecture.Timed
+		}
+		if calcul.Timed > 0 {
+			calcul.AvgMS = worldMS[progress.WorldCalcul] / calcul.Timed
+		}
+		v.Worlds = map[string]adminWorldDay{progress.WorldLecture: lecture, progress.WorldCalcul: calcul}
 		days = append(days, v)
 	}
 	var slow []adminSlowView
@@ -407,11 +470,17 @@ func adminStats(st progress.State, now time.Time) ([]adminDayView, []adminSlowVi
 		if !ok || it.Timed < 2 {
 			continue
 		}
-		slow = append(slow, adminSlowView{ID: id, Kind: kind, Text: text, AvgMS: it.MS, Timed: it.Timed, Seen: it.Seen, Correct: it.Correct})
+		slow = append(slow, adminSlowView{ID: id, World: curriculum.WorldOfKind(kind), Kind: kind, Text: text, AvgMS: it.MS, Timed: it.Timed, Seen: it.Seen, Correct: it.Correct})
 	}
 	sort.Slice(slow, func(a, b int) bool { return slow[a].AvgMS > slow[b].AvgMS })
-	if len(slow) > 12 {
-		slow = slow[:12]
+	// The twelve slowest of each world: one world's slow items must not hide
+	// the other's.
+	kept, n := slow[:0], map[string]int{}
+	for _, it := range slow {
+		if n[it.World] < 12 {
+			n[it.World]++
+			kept = append(kept, it)
+		}
 	}
-	return days, slow
+	return days, kept
 }

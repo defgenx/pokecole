@@ -332,8 +332,10 @@ func (s *Server) state() stateView {
 	out.Rod = s.cur.HasRod(st)
 	if st.Settings.DailyLimit {
 		now := time.Now()
-		out.Daily = &dailyView{Goal: st.Settings.DailyGoal(), Done: st.LessonsToday(now),
-			LessonsOver: st.LessonsOver(now), Over: st.DayOver(now)}
+		out.Daily = &dailyView{Goal: st.Settings.DailyTotal(), Done: st.LessonsDone(now),
+			LessonsOver: st.LessonsOver(now), Over: st.DayOver(now),
+			LectureOver: st.LessonsOverIn(progress.WorldLecture, now),
+			CalculOver:  st.LessonsOverIn(progress.WorldCalcul, now)}
 	}
 	out.Games = s.cur.GamesOpen(st)
 	if out.Games == nil {
@@ -471,12 +473,13 @@ func (s *Server) state() stateView {
 // before it is done well enough, exactly as in the reading course.
 func (s *Server) mathsState(st progress.State, out *stateView) {
 	out.Maths = []episodeView{}
+	rules := st.Settings.Rules(progress.WorldCalcul)
 	unlocked := true
 	for _, ep := range s.cur.Maths {
 		stat := st.Episodes[ep.ID]
 		v := episodeView{
 			ID: ep.ID, Route: ep.Route, Title: ep.Title, Region: ep.Region, Level: ep.Level,
-			Unlocked: unlocked || stat.Completions > 0 || st.Settings.FreePlay,
+			Unlocked: unlocked || stat.Completions > 0 || rules.FreePlay,
 			Stars:    stat.BestStars, Done: stat.Completions,
 			Reward: ep.RewardPokemon, Legendary: ep.Legendary,
 		}
@@ -488,7 +491,7 @@ func (s *Server) mathsState(st progress.State, out *stateView) {
 		if unlocked && out.MathsNext == "" && stat.Completions == 0 {
 			out.MathsNext = ep.ID
 		}
-		unlocked = unlocked && stat.Completions > 0 && stat.BestStars >= st.Settings.MinStarsFor(ep.ID)
+		unlocked = unlocked && stat.Completions > 0 && stat.BestStars >= st.Settings.MinStarsIn(progress.WorldCalcul, ep.ID)
 	}
 	if out.MathsNext == "" && len(s.cur.Maths) > 0 {
 		// Everything done: the least recently played route comes back.
@@ -524,7 +527,7 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if evID, ok := isExam(id); ok {
-		if s.lessonsOver(w) {
+		if s.lessonsOver(w, progress.WorldLecture) {
 			return
 		}
 		ev, known := s.cur.Event(evID)
@@ -556,7 +559,7 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "épisode inconnu", http.StatusNotFound)
 		return
 	}
-	if s.lessonsOver(w) {
+	if s.lessonsOver(w, ep.World()) {
 		return
 	}
 	// A closed door plays its entry exam.
@@ -660,7 +663,11 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.store.AddTimes(times)
-	s.store.LogSession(req.ElapsedMS, now)
+	world := progress.WorldLecture
+	if ep != nil {
+		world = ep.World()
+	}
+	s.store.LogSession(req.ElapsedMS, world, now)
 
 	right := 0
 	for _, it := range req.Items {
@@ -738,7 +745,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 	}
 	res.QuestsDone = append(res.QuestsDone, s.progress("words", words)...)
 	if req.Completed && (ep != nil || isExamID) {
-		s.store.AddLesson(now, s.questsFor)
+		s.store.AddLesson(world, now, s.questsFor)
 		res.QuestsDone = append(res.QuestsDone, s.progress(lessonQuest, 1)...)
 	}
 	if req.Tera {
@@ -899,6 +906,9 @@ type dailyView struct {
 	Done        int  `json:"done"`
 	LessonsOver bool `json:"lessons_over"`
 	Over        bool `json:"over"`
+	// Each world closes on its own lessons (README « Deux mondes, deux réglages »).
+	LectureOver bool `json:"lecture_over"`
+	CalculOver  bool `json:"calcul_over"`
 }
 
 // dayOver refuses with 403 once every mission of the day is done under the
@@ -911,9 +921,10 @@ func (s *Server) dayOver(w http.ResponseWriter) bool {
 	return true
 }
 
-// lessonsOver refuses a route or an exam once today's lessons are done.
-func (s *Server) lessonsOver(w http.ResponseWriter) bool {
-	if !s.store.Snapshot().LessonsOver(time.Now()) {
+// lessonsOver refuses a route or an exam once today's lessons of its world
+// are done.
+func (s *Server) lessonsOver(w http.ResponseWriter, world string) bool {
+	if !s.store.Snapshot().LessonsOverIn(world, time.Now()) {
 		return false
 	}
 	http.Error(w, "les leçons du jour sont faites : termine tes missions", http.StatusForbidden)

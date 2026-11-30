@@ -99,3 +99,94 @@ func TestCalculAdventureIsItsOwnCourse(t *testing.T) {
 		t.Errorf("no usual time for counting: %v", store.Snapshot().Speed)
 	}
 }
+
+// The parent sets each world apart: calcul's own rules, its lessons of the
+// day, and statistics that add up to the day's.
+func TestAdminSeesAndSetsEachWorld(t *testing.T) {
+	cur, err := curriculum.Load(filepath.Join("../..", "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := progress.Open(filepath.Join(t.TempDir(), "p.json"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store.ChoosePartner(4, 0)
+	srv := New(cur, store, filepath.Join("../..", "web"), "/")
+	srv.store = store // what play() and adminPlay() bind for a request
+	call := func(h func(http.ResponseWriter, *http.Request), body string, dst any) int {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		h(rec, httptest.NewRequest(http.MethodPost, "/", bytes.NewReader([]byte(body))))
+		if dst != nil {
+			if err := json.Unmarshal(rec.Body.Bytes(), dst); err != nil {
+				t.Fatalf("%v: %s", err, rec.Body)
+			}
+		}
+		return rec.Code
+	}
+
+	if code := call(srv.handleAdminSettings, `{"world":"calcul","min_stars":2,"free_play":true,"battle_lives":-1}`, nil); code != http.StatusOK {
+		t.Fatalf("calcul rules: %d", code)
+	}
+	if code := call(srv.handleAdminSettings, `{"min_stars":4,"battle_lives":3,"daily_limit":true,"daily_lessons":1,"daily_missions":1,"calcul_lessons":1}`, nil); code != http.StatusOK {
+		t.Fatalf("reading rules: %d", code)
+	}
+	now := time.Now()
+	store.LogSession(120000, progress.WorldLecture, now)
+	store.LogSession(60000, progress.WorldCalcul, now)
+	store.LogAnswer("mot:Otaria", true, 2000, now)
+	store.LogAnswer("add:3+2", true, 4000, now)
+	store.LogAnswer("add:3+2", false, 0, now)
+	store.Answer("add:3+2", false, now)
+
+	var sum adminSummary
+	call(srv.handleAdminSummary, ``, &sum)
+	if r := sum.Rules[progress.WorldCalcul]; r.MinStars != 2 || !r.FreePlay || r.BattleLives != -1 {
+		t.Errorf("calcul rules %+v", r)
+	}
+	if r := sum.Rules[progress.WorldLecture]; r.MinStars != 4 || r.FreePlay || r.BattleLives != 3 {
+		t.Errorf("reading rules %+v", r)
+	}
+	if sum.DailyGoals[progress.WorldLecture] != 1 || sum.DailyGoals[progress.WorldCalcul] != 1 {
+		t.Errorf("daily goals %v", sum.DailyGoals)
+	}
+	day := sum.Days[len(sum.Days)-1]
+	lec, cal := day.Worlds[progress.WorldLecture], day.Worlds[progress.WorldCalcul]
+	if lec.PlayMin+cal.PlayMin != day.PlayMin || lec.Sessions+cal.Sessions != day.Sessions || lec.Answers+cal.Answers != day.Answers {
+		t.Errorf("the worlds do not add up to the day: %+v + %+v vs %+v", lec, cal, day)
+	}
+	if cal.PlayMin != 1 || cal.Answers != 2 || cal.Right != 1 || cal.AvgMS != 4000 || lec.Answers != 1 || lec.AvgMS != 2000 {
+		t.Errorf("lecture %+v, calcul %+v", lec, cal)
+	}
+	if day.Kinds["add"].World != progress.WorldCalcul || day.Kinds["mot"].World != progress.WorldLecture {
+		t.Errorf("kinds %+v", day.Kinds)
+	}
+	worlds := map[string]string{}
+	for _, it := range sum.Items {
+		worlds[it.ID] = it.World
+	}
+	if worlds["add:3+2"] != progress.WorldCalcul {
+		t.Errorf("items %v", worlds)
+	}
+	for _, e := range sum.Episodes {
+		if want := map[bool]string{true: progress.WorldCalcul, false: progress.WorldLecture}[e.Subject != ""]; e.World != want {
+			t.Fatalf("%s is in %q", e.ID, e.World)
+		}
+	}
+
+	// In the game: calcul is in free play, reading is not; a calcul fight
+	// has unlimited hearts; and each world closes on its own lesson.
+	st := srv.state()
+	if !st.Maths[len(st.Maths)-1].Unlocked || st.Episodes[1].Unlocked {
+		t.Error("free play is calcul's alone")
+	}
+	if got := cur.BuildMathSession(&cur.Maths[0], store.Snapshot(), now).Lives; got != -1 {
+		t.Errorf("calcul fight with %d hearts", got)
+	}
+	store.AddLesson(progress.WorldCalcul, now, nil)
+	st = srv.state()
+	if st.Daily == nil || !st.Daily.CalculOver || st.Daily.LectureOver || st.Daily.LessonsOver || st.Daily.Goal != 2 || st.Daily.Done != 1 {
+		t.Errorf("daily %+v", st.Daily)
+	}
+}

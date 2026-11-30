@@ -567,6 +567,31 @@ aujourd'hui. Une mission impossible ce jour-là (plus de Poké Balls pour
 « Attrape deux Pokémon ») garde la journée ouverte : les routes, elles, restent
 fermées. Indépendant du mode libre.
 
+### Deux mondes, deux réglages
+
+L'espace parent suit les deux aventures ensemble ou une à la fois : le
+sélecteur **Tout · 📖 Lecture · 🔢 Calcul**, en haut du Tableau de bord, des
+Statistiques, du Parcours et des Révisions (retenu sur l'appareil).
+
+- **Statistiques par monde** : temps de jeu, séances, réponses, réussite et
+  temps de réponse de chaque monde ; les deux s'additionnent pour donner
+  « Tout ». Le temps passé à la Tour, aux mini-jeux, aux examens et contre les
+  Dresseurs compte pour la lecture. Tout ce qui a été joué **avant** ce partage
+  est compté en lecture : la sauvegarde ne disait pas encore où le temps allait.
+- **Règles par monde** (Règles du jeu) : étoiles pour débloquer la route
+  suivante, mode libre et vies en combat se règlent à part. Tant qu'on n'y a pas
+  touché, le calcul suit les règles de la lecture ; le premier réglage changé
+  lui donne les siennes (`settings.calcul` dans la sauvegarde).
+- **Leçons du jour par monde**, sous la limite du jour : tant de leçons de
+  lecture, tant de calcul, cinq au plus à elles deux (la mission des leçons a
+  une phrase par nombre). Chaque monde ferme ses routes quand **ses** leçons
+  sont faites, et la mission des leçons veut les deux — une troisième leçon de
+  lecture ne remplace pas celle de calcul. À **0 leçon de calcul** (le réglage
+  d'origine), le calcul n'est pas un objectif : il reste ouvert jusqu'à la fin
+  de la journée, sans compter.
+- La police de lecture, la Tour, les mini-jeux et les examens n'existent que
+  côté lecture : ils n'ont pas de réglage calcul.
+
 ### Se connecter avec Google
 
 L'administration et le studio voix ne s'ouvrent **qu'aux adresses de

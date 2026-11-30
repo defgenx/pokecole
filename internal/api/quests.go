@@ -124,13 +124,13 @@ func (s *Server) questViews() []questView {
 	var out []questView
 	// The daily limit's lessons come first: the parent's objective of the day.
 	if st.Settings.DailyLimit {
-		goal := st.Settings.DailyGoal()
+		goal, done := st.Settings.DailyTotal(), st.LessonsDone(time.Now())
 		text := curriculum.LessonQuestPhrases[min(goal, len(curriculum.LessonQuestPhrases))-1]
 		out = append(out, questView{
 			ID: lessonQuest, Text: text, Audio: speech.URL(text, speech.StyleNormal),
 			// Done also without the claim: lessons counted before the limit was on.
-			Goal: goal, Progress: min(goal, st.LessonsToday(time.Now())),
-			Done: claimed[lessonQuest] || st.LessonsToday(time.Now()) >= goal, Reward: "balls",
+			Goal: goal, Progress: done,
+			Done: claimed[lessonQuest] || done >= goal, Reward: "balls",
 		})
 	}
 	for _, id := range st.ActiveQuests() {

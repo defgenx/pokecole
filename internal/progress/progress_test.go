@@ -387,10 +387,10 @@ func TestStatisticsLog(t *testing.T) {
 	s.LogAnswer("mot:Pikachu", true, 4000, now)
 	s.LogAnswer("mot:Pikachu", false, 9000, now)
 	s.LogAnswer("syl:ma", true, 100, now) // a stray tap: counted, not timed
-	s.LogSession(2*3600000, now)
+	s.LogSession(2*3600000, WorldLecture, now)
 	old := now.AddDate(0, 0, -(DaysKept + 5))
-	s.LogSession(60000, old)
-	s.LogSession(60000, now) // prunes the old day
+	s.LogSession(60000, WorldLecture, old)
+	s.LogSession(60000, WorldCalcul, now) // prunes the old day
 	st := s.Snapshot()
 	d := st.Days["2026-11-25"]
 	if k := d.Kinds["mot"]; k.N != 3 || k.Right != 2 || k.Timed != 2 || k.MS != 6000 {

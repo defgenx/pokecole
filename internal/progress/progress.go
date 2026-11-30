@@ -80,6 +80,58 @@ type Settings struct {
 	// DailyMissions is the day's number of objectives under the limit, the
 	// lessons included (1–6, 0 = DefaultDailyMissions).
 	DailyMissions int `json:"daily_missions,omitempty"`
+
+	// Calcul is the calcul adventure's own policy; nil, the rules above apply
+	// to it too. README « Deux mondes, deux réglages ».
+	Calcul *WorldRules `json:"calcul,omitempty"`
+	// CalculLessons is the day's calcul lessons under the limit, next to the
+	// DailyLessons of reading. 0: calcul is no objective and never closes
+	// before the day does.
+	CalculLessons int `json:"calcul_lessons,omitempty"`
+}
+
+// The two adventures a rule or a statistic belongs to.
+const (
+	WorldLecture = "lecture"
+	WorldCalcul  = "calcul"
+)
+
+// WorldRules is one adventure's progression policy: Settings' MinStars,
+// FreePlay and BattleLives, with the same meanings.
+type WorldRules struct {
+	MinStars    int  `json:"min_stars"`
+	FreePlay    bool `json:"free_play"`
+	BattleLives int  `json:"battle_lives,omitempty"`
+}
+
+// Rules is the policy in force in a world.
+func (st Settings) Rules(world string) WorldRules {
+	if world == WorldCalcul && st.Calcul != nil {
+		r := *st.Calcul
+		if r.BattleLives == 0 {
+			r.BattleLives = st.BattleLives
+		}
+		return r
+	}
+	return WorldRules{MinStars: st.MinStars, FreePlay: st.FreePlay, BattleLives: st.BattleLives}
+}
+
+// MaxDailyLessons caps the day's lessons, both worlds together: the lessons
+// mission has one voice line per count.
+const MaxDailyLessons = 5
+
+// DailyGoalIn is a world's lessons in the day's objective. Reading comes
+// first: calcul gets what is left under MaxDailyLessons.
+func (st Settings) DailyGoalIn(world string) int {
+	if world == WorldCalcul {
+		return max(0, min(st.CalculLessons, MaxDailyLessons-st.DailyGoal()))
+	}
+	return st.DailyGoal()
+}
+
+// DailyTotal is the lessons mission's goal: both worlds' lessons.
+func (st Settings) DailyTotal() int {
+	return st.DailyGoalIn(WorldLecture) + st.DailyGoalIn(WorldCalcul)
 }
 
 // gamesVersion: 1 = memory and paires in boards, 2 = a slower La chasse.
@@ -141,10 +193,40 @@ func (st State) LessonsToday(now time.Time) int {
 	return st.Today.Lessons
 }
 
+// LessonsTodayIn counts today's lessons of one world.
+func (st State) LessonsTodayIn(world string, now time.Time) int {
+	if st.Today.Day != now.Format("2006-01-02") {
+		return 0
+	}
+	if world == WorldCalcul {
+		return st.Today.Calcul
+	}
+	return st.Today.Lessons - st.Today.Calcul
+}
+
+// LessonsOverIn reports that the daily limit is on and a world's lessons are
+// done: no more of its routes today. A world with no lessons in the objective
+// (calcul at 0) stays open until the day is over.
+func (st State) LessonsOverIn(world string, now time.Time) bool {
+	goal := st.Settings.DailyGoalIn(world)
+	return st.Settings.DailyLimit && goal > 0 && st.LessonsTodayIn(world, now) >= goal
+}
+
+// LessonsDone is what the lessons mission shows: each world's lessons, up to
+// its own goal — a third reading lesson does not stand in for a calcul one.
+func (st State) LessonsDone(now time.Time) int {
+	n := 0
+	for _, w := range []string{WorldLecture, WorldCalcul} {
+		n += min(st.Settings.DailyGoalIn(w), st.LessonsTodayIn(w, now))
+	}
+	return n
+}
+
 // LessonsOver reports that the daily limit is on and today's lessons are
-// done: no more routes or exams today (the other missions stay open).
+// done in both worlds: the lessons mission is complete (the other missions
+// stay open).
 func (st State) LessonsOver(now time.Time) bool {
-	return st.Settings.DailyLimit && st.LessonsToday(now) >= st.Settings.DailyGoal()
+	return st.Settings.DailyLimit && st.LessonsDone(now) >= st.Settings.DailyTotal()
 }
 
 // DayOver reports that the lessons AND every other mission of the day are
@@ -177,9 +259,13 @@ type SpeedStat struct {
 
 // DayStat is one day of play for the admin's statistics (README « Statistiques »).
 type DayStat struct {
-	PlayMS   int                 `json:"play_ms,omitempty"` // in sessions and mini-games
-	Sessions int                 `json:"sessions,omitempty"`
-	Kinds    map[string]KindStat `json:"kinds,omitempty"` // son, syl, mot, phrase…
+	PlayMS   int `json:"play_ms,omitempty"` // in sessions and mini-games
+	Sessions int `json:"sessions,omitempty"`
+	// CalculMS and CalculSessions are the part of the two above spent in the
+	// calcul adventure; the rest is reading.
+	CalculMS       int                 `json:"calcul_ms,omitempty"`
+	CalculSessions int                 `json:"calcul_sessions,omitempty"`
+	Kinds          map[string]KindStat `json:"kinds,omitempty"` // son, syl, mot, phrase…
 }
 
 // KindStat counts one kind of question over a day.
@@ -218,13 +304,16 @@ func threeToFive(n int) int { return fromThreeStars[max(0, min(3, n))] }
 // DefaultBattleLives is the battle heart count on a fresh (or pre-lives) save.
 const DefaultBattleLives = 3
 
-// MinStarsFor is the threshold in force for one episode: its own override if
-// set, the global policy otherwise.
-func (s Settings) MinStarsFor(id string) int {
+// MinStarsFor is the threshold in force for one reading episode: its own
+// override if set, the global policy otherwise.
+func (s Settings) MinStarsFor(id string) int { return s.MinStarsIn(WorldLecture, id) }
+
+// MinStarsIn is MinStarsFor for an episode of the given world.
+func (s Settings) MinStarsIn(world, id string) int {
 	if v, ok := s.EpisodeStars[id]; ok {
 		return v
 	}
-	return s.MinStars
+	return s.Rules(world).MinStars
 }
 
 // State is the whole savegame.
@@ -315,6 +404,7 @@ type Today struct {
 	Claimed  []string       `json:"claimed,omitempty"`  // missions already rewarded
 	Event    string         `json:"event,omitempty"`    // exam a parent called up for today
 	Lessons  int            `json:"lessons,omitempty"`  // routes and exams finished today
+	Calcul   int            `json:"calcul,omitempty"`   // those of Lessons that were calcul routes
 }
 
 // ExamRecord is the history of one surprise exam: what the parent reads in
@@ -802,12 +892,17 @@ func (s *Store) LogAnswer(id string, correct bool, ms int, now time.Time) {
 // LogSession counts one session or mini-game and its time in today's
 // statistics (an hour at most: a tablet left on is not play), and drops
 // days older than DaysKept.
-func (s *Store) LogSession(playMS int, now time.Time) {
+func (s *Store) LogSession(playMS int, world string, now time.Time) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	d := s.dayStat(now)
+	ms := max(0, min(playMS, 3600000))
 	d.Sessions++
-	d.PlayMS += max(0, min(playMS, 3600000))
+	d.PlayMS += ms
+	if world == WorldCalcul {
+		d.CalculSessions++
+		d.CalculMS += ms
+	}
 	s.state.Days[now.Format("2006-01-02")] = d
 	oldest := now.AddDate(0, 0, -DaysKept).Format("2006-01-02")
 	for day := range s.state.Days {
@@ -1056,12 +1151,25 @@ func (s *Store) dayLocked(now time.Time, quests func(day string, st State) []str
 	}
 }
 
-// AddLesson counts one finished lesson today (the daily limit's counter).
-func (s *Store) AddLesson(now time.Time, quests func(day string, st State) []string) {
+// AddLesson counts one finished lesson of a world today (the daily limit's
+// counters).
+func (s *Store) AddLesson(world string, now time.Time, quests func(day string, st State) []string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
 	s.state.Today.Lessons++
+	if world == WorldCalcul {
+		s.state.Today.Calcul++
+	}
+}
+
+// SetCalculLessons sets the day's calcul lessons under the limit (0–5).
+func (s *Store) SetCalculLessons(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if n >= 0 && n <= MaxDailyLessons {
+		s.state.Settings.CalculLessons = n
+	}
 }
 
 // SetDailyLimit turns the daily limit on or off, with its number of lessons
@@ -1197,13 +1305,25 @@ func contains(xs []int, x int) bool {
 // UpdateSettings replaces the global progression policy. The per-episode
 // overrides are managed by SetEpisodeStars and survive this call.
 func (s *Store) UpdateSettings(minStars int, freePlay bool, battleLives int) {
+	s.UpdateRules(WorldLecture, minStars, freePlay, battleLives)
+}
+
+// UpdateRules replaces one world's progression policy. Setting calcul's
+// gives it rules of its own from then on.
+func (s *Store) UpdateRules(world string, minStars int, freePlay bool, battleLives int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.state.Settings.MinStars = max(0, min(MaxStars, minStars))
-	s.state.Settings.FreePlay = freePlay
+	r := s.state.Settings.Rules(world)
+	r.MinStars = max(0, min(MaxStars, minStars))
+	r.FreePlay = freePlay
 	if battleLives == -1 || (battleLives >= 2 && battleLives <= 5) {
-		s.state.Settings.BattleLives = battleLives
+		r.BattleLives = battleLives
 	}
+	if world == WorldCalcul {
+		s.state.Settings.Calcul = &r
+		return
+	}
+	s.state.Settings.MinStars, s.state.Settings.FreePlay, s.state.Settings.BattleLives = r.MinStars, r.FreePlay, r.BattleLives
 }
 
 // ResetRecords wipes one mini-game's best score, or all of them ("").

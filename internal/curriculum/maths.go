@@ -134,6 +134,28 @@ type question struct {
 	tiles []int
 }
 
+// mathItemKinds are the review-key prefixes of the calcul questions.
+var mathItemKinds = map[string]bool{
+	"cpt": true, "nb": true, "cmp": true, "suite": true, "diz": true, "add": true, "sub": true,
+	"cpl": true, "dbl": true, "moit": true, "mul": true, "div": true, "pb": true,
+}
+
+// WorldOfKind says which adventure a kind of question ("mot", "add") is from.
+func WorldOfKind(kind string) string {
+	if mathItemKinds[kind] {
+		return progress.WorldCalcul
+	}
+	return progress.WorldLecture
+}
+
+// World is the adventure an episode belongs to.
+func (e Episode) World() string {
+	if e.Subject == SubjectMaths {
+		return progress.WorldCalcul
+	}
+	return progress.WorldLecture
+}
+
 // loadMaths reads data/maths/*.json. A missing folder is a game without the
 // calcul adventure, not an error.
 func (c *Curriculum) loadMaths(dir string) error {
@@ -740,7 +762,7 @@ func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.T
 		Title:         ep.Title,
 		RewardPokemon: ep.RewardPokemon,
 		Legendary:     ep.Legendary,
-		Lives:         st.Settings.BattleLives,
+		Lives:         st.Settings.Rules(progress.WorldCalcul).BattleLives,
 		UI:            UIAudio(),
 	}
 	if ep.Story != "" {

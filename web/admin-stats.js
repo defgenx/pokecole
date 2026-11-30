@@ -34,7 +34,19 @@ function totals(days) {
   return t;
 }
 
-const lastDays = (n) => (state.sum.days || []).slice(-n);
+// allDays: the day log as the world filter sees it — both adventures, or
+// one (its own play time, answers and kinds of question).
+function allDays() {
+  const days = state.sum.days || [];
+  if (state.world === 'all') return days;
+  return days.map((d) => ({
+    day: d.day,
+    ...((d.worlds || {})[state.world] || { play_min: 0, sessions: 0, answers: 0, right: 0, avg_ms: 0, timed: 0 }),
+    kinds: Object.fromEntries(Object.entries(d.kinds || {}).filter(([, k]) => inWorld(k))),
+  }));
+}
+const lastDays = (n) => allDays().slice(-n);
+const worldLabel = () => ({ all: 'les deux mondes', lecture: 'la lecture', calcul: 'le calcul' })[state.world];
 
 /* ------------------------------------------------------------ the kit --- */
 
@@ -266,7 +278,7 @@ function heatmap(days) {
 /* --------------------------------------------------- what to work on --- */
 
 function weakest(n) {
-  return (state.sum.items || []).filter((it) => it.seen > 0 && it.box <= 1)
+  return (state.sum.items || []).filter((it) => inWorld(it) && it.seen > 0 && it.box <= 1)
     .sort((a, b) => a.box - b.box || (a.correct / a.seen) - (b.correct / b.seen)).slice(0, n);
 }
 
@@ -278,11 +290,13 @@ const itemKind = (id) => KIND_NAMES[id.split(':')[0]] || '';
 function dashboardTab(list) {
   const s = state.sum;
   const week = totals(lastDays(7));
-  const prev = totals((s.days || []).slice(-14, -7));
+  const prev = totals(allDays().slice(-14, -7));
   const today = lastDays(1)[0] || { play_min: 0, sessions: 0, answers: 0, right: 0 };
-  const done = s.episodes.filter((e) => e.completions > 0).length;
+  const eps = episodes();
+  const done = eps.filter((e) => e.completions > 0).length;
   const caught = s.pokedex.filter((p) => p.caught).length;
-  const next = s.episodes.find((e) => e.unlocked && e.completions === 0);
+  // The next stop of each adventure shown: they advance side by side.
+  const nexts = ['lecture', 'calcul'].map((w) => eps.find((e) => e.world === w && e.unlocked && e.completions === 0)).filter(Boolean);
 
   list.append(el('div', { class: 'kpis' },
     kpi('Aujourd\'hui', fmtMin(today.play_min), today.sessions ? `${today.sessions} séance${today.sessions > 1 ? 's' : ''} · ${fmtPct(today.right, today.answers)} de réussite` : 'pas encore joué'),
@@ -291,7 +305,7 @@ function dashboardTab(list) {
       week.answers && prev.answers ? change((week.right / week.answers) * 100, (prev.right / prev.answers) * 100, { points: true }) : null),
     kpi('Temps de réponse (7 j)', fmtS(week.avg), 'par bonne réponse', change(week.avg, prev.avg, { lowerIsBetter: true })),
     kpi('Série', `🔥 ${s.streak} jour${s.streak > 1 ? 's' : ''}`, `dernier jour : ${s.last_day || '—'}`),
-    kpi('Parcours', `${done} / ${s.episodes.length}`, next ? `prochaine : ${next.title}` : 'tout est fait !'),
+    kpi('Parcours', `${done} / ${eps.length}`, nexts.length ? nexts.map((e) => `${e.world === 'calcul' ? '🔢' : '📖'} ${e.title}`).join(' · ') : 'tout est fait !'),
     kpi('Pokédex', `${caught} / ${s.pokedex.length}`, `⭐ ${s.stars} étoiles`),
   ));
 
@@ -314,7 +328,7 @@ function dashboardTab(list) {
 
   // What to work on: the most fragile items and the slowest ones.
   const weak = weakest(6);
-  const slow = (s.slowest || []).slice(0, 6);
+  const slow = (s.slowest || []).filter(inWorld).slice(0, 6);
   grid.append(card('Ce qui coince', 'à faire relire, à voix haute, à côté de lui',
     weak.length || slow.length ? el('div', { class: 'two-cols' },
       el('div', {}, el('h4', {}, '🧠 Les plus fragiles'), weak.length ? el('ul', { class: 'plain' },
@@ -325,7 +339,7 @@ function dashboardTab(list) {
 
   // Where he is: each region's progress.
   const regions = [];
-  s.episodes.forEach((e) => {
+  eps.forEach((e) => {
     let r = regions[regions.length - 1];
     if (!r || r.name !== e.region) regions.push(r = { name: e.region, done: 0, n: 0 });
     r.n++;
@@ -337,13 +351,15 @@ function dashboardTab(list) {
       tipOf: (row) => `<b>${row.r.name}</b><br>${row.r.done} route${row.r.done > 1 ? 's' : ''} sur ${row.r.n}`,
     })));
 
-  grid.append(card('Activité', '60 derniers jours', (s.days || []).length ? heatmap(s.days) : empty()));
+  grid.append(card('Activité', `60 derniers jours — ${worldLabel()}`, allDays().length ? heatmap(allDays()) : empty()));
 
   const st = s.settings || {};
   if (st.daily_limit) {
     const lessons = (s.today && s.today.lessons) || 0;
     const limit = card('Limite du jour', 'réglée dans Règles du jeu',
-      el('p', {}, `${lessons} leçon(s) faite(s) aujourd'hui sur ${st.daily_lessons || 2}, ${st.daily_missions || 3} objectifs en tout.`));
+      el('p', {}, `Aujourd'hui : ${lessons - ((s.today && s.today.calcul) || 0)} leçon(s) de lecture sur ${s.daily_goals.lecture}` +
+        (s.daily_goals.calcul ? `, ${(s.today && s.today.calcul) || 0} de calcul sur ${s.daily_goals.calcul}` : '') +
+        ` — ${st.daily_missions || 3} objectifs en tout.`));
     grid.append(limit);
   }
   list.append(grid);
@@ -415,8 +431,8 @@ function statsTab(list) {
       }))) : empty(),
     [['Type', 'Réponses', 'Justes', 'Temps moyen'], ...kindRows.map((r) => [r.label, r.answers, r.right, r.timed ? fmtS(r.ms / r.timed) : '—'])]));
 
-  const slow = s.slowest || [];
-  grid.append(card('Les plus lents à lire', 'temps habituel, sur au moins deux réponses',
+  const slow = (s.slowest || []).filter(inWorld);
+  grid.append(card(state.world === 'calcul' ? 'Les plus lents à calculer' : state.world === 'all' ? 'Les plus lents' : 'Les plus lents à lire', 'temps habituel, sur au moins deux réponses',
     hbars(slow.map((it) => ({ label: `${it.text}`, v: it.avg_ms, it })), {
       fmt: (v) => fmtS(v),
       tipOf: (r) => `<b>${r.it.text}</b> (${(KIND_NAMES[r.it.kind] || '').toLowerCase()})<br>${fmtS(r.v)} · ${r.it.correct}/${r.it.seen} justes`,
@@ -424,7 +440,7 @@ function statsTab(list) {
     [['Élément', 'Temps', 'Justes / vus'], ...slow.map((it) => [it.text, fmtS(it.avg_ms), `${it.correct}/${it.seen}`])]));
 
   // The parent's one-minute check, if any.
-  const runs = s.fluency || [];
+  const runs = state.world === 'calcul' ? [] : s.fluency || [];
   if (runs.length) {
     grid.append(card('Lecture à voix haute', 'mots bien lus par minute, test après test',
       lineChart(runs.map((r) => ({ label: new Date(r.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), v: r.wcpm, r })), {
@@ -434,7 +450,7 @@ function statsTab(list) {
       [['Date', 'Mots/min'], ...runs.map((r) => [fmtDate(r.at), r.wcpm])]));
   }
 
-  const exams = (s.exams || []).filter((x) => x.record && x.record.attempts);
+  const exams = state.world === 'calcul' ? [] : (s.exams || []).filter((x) => x.record && x.record.attempts);
   if (exams.length) {
     grid.append(card('Examens', 'meilleur score, et le seuil à atteindre',
       hbars(exams.map((x) => ({ label: x.title, v: x.record.best, x })), {
@@ -443,6 +459,6 @@ function statsTab(list) {
       })));
   }
 
-  grid.append(card('Activité', '60 derniers jours', (s.days || []).length ? heatmap(s.days) : empty(), null, true));
+  grid.append(card('Activité', `60 derniers jours — ${worldLabel()}`, allDays().length ? heatmap(allDays()) : empty(), null, true));
   list.append(grid);
 }

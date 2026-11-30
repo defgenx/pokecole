@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 	"github.com/adelvecchio/pokecole/internal/speech"
 )
 
@@ -187,7 +188,7 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request) {
 			s.store.LogAnswer(it.ID, it.Correct, 0, now)
 		}
 	}
-	s.store.LogSession(req.ElapsedMS, now)
+	s.store.LogSession(req.ElapsedMS, progress.WorldLecture, now)
 	beaten := s.store.Record(req.Game, req.Score, req.Lower)
 	balls := 0
 	if beaten {
