@@ -28,8 +28,9 @@
   ],
   "problems": [
     {
-      "text": "Une araignée a huit pattes. Combien de pattes ont trois araignées ?",
-      "answer": 24
+      "text": "Octillery la pieuvre a huit bras. Combien de bras ont trois Octillery ?",
+      "answer": 24,
+      "pokemon": 224
     },
     {
       "text": "Métang range neuf boulons par boîte. Combien de boulons y a-t-il dans six boîtes ?",
@@ -37,7 +38,7 @@
       "pokemon": 375
     },
     {
-      "text": "Chaque équipe a huit joueurs. Il y a sept équipes. Combien de joueurs y a-t-il ?",
+      "text": "Chaque arène a huit Dresseurs. Il y a sept arènes. Combien de Dresseurs y a-t-il ?",
       "answer": 56
     }
   ],

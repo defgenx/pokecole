@@ -47,7 +47,7 @@
   ],
   "problems": [
     {
-      "text": "On partage cent bonbons entre douze enfants, pareil pour chacun. Combien de bonbons reste-t-il ?",
+      "text": "On partage cent baies entre douze Pokémon, pareil pour chacun. Combien de baies reste-t-il ?",
       "answer": 4
     },
     {
@@ -56,7 +56,7 @@
       "pokemon": 323
     },
     {
-      "text": "Un livre a deux cents pages. On lit vingt-cinq pages par jour. En combien de jours est-il fini ?",
+      "text": "Le Pokédex a deux cents pages. Sacha lit vingt-cinq pages par jour. En combien de jours l'a-t-il fini ?",
       "answer": 8
     }
   ],

@@ -36,8 +36,9 @@
   ],
   "problems": [
     {
-      "text": "Un sac pèse dix kilos. Combien pèsent vingt-cinq sacs ?",
-      "answer": 250
+      "text": "Ronflex mange dix kilos de baies par jour. Combien de kilos mange-t-il en vingt-cinq jours ?",
+      "answer": 250,
+      "pokemon": 143
     },
     {
       "text": "Milobellus a cent écailles sur chaque côté. Combien d'écailles sur deux côtés ?",
@@ -45,7 +46,7 @@
       "pokemon": 350
     },
     {
-      "text": "Un carnet a trente pages. Combien de pages ont quatre carnets ?",
+      "text": "Un Pokédex a trente pages. Combien de pages ont quatre Pokédex ?",
       "answer": 120
     }
   ],

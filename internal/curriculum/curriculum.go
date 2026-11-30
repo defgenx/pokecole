@@ -599,6 +599,7 @@ func (c *Curriculum) Validate() []error {
 	errs = append(errs, c.validateGames()...)
 	errs = append(errs, c.validateMaths()...)
 	errs = append(errs, c.validateStones()...)
+	errs = append(errs, c.validateTheme()...)
 	seen := map[int]bool{}
 	for _, p := range c.Arcade {
 		switch _, inCourse := c.Pokemon[p.ID]; {

@@ -63,12 +63,12 @@
   ],
   "sentences": [
     {
-      "text": "Le papillon vole sur la montagne.",
-      "emoji": "🦋"
+      "text": "Roucool vole sur la montagne.",
+      "pokemon": 16
     },
     {
-      "text": "La fille regarde le papillon.",
-      "emoji": "👧"
+      "text": "Sacha regarde le papillon.",
+      "emoji": "🦋"
     },
     {
       "text": "Chenipan évite la torgnole.",

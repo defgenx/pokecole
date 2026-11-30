@@ -40,7 +40,7 @@
   ],
   "problems": [
     {
-      "text": "Un pain coûte deux euros. Combien coûtent sept pains ?",
+      "text": "Une baie coûte deux euros. Combien coûtent sept baies ?",
       "answer": 14
     },
     {
@@ -49,8 +49,9 @@
       "pokemon": 443
     },
     {
-      "text": "Une bouteille contient un litre et demi. Combien de litres dans quatre bouteilles ?",
-      "answer": 6
+      "text": "Carapuce boit un litre et demi d'eau par jour. Combien de litres boit-il en quatre jours ?",
+      "answer": 6,
+      "pokemon": 7
     }
   ],
   "reward_pokemon": 443,

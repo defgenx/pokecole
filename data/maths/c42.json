@@ -40,11 +40,12 @@
   ],
   "problems": [
     {
-      "text": "Un jouet coûte quarante euros. Il est soldé à cinquante pour cent. Combien d'euros coûte-t-il maintenant ?",
-      "answer": 20
+      "text": "Une peluche Pikachu coûte quarante euros. Elle est soldée à cinquante pour cent. Combien d'euros coûte-t-elle maintenant ?",
+      "answer": 20,
+      "pokemon": 25
     },
     {
-      "text": "Dans une école de trois cents élèves, dix pour cent sont malades. Combien d'élèves sont malades ?",
+      "text": "Dans une école de trois cents Dresseurs, dix pour cent ont un badge. Combien de Dresseurs ont un badge ?",
       "answer": 30
     },
     {

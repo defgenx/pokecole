@@ -72,8 +72,8 @@
       "pokemon": 4
     },
     {
-      "text": "La balle roule sur le sable.",
-      "icon": "ball"
+      "text": "Rattata roule sur la balle.",
+      "pokemon": 19
     }
   ],
   "reward_pokemon": 68,

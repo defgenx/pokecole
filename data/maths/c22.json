@@ -30,12 +30,13 @@
   ],
   "problems": [
     {
-      "text": "Une semaine a sept jours. Combien de jours y a-t-il dans quatre semaines ?",
+      "text": "Un Dresseur attrape sept Pokémon par semaine. Combien de Pokémon attrape-t-il en quatre semaines ?",
       "answer": 28
     },
     {
-      "text": "Une boîte contient six œufs. Combien d'œufs y a-t-il dans cinq boîtes ?",
-      "answer": 30
+      "text": "Noeunoeuf, ce sont six œufs ensemble. Combien d'œufs y a-t-il dans cinq Noeunoeuf ?",
+      "answer": 30,
+      "pokemon": 102
     },
     {
       "text": "Terhal a six aimants. Combien d'aimants ont sept Terhal ?",

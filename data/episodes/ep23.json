@@ -76,12 +76,12 @@
       "pokemon": 130
     },
     {
-      "text": "Le parapluie tombe.",
+      "text": "Le parapluie de Sacha tombe.",
       "emoji": "☂️"
     },
     {
-      "text": "Le buisson bouge.",
-      "emoji": "🌳"
+      "text": "Pikachu bouge le buisson.",
+      "pokemon": 25
     }
   ],
   "reward_pokemon": 130,

@@ -31,7 +31,7 @@
   ],
   "problems": [
     {
-      "text": "L'usine fabrique quatre cents jouets le matin et trois cents l'après-midi. Combien de jouets en tout ?",
+      "text": "L'usine fabrique quatre cents Poké Balls le matin et trois cents l'après-midi. Combien de Poké Balls en tout ?",
       "answer": 700
     },
     {
@@ -40,8 +40,9 @@
       "pokemon": 359
     },
     {
-      "text": "Dans le coffre, il y a deux cents pièces. On ajoute cinq cents pièces. Combien de pièces y a-t-il ?",
-      "answer": 700
+      "text": "Dans le coffre de Miaouss, il y a deux cents pièces. Il ajoute cinq cents pièces. Combien de pièces y a-t-il ?",
+      "answer": 700,
+      "pokemon": 52
     }
   ],
   "reward_pokemon": 359,

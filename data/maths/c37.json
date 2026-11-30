@@ -47,12 +47,13 @@
   ],
   "problems": [
     {
-      "text": "Un pays a soixante millions d'habitants. Son voisin en a quarante millions. Combien d'habitants en tout ?",
+      "text": "Une région compte soixante millions de Pokémon. Sa voisine en compte quarante millions. Combien de Pokémon en tout ?",
       "answer": 100000000
     },
     {
-      "text": "Il y a un milliard de grains de sable. Le vent en emporte deux cents millions. Combien de grains reste-t-il ?",
-      "answer": 800000000
+      "text": "Sabelette vit dans un désert d'un milliard de grains de sable. Le vent en emporte deux cents millions. Combien de grains reste-t-il ?",
+      "answer": 800000000,
+      "pokemon": 27
     },
     {
       "text": "Vibraninf bat des ailes trois millions de fois par jour. Combien de fois en deux jours ?",

@@ -48,7 +48,7 @@
   ],
   "problems": [
     {
-      "text": "Une boîte contient douze œufs. Combien d'œufs y a-t-il dans huit boîtes ?",
+      "text": "Une boîte contient douze Poké Balls. Combien de Poké Balls y a-t-il dans huit boîtes ?",
       "answer": 96
     },
     {
@@ -57,7 +57,7 @@
       "pokemon": 330
     },
     {
-      "text": "Un billet de train coûte quinze euros. Combien coûtent quatre billets ?",
+      "text": "Une Super Ball coûte quinze euros. Combien coûtent quatre Super Balls ?",
       "answer": 60
     }
   ],

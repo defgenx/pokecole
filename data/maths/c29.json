@@ -47,7 +47,7 @@
   ],
   "problems": [
     {
-      "text": "Une île a deux cent mille habitants. Sa voisine en a trois cent mille. Combien d'habitants en tout ?",
+      "text": "Une île abrite deux cent mille Pokémon. Sa voisine en abrite trois cent mille. Combien de Pokémon en tout ?",
       "answer": 500000
     },
     {
@@ -56,8 +56,9 @@
       "pokemon": 264
     },
     {
-      "text": "Le trésor vaut un million de pièces. On en a trouvé quatre cent mille. Combien de pièces manque-t-il ?",
-      "answer": 600000
+      "text": "Le trésor de Miaouss vaut un million de pièces. Il en a trouvé quatre cent mille. Combien de pièces manque-t-il ?",
+      "answer": 600000,
+      "pokemon": 52
     }
   ],
   "reward_pokemon": 264,

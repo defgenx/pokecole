@@ -43,12 +43,14 @@
       "pokemon": 387
     },
     {
-      "text": "Dans une classe de vingt élèves, les trois quarts savent nager. Combien d'élèves savent nager ?",
-      "answer": 15
+      "text": "Dans une classe de vingt Dresseurs, les trois quarts ont un Pikachu. Combien de Dresseurs ont un Pikachu ?",
+      "answer": 15,
+      "pokemon": 25
     },
     {
-      "text": "Un ruban mesure trente centimètres. On en coupe les deux cinquièmes. Combien de centimètres coupe-t-on ?",
-      "answer": 12
+      "text": "Onix creuse un tunnel de trente mètres. Il en a creusé les deux cinquièmes. Combien de mètres a-t-il creusés ?",
+      "answer": 12,
+      "pokemon": 95
     }
   ],
   "reward_pokemon": 387,

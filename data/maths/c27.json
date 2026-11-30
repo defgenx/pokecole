@@ -38,8 +38,9 @@
       "pokemon": 352
     },
     {
-      "text": "Un avion vole à cinq mille mètres. Il monte de deux mille mètres. À quelle hauteur est-il ?",
-      "answer": 7000
+      "text": "Dracolosse vole à cinq mille mètres. Il monte de deux mille mètres. À quelle hauteur est-il ?",
+      "answer": 7000,
+      "pokemon": 149
     },
     {
       "text": "Il faut mille pièces pour le trésor. Miaouss en a six cents. Combien de pièces manque-t-il ?",

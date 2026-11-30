@@ -41,8 +41,9 @@
       "answer": 7
     },
     {
-      "text": "Un ruban de quarante-huit centimètres est coupé en six morceaux égaux. Combien mesure un morceau ?",
-      "answer": 8
+      "text": "Un ruban de quarante-huit centimètres est coupé en six morceaux égaux, un pour chaque Évoli. Combien mesure un morceau ?",
+      "answer": 8,
+      "pokemon": 133
     }
   ],
   "reward_pokemon": 361,

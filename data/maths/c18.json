@@ -35,8 +35,9 @@
   ],
   "problems": [
     {
-      "text": "Une voiture a quatre roues. Combien de roues ont cinq voitures ?",
-      "answer": 20
+      "text": "Rattata a quatre pattes. Combien de pattes ont cinq Rattata ?",
+      "answer": 20,
+      "pokemon": 19
     },
     {
       "text": "Cacnea a soixante épines. Il en perd la moitié. Combien d'épines lui reste-t-il ?",
@@ -44,7 +45,7 @@
       "pokemon": 331
     },
     {
-      "text": "Chaque table a quatre chaises. Il y a sept tables. Combien de chaises y a-t-il ?",
+      "text": "Chaque Dresseur a quatre Pokémon. Il y a sept Dresseurs. Combien de Pokémon y a-t-il ?",
       "answer": 28
     }
   ],

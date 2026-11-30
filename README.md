@@ -130,6 +130,14 @@ Exemple, la route 1 : `Otaria` ne contient que `o-t-a-r-i-a`. En ajoutant `tt` e
 l'attaque `Morsure`, le type `Normal` — et la vraie phrase de combat
 **« Otaria utilise Morsure. »**, dès le premier soir.
 
+La règle vaut pour les phrases et pour les problèmes de calcul : `pokecontent
+check` refuse une phrase à lire ou un problème où il n'y a rien de Pokémon — ni
+Pokémon nommé ou en image, ni Dresseur, baie, Poké Ball, arène, badge…
+(`curriculum.Themed`). « Un tricycle a trois roues » devient « Dodrio a trois
+têtes ». Les **mots** isolés gardent une exception : une soixantaine de mots
+ordinaires (Lapin, Train, Pyjama…) servent à faire lire un graphème qu'aucun
+nom de Pokémon déchiffrable à ce stade ne porte.
+
 Conséquences assumées de ce choix :
 
 - La route 1 introduit 14 graphèmes d'un coup (`a i o u é e m l r t s n tt ss`).

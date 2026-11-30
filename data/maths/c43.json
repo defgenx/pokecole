@@ -46,7 +46,7 @@
   ],
   "problems": [
     {
-      "text": "Trois cahiers coûtent six euros. Combien coûtent neuf cahiers ?",
+      "text": "Trois Poké Balls coûtent six euros. Combien coûtent neuf Poké Balls ?",
       "answer": 18
     },
     {
@@ -55,7 +55,7 @@
       "pokemon": 396
     },
     {
-      "text": "Pour quatre personnes, il faut deux cents grammes de farine. Combien de grammes pour huit personnes ?",
+      "text": "Pour nourrir quatre Pokémon, il faut deux cents grammes de baies. Combien de grammes pour huit Pokémon ?",
       "answer": 400
     }
   ],

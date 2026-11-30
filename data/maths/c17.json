@@ -34,7 +34,7 @@
   ],
   "problems": [
     {
-      "text": "Un paquet contient dix bonbons. Combien de bonbons y a-t-il dans quatre paquets ?",
+      "text": "Une boîte contient dix Poké Balls. Combien de Poké Balls y a-t-il dans quatre boîtes ?",
       "answer": 40
     },
     {
@@ -43,8 +43,9 @@
       "pokemon": 328
     },
     {
-      "text": "Un tricycle a trois roues. Combien de roues ont six tricycles ?",
-      "answer": 18
+      "text": "Dodrio a trois têtes. Combien de têtes ont six Dodrio ?",
+      "answer": 18,
+      "pokemon": 85
     }
   ],
   "reward_pokemon": 328,

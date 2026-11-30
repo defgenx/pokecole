@@ -41,7 +41,7 @@
   ],
   "problems": [
     {
-      "text": "Un cahier coûte deux euros. Combien coûtent cent cahiers ?",
+      "text": "Une Poké Ball coûte deux euros. Combien coûtent cent Poké Balls ?",
       "answer": 200
     },
     {
@@ -50,7 +50,7 @@
       "pokemon": 403
     },
     {
-      "text": "Mille billes pèsent cinq mille grammes. Combien de grammes pèse une bille ?",
+      "text": "Mille baies pèsent cinq mille grammes. Combien de grammes pèse une baie ?",
       "answer": 5
     }
   ],
