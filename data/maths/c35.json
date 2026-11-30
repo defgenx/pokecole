@@ -1,0 +1,47 @@
+{
+  "id": "c35",
+  "route": 35,
+  "level": "CM1",
+  "title": "Route 35 — additionner et soustraire les décimaux",
+  "region": "Lac des Décimaux",
+  "story": "Pour additionner deux nombres à virgule, on ajoute les dixièmes avec les dixièmes, et les unités avec les unités. Un virgule cinq plus deux virgule sept : quatre virgule deux, car dix dixièmes font une unité. Pachirisu compte ses baies.",
+  "skills": [
+    {
+      "kind": "decimal_add",
+      "decimals": 1,
+      "max": 10
+    },
+    {
+      "kind": "decimal_sub",
+      "decimals": 1,
+      "max": 10
+    },
+    {
+      "kind": "decimal_add",
+      "decimals": 2,
+      "max": 5
+    }
+  ],
+  "problems": [
+    {
+      "text": "Pachirisu a cueilli douze baies le matin et neuf baies l'après-midi. Il en mange cinq. Combien lui en reste-t-il ?",
+      "answer": 16,
+      "pokemon": 417
+    },
+    {
+      "text": "Un livre coûte sept euros. Carapuce donne un billet de dix euros. Combien d'euros lui rend-on ?",
+      "answer": 3,
+      "pokemon": 7
+    },
+    {
+      "text": "Un sac pèse trois kilos, un autre quatre kilos, un troisième cinq kilos. Combien pèsent-ils ensemble ?",
+      "answer": 12
+    }
+  ],
+  "reward_pokemon": 417,
+  "boss": {
+    "pokemon": 417,
+    "hp": 4,
+    "taunt": "Pachirisu cache ses baies ! Calcule avec la virgule pour les trouver !"
+  }
+}

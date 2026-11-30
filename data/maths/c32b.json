@@ -1,0 +1,19 @@
+{
+  "id": "c32b",
+  "route": 0,
+  "level": "CM1",
+  "title": "Arène des Fractions — Cresselia",
+  "region": "Archipel du Million",
+  "story": "La nuit tombe sur l'archipel. Un croissant de lune descend sur la plage : c'est Cresselia, un Pokémon légendaire ! Une moitié de lune, un quart de lune : elle connaît toutes les fractions. Et toi ?",
+  "legendary": true,
+  "badge": {
+    "id": "fraction",
+    "name": "Badge des Fractions"
+  },
+  "reward_pokemon": 488,
+  "boss": {
+    "pokemon": 488,
+    "hp": 6,
+    "taunt": "Cresselia brille comme la lune ! Montre-lui que tu connais les fractions !"
+  }
+}

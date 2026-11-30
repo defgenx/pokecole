@@ -1,0 +1,70 @@
+{
+  "id": "c38",
+  "route": 38,
+  "level": "CM2",
+  "title": "Route 38 — multiplier de tête",
+  "region": "Canyon du Milliard",
+  "story": "Pour multiplier vingt-cinq par quatre, pense à cent. Pour multiplier par douze, multiplie par dix, puis par deux, et ajoute. Les grands calculent de tête en coupant les nombres. Libégon traverse le désert en chantant.",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        11,
+        12,
+        15,
+        20,
+        25
+      ],
+      "min": 2,
+      "max": 9
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "min": 2,
+      "max": 9
+    },
+    {
+      "kind": "multiple",
+      "tables": [
+        7,
+        8,
+        9,
+        11,
+        12
+      ]
+    },
+    {
+      "kind": "double",
+      "min": 50,
+      "max": 500,
+      "step": 50
+    }
+  ],
+  "problems": [
+    {
+      "text": "Une boîte contient douze œufs. Combien d'œufs y a-t-il dans huit boîtes ?",
+      "answer": 96
+    },
+    {
+      "text": "Libégon vole vingt-cinq kilomètres par heure. Combien de kilomètres en six heures ?",
+      "answer": 150,
+      "pokemon": 330
+    },
+    {
+      "text": "Un billet de train coûte quinze euros. Combien coûtent quatre billets ?",
+      "answer": 60
+    }
+  ],
+  "reward_pokemon": 330,
+  "boss": {
+    "pokemon": 330,
+    "hp": 4,
+    "taunt": "Libégon chante dans le vent ! Multiplie de tête pour le suivre !"
+  }
+}

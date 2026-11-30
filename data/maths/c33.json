@@ -1,0 +1,47 @@
+{
+  "id": "c33",
+  "route": 33,
+  "level": "CM1",
+  "title": "Route 33 — les dixièmes et les centièmes",
+  "region": "Lac des Décimaux",
+  "story": "Au bord du Lac des Décimaux, les nombres ont une virgule. Après la virgule viennent les dixièmes, puis les centièmes. Trois dixièmes s'écrit zéro virgule trois. Mustébouée nage en faisant tourner ses deux queues.",
+  "skills": [
+    {
+      "kind": "fraction_decimal",
+      "tables": [
+        10
+      ]
+    },
+    {
+      "kind": "fraction_decimal",
+      "tables": [
+        100
+      ]
+    },
+    {
+      "kind": "grand_decimal",
+      "max": 1
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un mètre vaut cent centimètres. Combien de centimètres y a-t-il dans un demi-mètre ?",
+      "answer": 50
+    },
+    {
+      "text": "Mustébouée nage dix dixièmes de kilomètre. Combien de kilomètres est-ce ?",
+      "answer": 1,
+      "pokemon": 418
+    },
+    {
+      "text": "Dans un euro, il y a cent centimes. Combien de centimes font trois dixièmes d'euro ?",
+      "answer": 30
+    }
+  ],
+  "reward_pokemon": 418,
+  "boss": {
+    "pokemon": 418,
+    "hp": 4,
+    "taunt": "Mustébouée file sous l'eau ! Place bien la virgule pour le suivre !"
+  }
+}

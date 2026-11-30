@@ -1,0 +1,19 @@
+{
+  "id": "c44b",
+  "route": 0,
+  "level": "CM2",
+  "title": "Ligue du Calcul — Victini",
+  "region": "Cité des Étoiles",
+  "story": "Tout en haut de la plus haute tour brille une petite étoile orange : Victini, le Pokémon de la victoire ! Depuis ta première route, il te regarde compter, ajouter, partager. C'est le tout dernier combat du monde du calcul. Donne tout ce que tu as !",
+  "legendary": true,
+  "badge": {
+    "id": "calcul",
+    "name": "Trophée du Calcul"
+  },
+  "reward_pokemon": 494,
+  "boss": {
+    "pokemon": 494,
+    "hp": 6,
+    "taunt": "Victini fait le signe de la victoire ! Gagne ce combat, et tu seras champion du calcul !"
+  }
+}

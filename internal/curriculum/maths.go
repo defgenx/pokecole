@@ -38,6 +38,9 @@ type Skill struct {
 	Back bool `json:"back,omitempty"`
 	// Tables are the multiplication tables (the divisors, for a division).
 	Tables []int `json:"tables,omitempty"`
+	// Decimals is how many digits follow the comma (1 or 2) in the decimal
+	// kinds.
+	Decimals int `json:"decimals,omitempty"`
 	// Numbers is a fixed list to draw from. Required above 100 for the kinds
 	// that say the number aloud: each one is a voice clip.
 	Numbers []int `json:"numbers,omitempty"`
@@ -61,6 +64,8 @@ type MathQ struct {
 	Blocks []int `json:"blocks,omitempty"`
 	// Seq is a number sequence with one "?" hole.
 	Seq []string `json:"seq,omitempty"`
+	// Frac is a bar cut in Frac[1] equal parts, Frac[0] of them coloured.
+	Frac []int `json:"frac,omitempty"`
 	// Listen: the question is only heard (the item's audio).
 	Listen bool `json:"listen,omitempty"`
 	// Say are the clips chained once the answer is found: "trois plus deux
@@ -107,6 +112,21 @@ var mathKinds = map[string]mathKind{
 	"dizaines":       {"Dizaines et unités", "Compte les barres et les cubes. Quel nombre est-ce ?", genDizaines},
 	"multiplication": {"La multiplication", "Calcule la multiplication, puis touche le résultat.", genMultiplication},
 	"division":       {"La division", "Calcule la division, puis touche le résultat.", genDivision},
+
+	// CM1 and CM2: fractions, decimals, remainders, percentages.
+	"multiple":         {"Les multiples", "Touche le nombre qui est dans la table.", genMultiple},
+	"division_reste":   {"La division avec reste", "Calcule la division, et trouve ce qui reste.", genDivisionReste},
+	"fraction":         {"Les fractions", "Quelle fraction est coloriée ? Touche-la.", genFraction},
+	"fraction_de":      {"La fraction d'un nombre", "Calcule la fraction du nombre.", genFractionDe},
+	"fraction_add":     {"Additionner des fractions", "Additionne les fractions, puis touche le résultat.", genFractionAdd},
+	"fraction_decimal": {"Fractions et décimaux", "Écris la fraction comme un nombre à virgule.", genFractionDecimal},
+	"grand_decimal":    {"Le plus grand", "Touche le plus grand nombre.", genGrandDecimal},
+	"petit_decimal":    {"Le plus petit", "Touche le plus petit nombre.", genPetitDecimal},
+	"decimal_add":      {"Additionner des décimaux", "Calcule l'addition, puis touche le résultat.", genDecimalAdd},
+	"decimal_sub":      {"Soustraire des décimaux", "Calcule la soustraction, puis touche le résultat.", genDecimalSub},
+	"decimal_fois":     {"Multiplier par 10, 100, 1 000", "Calcule la multiplication, puis touche le résultat.", genDecimalFois},
+	"decimal_div":      {"Diviser par 10, 100, 1 000", "Calcule la division, puis touche le résultat.", genDecimalDiv},
+	"pourcent":         {"Les pourcentages", "Calcule le pourcentage du nombre.", genPourcent},
 }
 
 func init() {
@@ -115,8 +135,12 @@ func init() {
 		kinds = append(kinds, k)
 	}
 	sort.Strings(kinds) // a stable order: the voice plan lists them the same every run
+	said := map[string]bool{}
 	for _, k := range kinds {
-		UIPhrases = append(UIPhrases, mathKinds[k].instruction)
+		if line := mathKinds[k].instruction; !said[line] {
+			said[line] = true
+			UIPhrases = append(UIPhrases, line)
+		}
 	}
 	UIPhrases = append(UIPhrases, MathFightHint, MathReviewHint, MathProblem, MathWorldIn, MathWorldOut, MathAlmost)
 }
@@ -132,12 +156,18 @@ type question struct {
 	prompt string
 	// tiles replaces the usual answer tiles (a comparison shows its numbers).
 	tiles []int
+	// label is an answer that is not a whole number ("3/4", "2,5", "3 reste
+	// 2"), with its wrong tiles; it replaces answer, near and tiles.
+	label      string
+	nearLabels []string
 }
 
 // mathItemKinds are the review-key prefixes of the calcul questions.
 var mathItemKinds = map[string]bool{
 	"cpt": true, "nb": true, "cmp": true, "suite": true, "diz": true, "add": true, "sub": true,
 	"cpl": true, "dbl": true, "moit": true, "mul": true, "div": true, "pb": true,
+	"mult": true, "divr": true, "frac": true, "fde": true, "fadd": true, "fdec": true,
+	"dcmp": true, "dadd": true, "dsub": true, "dmul": true, "ddiv": true, "pct": true,
 }
 
 // WorldOfKind says which adventure a kind of question ("mot", "add") is from.
@@ -353,7 +383,9 @@ func genCompare(s Skill, biggest bool) (question, bool) {
 		return false
 	}
 	for _, n := range lookAlikeNumbers(a) {
-		if len(tiles) < 2 && n >= s.Min && n <= hi && n >= 0 && !has(n) && a >= 10 {
+		// Look-alikes are for numbers read digit by digit; on a grid of
+		// millions the draws themselves are close enough.
+		if len(tiles) < 2 && s.step() == 1 && n >= s.Min && n <= hi && n >= 0 && !has(n) && a >= 10 {
 			tiles = append(tiles, n)
 		}
 	}
@@ -418,9 +450,10 @@ func around(n, st int) []int {
 }
 
 // grid is the largest power of ten dividing n: 1 for 37, 100 for 5 400.
+// (pick() keeps a skill's numbers on its own step; this reads it off a result.)
 func grid(n int) int {
 	g := 1
-	for n > 0 && n%(g*10) == 0 && g < 1000 {
+	for n > 0 && n%(g*10) == 0 {
 		g *= 10
 	}
 	return g
@@ -568,6 +601,306 @@ func genDivision(c *Curriculum, s Skill) (question, bool) {
 	}, true
 }
 
+/* ------------------------------------------------- CM1, CM2 generators --- */
+
+// table draws one of the skill's tables, or of def when it lists none.
+func (s Skill) table(def ...int) int {
+	t := s.Tables
+	if len(t) == 0 {
+		t = def
+	}
+	return t[rand.IntN(len(t))]
+}
+
+// decimals is the skill's digits after the comma (1 by default), and the
+// thousandths one step of that grid is worth: 100 for tenths, 10 for
+// hundredths.
+func (s Skill) decimals() (digits, grid int) {
+	if s.Decimals >= 2 {
+		return 2, 10
+	}
+	return 1, 100
+}
+
+// decimal draws a number with the skill's decimals in ]0, Max] (10 by
+// default), in thousandths. Its last digit is never 0: 2,5 not 2,50.
+func (s Skill) decimal() int {
+	_, grid := s.decimals()
+	top := max(1, s.Max)
+	if s.Max == 0 {
+		top = 10
+	}
+	for {
+		m := grid * (1 + rand.IntN(top*1000/grid-1))
+		if m/grid%10 != 0 {
+			return m
+		}
+	}
+}
+
+func fracLabel(n, d int) string { return fmt.Sprintf("%d/%d", n, d) }
+
+func genMultiple(c *Curriculum, s Skill) (question, bool) {
+	if len(s.Tables) == 0 {
+		return question{}, false
+	}
+	t := s.table()
+	ans := t * (2 + rand.IntN(9))
+	tiles := []int{ans}
+	for _, n := range []int{ans + 1, ans - 1, ans + 2, ans - 2, ans + t/2 + 1, ans + 3} {
+		if len(tiles) < 4 && n > 0 && n%t != 0 {
+			tiles = append(tiles, n)
+		}
+	}
+	rand.Shuffle(len(tiles), func(i, j int) { tiles[i], tiles[j] = tiles[j], tiles[i] })
+	return question{
+		id: fmt.Sprintf("mult:%d,%d", t, ans), answer: ans, tiles: tiles,
+		q: MathQ{Show: fmt.Sprintf("table de %d : ?", t)},
+	}, len(tiles) >= 3
+}
+
+func genDivisionReste(c *Curriculum, s Skill) (question, bool) {
+	if len(s.Tables) == 0 {
+		return question{}, false
+	}
+	t := s.table()
+	if t < 2 {
+		return question{}, false
+	}
+	k, ok := s.pick(max(1, s.Min), max(10, s.Max))
+	if !ok {
+		return question{}, false
+	}
+	r := 1 + rand.IntN(t-1)
+	n := t*k + r
+	rest := func(q, r int) string { return fmt.Sprintf("%d reste %d", q, r) }
+	near := []string{rest(k+1, r), rest(k, (r%(t-1))+1), rest(k-1, r+t), rest(k, r+1)}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("divr:%d/%d", n, t), label: rest(k, r), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s ÷ %s = ?", Digits(n), Digits(t))},
+	}, true
+}
+
+func genFraction(c *Curriculum, s Skill) (question, bool) {
+	d := s.table(2, 3, 4, 5, 6, 8, 10)
+	if d < 2 {
+		return question{}, false
+	}
+	n := 1 + rand.IntN(d-1)
+	near := []string{fracLabel(d-n, d), fracLabel(n, d+1), fracLabel(n+1, d), fracLabel(n, d+2), fracLabel(d, n)}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("frac:%d/%d", n, d), label: fracLabel(n, d), nearLabels: near,
+		q: MathQ{Frac: []int{n, d}},
+	}, true
+}
+
+// genFractionDe: a fraction of a whole number, always a whole result. BMax
+// is the largest numerator (1: unit fractions only).
+func genFractionDe(c *Curriculum, s Skill) (question, bool) {
+	d := s.table(2, 3, 4, 5, 10)
+	if d < 2 {
+		return question{}, false
+	}
+	n := 1 + rand.IntN(max(1, min(d-1, s.BMax)))
+	k := 1 + rand.IntN(max(2, min(10, max(s.Max, 10*d)/d)))
+	whole, ans := d*k, n*k
+	return question{
+		id: fmt.Sprintf("fde:%d/%d*%d", n, d, whole), answer: ans,
+		near: []int{ans + n, ans - n, whole - ans, ans + 1, k * d / max(1, n), ans + 2, ans - 1},
+		q:    MathQ{Show: fmt.Sprintf("%s de %s = ?", fracLabel(n, d), Digits(whole))},
+	}, true
+}
+
+func genFractionAdd(c *Curriculum, s Skill) (question, bool) {
+	d := s.table(4, 5, 6, 8, 10)
+	if d < 4 {
+		return question{}, false
+	}
+	sum := 2 + rand.IntN(d-2) // below a whole: nothing to simplify to 1
+	a := 1 + rand.IntN(sum-1)
+	b := sum - a
+	near := []string{fracLabel(sum, 2*d), fracLabel(sum+1, d), fracLabel(sum-1, d), fracLabel(a*b, d), fracLabel(sum, d+1)}
+	rand.Shuffle(len(near[1:]), func(i, j int) { near[i+1], near[j+1] = near[j+1], near[i+1] })
+	return question{
+		id: fmt.Sprintf("fadd:%d+%d/%d", a, b, d), label: fracLabel(sum, d), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s + %s = ?", fracLabel(a, d), fracLabel(b, d))},
+	}, true
+}
+
+// genFractionDecimal: a fraction written as a decimal. Tables are the
+// denominators: 10 and 100, and the 2, 4 and 5 that divide them.
+func genFractionDecimal(c *Curriculum, s Skill) (question, bool) {
+	d := s.table(10, 100)
+	if d < 2 || 1000%d != 0 {
+		return question{}, false
+	}
+	n := 1 + rand.IntN(d-1)
+	if d == 100 && n%10 == 0 {
+		n++
+	}
+	v := n * 1000 / d
+	near := []string{Decimal(v * 10), Decimal(v / 10), fmt.Sprintf("%d,%d", n, d), Decimal(v + 1000), Decimal(n * 1000)}
+	if v%10 != 0 || v < 10 {
+		near[1] = fmt.Sprintf("0,0%d", n)
+	}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("fdec:%d/%d", n, d), label: Decimal(v), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s = ?", fracLabel(n, d))},
+	}, true
+}
+
+func genGrandDecimal(c *Curriculum, s Skill) (question, bool) { return genDecimalCompare(s, true) }
+func genPetitDecimal(c *Curriculum, s Skill) (question, bool) { return genDecimalCompare(s, false) }
+
+// genDecimalCompare shows three decimals of one whole part where the longest
+// is not the biggest: 0,5 · 0,45 · 0,08.
+func genDecimalCompare(s Skill, biggest bool) (question, bool) {
+	whole := 1000 * rand.IntN(max(1, s.Max)+1)
+	t := 2 + rand.IntN(8) // tenths, 2–9
+	u := 1 + rand.IntN(9)
+	vals := []int{whole + t*100, whole + (t-1)*100 + u*10, whole + u*10}
+	if rand.IntN(2) == 0 {
+		vals[2] = whole + t*100 + u*10
+	}
+	ans := vals[0]
+	for _, v := range vals {
+		if (biggest && v > ans) || (!biggest && v < ans) {
+			ans = v
+		}
+	}
+	sorted := append([]int(nil), vals...)
+	sort.Ints(sorted)
+	var near []string
+	for _, v := range vals {
+		if v != ans {
+			near = append(near, Decimal(v))
+		}
+	}
+	kind := "max"
+	if !biggest {
+		kind = "min"
+	}
+	return question{
+		id:    "dcmp:" + kind + strings.Trim(strings.ReplaceAll(fmt.Sprint(sorted), " ", ","), "[]"),
+		label: Decimal(ans), nearLabels: near,
+	}, len(near) == 2
+}
+
+func genDecimalAdd(c *Curriculum, s Skill) (question, bool) {
+	_, grid := s.decimals()
+	a, b := s.decimal(), s.decimal()
+	sum := a + b
+	// The classic slip: each side of the comma added on its own (1,5 + 2,7 → 3,12).
+	// It is only wrong when the decimals carry into the units.
+	slip := ""
+	if a%1000+b%1000 >= 1000 {
+		slip = fmt.Sprintf("%d,%d", a/1000+b/1000, (a%1000+b%1000)/grid)
+	}
+	near := []string{slip, Decimal(sum + grid), Decimal(sum - grid), Decimal(sum + 1000), Decimal(sum + 10*grid)}
+	rand.Shuffle(len(near[1:]), func(i, j int) { near[i+1], near[j+1] = near[j+1], near[i+1] })
+	return question{
+		id: fmt.Sprintf("dadd:%d+%d", a, b), label: Decimal(sum), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s + %s = ?", Decimal(a), Decimal(b))},
+	}, true
+}
+
+func genDecimalSub(c *Curriculum, s Skill) (question, bool) {
+	_, grid := s.decimals()
+	a, b := s.decimal(), s.decimal()
+	if a < b {
+		a, b = b, a
+	}
+	if a == b {
+		return question{}, false
+	}
+	d := a - b
+	near := []string{Decimal(d + grid), Decimal(d + 1000), Decimal(a + b), Decimal(d + 10*grid), Decimal(d + 2*grid)}
+	if d > grid {
+		near = append(near, Decimal(d-grid))
+	}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("dsub:%d-%d", a, b), label: Decimal(d), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s − %s = ?", Decimal(a), Decimal(b))},
+	}, true
+}
+
+// genDecimalFois: a decimal times a table — 10, 100, 1 000 by default (the
+// comma moves), or whole numbers for "2,5 × 4".
+func genDecimalFois(c *Curriculum, s Skill) (question, bool) {
+	a, t := s.decimal(), s.table(10, 100, 1000)
+	p := a * t
+	near := []string{Decimal(p * 10), Decimal(a), Decimal(a) + "0", Decimal(p + 1000), Decimal(a + t*1000)}
+	if p%10 == 0 {
+		near[0], near[1] = Decimal(p/10), Decimal(p*10)
+	}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("dmul:%dx%d", a, t), label: Decimal(p), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s × %s = ?", Decimal(a), Digits(t))},
+	}, true
+}
+
+// genDecimalDiv: a number divided by 10, 100 or 1 000, down to thousandths.
+func genDecimalDiv(c *Curriculum, s Skill) (question, bool) {
+	t := s.table(10, 100)
+	top := max(2, s.Max)
+	if s.Max == 0 {
+		top = 100
+	}
+	// The result is drawn first, on the finest grid the table leaves room for.
+	r := 1 + rand.IntN(top*1000/t-1)
+	if r%10 == 0 && t < 1000 {
+		r++
+	}
+	a := r * t
+	near := []string{Decimal(a * t), Decimal(r * 10), Decimal(a), Decimal(r + 1000), Decimal(r * 100)}
+	if r%10 == 0 {
+		near = append(near, Decimal(r/10))
+	}
+	rand.Shuffle(len(near), func(i, j int) { near[i], near[j] = near[j], near[i] })
+	return question{
+		id: fmt.Sprintf("ddiv:%d/%d", a, t), label: Decimal(r), nearLabels: near,
+		q: MathQ{Show: fmt.Sprintf("%s ÷ %s = ?", Decimal(a), Digits(t))},
+	}, true
+}
+
+// genPourcent: a percentage of a whole number, always a whole result.
+func genPourcent(c *Curriculum, s Skill) (question, bool) {
+	p := s.table(50, 25, 10)
+	if p <= 0 || p >= 100 {
+		return question{}, false
+	}
+	unit := 100 / gcd(p, 100) // the smallest whole with a whole result
+	top := s.Max
+	if top == 0 {
+		top = 200
+	}
+	if unit < 10 { // round wholes read better: 50 % de 80, not de 78
+		unit = unit * 10 / gcd(unit, 10)
+	}
+	if top < unit {
+		return question{}, false
+	}
+	whole := unit * (1 + rand.IntN(top/unit))
+	ans := whole * p / 100
+	return question{
+		id: fmt.Sprintf("pct:%d%%%d", p, whole), answer: ans,
+		near: append(around(ans, grid(ans)), whole-ans, p, whole/p),
+		q:    MathQ{Show: fmt.Sprintf("%d %% de %s = ?", p, Digits(whole))},
+	}, whole*p%100 == 0
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
 /* ------------------------------------------------------------------ items --- */
 
 // mathChoices is how many answer tiles a level shows.
@@ -608,6 +941,21 @@ func (c *Curriculum) mathItem(q question, nChoices int) Item {
 	}
 	it := Item{ID: q.id, Prompt: q.prompt, Audio: q.audio, Math: &q.q}
 	it.Math.Say = c.sayURLs(q.say)
+	if q.label != "" {
+		labels := []string{q.label}
+		seen := map[string]bool{q.label: true}
+		for _, l := range q.nearLabels {
+			if l != "" && !seen[l] && len(labels) < nChoices {
+				seen[l] = true
+				labels = append(labels, l)
+			}
+		}
+		rand.Shuffle(len(labels), func(i, j int) { labels[i], labels[j] = labels[j], labels[i] })
+		for _, l := range labels {
+			it.Choices = append(it.Choices, Choice{Label: l, Correct: l == q.label})
+		}
+		return it
+	}
 	for _, v := range values {
 		it.Choices = append(it.Choices, Choice{Label: Digits(v), Correct: v == q.answer})
 	}
@@ -624,7 +972,7 @@ func (c *Curriculum) draw(s Skill, n int) []question {
 	seen := map[string]bool{}
 	for tries := 0; len(out) < n && tries < 60*n; tries++ {
 		q, ok := k.gen(c, s)
-		if !ok || seen[q.id] || q.answer < 0 {
+		if !ok || seen[q.id] || q.answer < 0 || (q.label != "" && len(q.nearLabels) == 0) {
 			continue
 		}
 		seen[q.id] = true
@@ -807,7 +1155,7 @@ func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.T
 		s.Activities = append(s.Activities, act)
 		// A comparison needs its own instruction (the biggest? the smallest?):
 		// the fight, which has one line for every round, leaves it out.
-		if sk.Kind != "grand" && sk.Kind != "petit" {
+		if !strings.HasPrefix(sk.Kind, "grand") && !strings.HasPrefix(sk.Kind, "petit") {
 			pool = append(pool, c.draw(sk, per)...)
 		}
 	}
@@ -878,7 +1226,7 @@ func (c *Curriculum) mathFight(ep *Episode, pool []question, nChoices int) *Figh
 /* ------------------------------------------------------------- validation --- */
 
 // MathLevels are the school years of the calcul adventure, in order.
-var MathLevels = []string{"CP", "CE1", "CE2"}
+var MathLevels = []string{"CP", "CE1", "CE2", "CM1", "CM2"}
 
 // validateMaths checks the calcul course: every skill can draw enough
 // different questions, every number said aloud has a clip, the Pokémon and
@@ -899,7 +1247,7 @@ func (c *Curriculum) validateMaths() []error {
 		}
 		seen[ep.ID] = true
 		if l, ok := levels[ep.Level]; !ok {
-			fail(ep, "niveau %q inconnu (CP, CE1, CE2)", ep.Level)
+			fail(ep, "niveau %q inconnu (%s)", ep.Level, strings.Join(MathLevels, ", "))
 		} else if l < level {
 			fail(ep, "niveau %s après un niveau plus élevé", ep.Level)
 		} else {

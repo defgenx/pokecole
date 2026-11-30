@@ -1,0 +1,67 @@
+{
+  "id": "c41",
+  "route": 41,
+  "level": "CM2",
+  "title": "Route 41 — les fractions et les décimaux",
+  "region": "Cité des Étoiles",
+  "story": "Voici la Cité des Étoiles, la dernière région. Ici, les fractions et les nombres à virgule sont les mêmes nombres, écrits de deux façons. Un demi, c'est zéro virgule cinq. Un quart, c'est zéro virgule vingt-cinq. Laporeille saute d'un toit à l'autre.",
+  "skills": [
+    {
+      "kind": "fraction_decimal",
+      "tables": [
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "fraction_decimal",
+      "tables": [
+        10,
+        100
+      ]
+    },
+    {
+      "kind": "fraction_add",
+      "tables": [
+        5,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "kind": "fraction_de",
+      "tables": [
+        3,
+        4,
+        5,
+        8,
+        10
+      ],
+      "b_max": 7,
+      "max": 100
+    }
+  ],
+  "problems": [
+    {
+      "text": "Laporeille saute les trois quarts d'un mur de quatre mètres. Combien de mètres saute-t-il ?",
+      "answer": 3,
+      "pokemon": 427
+    },
+    {
+      "text": "Dans un sac de quarante billes, les trois huitièmes sont rouges. Combien de billes rouges y a-t-il ?",
+      "answer": 15
+    },
+    {
+      "text": "Un film dure cent minutes. On en a vu les sept dixièmes. Combien de minutes a-t-on vues ?",
+      "answer": 70
+    }
+  ],
+  "reward_pokemon": 427,
+  "boss": {
+    "pokemon": 427,
+    "hp": 4,
+    "taunt": "Laporeille saute de toit en toit ! Passe des fractions aux décimaux pour le suivre !"
+  }
+}

@@ -2,13 +2,13 @@
   "id": "c28b",
   "route": 0,
   "level": "CE2",
-  "title": "Sommet du Calcul — Regigigas",
+  "title": "Arène du Sommet — Regigigas",
   "region": "Sommet du Calcul",
-  "story": "Tout en haut, un géant blanc dort depuis mille ans : Regigigas, le maître des géants ! Regirock, Regice et Registeel l'ont réveillé pour toi. C'est le dernier combat du monde du calcul. Montre-lui tout ce que tu as appris !",
+  "story": "Tout en haut, un géant blanc dort depuis mille ans : Regigigas, le maître des géants ! Regirock, Regice et Registeel l'ont réveillé pour toi. Montre-lui tout ce que tu as appris. S'il est content, il t'ouvrira la route des grands !",
   "legendary": true,
   "badge": {
-    "id": "calcul",
-    "name": "Trophée du Calcul"
+    "id": "sommet",
+    "name": "Badge du Sommet"
   },
   "reward_pokemon": 486,
   "boss": {

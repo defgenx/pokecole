@@ -1,0 +1,19 @@
+{
+  "id": "c40b",
+  "route": 0,
+  "level": "CM2",
+  "title": "Arène du Milliard — Heatran",
+  "region": "Canyon du Milliard",
+  "story": "Au fond du canyon, la roche est rouge et brûlante. Un Pokémon de métal fondu en sort : Heatran, un Pokémon légendaire ! Les très grands nombres, les multiplications, les divisions : il veut tout voir.",
+  "legendary": true,
+  "badge": {
+    "id": "milliard",
+    "name": "Badge du Milliard"
+  },
+  "reward_pokemon": 485,
+  "boss": {
+    "pokemon": 485,
+    "hp": 6,
+    "taunt": "Heatran crache de la lave ! Calcule vite, sans te brûler !"
+  }
+}

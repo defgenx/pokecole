@@ -216,7 +216,11 @@ const REGION_EMOJI = {
   'Cité des Centaines': '💯',
   'Usine des Tables': '✖️',
   'Désert des Milliers': '🐪',
-  'Sommet du Calcul': '👑',
+  'Sommet du Calcul': '🏔️',
+  'Archipel du Million': '🏝️',
+  'Lac des Décimaux': '💧',
+  'Canyon du Milliard': '🏞️',
+  'Cité des Étoiles': '🌟',
 };
 
 /* Two adventures share the map: reading (state.episodes) and calcul
@@ -272,6 +276,9 @@ const FAST_MS = {
   // Calcul: counting and reading a number are quick, a calculation less so.
   cpt: 7000, nb: 5000, cmp: 6000, suite: 8000, diz: 9000,
   add: 8000, sub: 8000, cpl: 9000, dbl: 8000, moit: 9000, mul: 8000, div: 9000,
+  // CM1, CM2: more to read and to work out before answering.
+  mult: 9000, divr: 14000, frac: 9000, fde: 12000, fadd: 11000, fdec: 10000,
+  dcmp: 9000, dadd: 14000, dsub: 14000, dmul: 12000, ddiv: 12000, pct: 12000,
 };
 
 // startClock sets the question's start once the screen's spoken instruction
@@ -1570,8 +1577,12 @@ function mathQuestion(item, { onRight, onWrong }) {
       Array.from({ length: m.count }, () => el('img', { src: m.sprite, alt: '' }))));
   }
   if (m.blocks) box.append(mathBlocks(m.blocks));
+  if (m.frac) {
+    box.append(el('div', { class: 'calc-frac', style: `--parts:${m.frac[1]}` },
+      Array.from({ length: m.frac[1] }, (_, i) => el('i', { class: i < m.frac[0] ? 'on' : '' }))));
+  }
   if (m.seq) box.append(el('div', { class: 'calc-seq' }, m.seq.map((t) => el('span', { class: t === '?' ? 'hole' : '' }, t))));
-  const shown = m.show ? el('div', { class: 'calc-show' }, m.show) : null;
+  const shown = m.show ? el('div', { class: `calc-show ${m.show.length > 20 ? 'xlong' : m.show.length > 10 ? 'long' : ''}` }, mathText(m.show)) : null;
   if (shown) box.append(shown);
   if (m.listen) box.append(el('button', { class: 'btn btn-huge', onclick: listen }, '🔊 ÉCOUTE'));
 
@@ -1579,7 +1590,7 @@ function mathQuestion(item, { onRight, onWrong }) {
   const grid = el('div', { class: `grid calc-grid ${n === 2 ? 'two' : n >= 4 ? 'four' : ''}` });
   let missed = false;
   item.choices.forEach((c) => {
-    const tile = el('button', { class: 'tile calc-tile' }, c.label);
+    const tile = el('button', { class: `tile calc-tile ${c.label.length > 6 ? 'long' : ''}` }, mathText(c.label));
     tile.addEventListener('click', () => {
       if (tile.disabled) return;
       if (!c.correct) {
@@ -1592,7 +1603,7 @@ function mathQuestion(item, { onRight, onWrong }) {
       [...grid.children].forEach((t) => { if (t !== tile) t.classList.add('dim'); t.disabled = true; });
       tile.classList.add('good');
       // The answer takes its place in the calculation or the sequence.
-      if (shown) shown.textContent = m.show.replace('?', c.label);
+      if (shown) shown.replaceChildren(...mathText(m.show.replace('?', c.label)));
       const hole = $('.hole', box);
       if (hole) { hole.textContent = c.label; hole.classList.add('found'); }
       onRight(missed);
@@ -1601,6 +1612,15 @@ function mathQuestion(item, { onRight, onWrong }) {
   });
   box.append(grid);
   return { node: box, listen };
+}
+
+// mathText writes a calculation or an answer: a fraction ("3/4") is drawn
+// with its bar, the rest stays text.
+function mathText(text) {
+  return String(text).split(/(\d+\/\d+)/).filter(Boolean).map((part) => {
+    const f = /^(\d+)\/(\d+)$/.exec(part);
+    return f ? el('span', { class: 'frac' }, el('i', {}, f[1]), el('i', {}, f[2])) : document.createTextNode(part);
+  });
 }
 
 // Base-ten blocks: a cube of a thousand, a plate of a hundred, a bar of ten,

@@ -1,7 +1,7 @@
 # Pokécole
 
 L'école des Pokémon : apprendre à **lire** en français (méthode syllabique) et
-à **calculer** (programme de CP, CE1 et CE2), dans deux aventures qui partagent
+à **calculer** (tout le primaire, du CP au CM2), dans deux aventures qui partagent
 le même Pokédex. Serveur Go + frontend statique, tout tourne en local sur le
 réseau de la maison, accessible depuis une tablette.
 
@@ -729,9 +729,9 @@ les routes de lecture : les deux ne progressent pas au même rythme (un son qui
 résiste ne doit pas bloquer les additions), et chaque carte de région est
 dessinée à la main, ses arrêts vérifiés dans l'ordre de marche.
 
-### Le parcours : CP, CE1, CE2
+### Le parcours : du CP au CM2
 
-28 routes et 7 arènes, 4 routes et une arène par région. Une arène ne déclare
+44 routes et 11 arènes, 4 routes et une arène par région. Une arène ne déclare
 rien : elle révise les routes de sa région, et remet un badge.
 
 | Région | Niveau | Routes | Arène · badge |
@@ -742,13 +742,18 @@ rien : elle révise les routes de sa région, et remet un badge.
 | Cité des Centaines | CE1 | 13 nombres jusqu'à 1 000 · 14 additions jusqu'à 100 · 15 soustractions jusqu'à 100 · 16 tables de 2 et de 5 | Latias · Badge des Centaines |
 | Usine des Tables | CE1 | 17 tables de 10 et de 3 · 18 table de 4, moitiés · 19 pour faire 100 · 20 calculer avec les centaines | Latios · Badge des Tables |
 | Désert des Milliers | CE2 | 21 nombres jusqu'à 10 000 · 22 tables de 6 et 7 · 23 tables de 8 et 9 · 24 multiplier par 10 et par 100 | Deoxys · Badge des Milliers |
-| Sommet du Calcul | CE2 | 25 partager : la division · 26 diviser avec les tables · 27 grands nombres · 28 le grand mélange | Regigigas · Trophée du Calcul |
+| Sommet du Calcul | CE2 | 25 partager : la division · 26 diviser avec les tables · 27 grands nombres · 28 le grand mélange | Regigigas · Badge du Sommet |
+| Archipel du Million | CM1 | 29 nombres jusqu'au million · 30 multiples, division avec reste · 31 les fractions · 32 calculer avec les fractions | Cresselia · Badge des Fractions |
+| Lac des Décimaux | CM1 | 33 dixièmes et centièmes · 34 comparer les décimaux · 35 additionner et soustraire les décimaux · 36 × et ÷ par 10, 100, 1 000 | Manaphy · Badge des Décimaux |
+| Canyon du Milliard | CM2 | 37 nombres jusqu'au milliard · 38 multiplier de tête · 39 multiplier un nombre à virgule · 40 la division | Heatran · Badge du Milliard |
+| Cité des Étoiles | CM2 | 41 fractions et décimaux · 42 les pourcentages · 43 la proportionnalité · 44 le grand défi | Victini · Trophée du Calcul |
 
-Ce qui n'y est pas : les grandeurs et mesures (monnaie, heure, longueurs), la
-géométrie, et les opérations posées en colonnes — le jeu fait du calcul mental
-et de la numération. Le CM1 et le CM2 (fractions, décimaux) demanderont une
-réponse **tapée** au clavier numérique plutôt que choisie parmi des tuiles :
-c'est le prochain chantier, pas une affaire de contenu.
+Ce qui n'y est pas : les grandeurs et mesures (monnaie, heure, longueurs,
+aires), la géométrie, et les opérations **posées** en colonnes — le jeu fait du
+calcul mental et de la numération. La réponse se choisit toujours parmi des
+tuiles : au CM, où un résultat peut se deviner par élimination, les mauvaises
+tuiles sont les erreurs que font vraiment les élèves (voir plus bas), mais une
+réponse tapée au clavier numérique serait plus exigeante. Pas fait.
 
 ### Écrire une route de calcul
 
@@ -789,6 +794,17 @@ n'est jamais la même.
 | `double`, `moitie` | `n + n = ?`, `moitié de n = ?` | `min`, `max`, `step` |
 | `multiplication` | `6 × 7 = ?` | `tables`, `min`/`max` (l'autre facteur, 1 à 10 par défaut) |
 | `division` | `42 ÷ 6 = ?` | `tables` (les diviseurs) |
+| `multiple` | « table de 6 : ? », un seul multiple parmi les tuiles | `tables` |
+| `division_reste` | `17 ÷ 5 = ?` → « 3 reste 2 » | `tables` (les diviseurs) |
+| `fraction` | une barre coupée en parts, certaines coloriées | `tables` (les dénominateurs) |
+| `fraction_de` | `3/4 de 20 = ?`, résultat toujours entier | `tables`, `b_max` (le plus grand numérateur), `max` |
+| `fraction_add` | `1/5 + 2/5 = ?`, même dénominateur, somme sous 1 | `tables` |
+| `fraction_decimal` | `3/10 = ?` → `0,3` | `tables` : 10, 100, et 2, 4, 5 |
+| `grand_decimal`, `petit_decimal` | trois décimaux où le plus long n'est pas le plus grand (0,5 · 0,45 · 0,08) | `max` (la partie entière) |
+| `decimal_add`, `decimal_sub` | `1,5 + 2,7 = ?` | `decimals` (1 ou 2), `max` |
+| `decimal_fois` | `3,45 × 10 = ?`, ou `2,5 × 4 = ?` | `decimals`, `tables` (10, 100, 1 000 par défaut), `max` |
+| `decimal_div` | `34,5 ÷ 10 = ?` | `tables` (10, 100, 1 000), `max` |
+| `pourcent` | `25 % de 80 = ?`, résultat toujours entier | `tables` (les pourcentages), `max` |
 
 `step` garde tous les nombres sur une grille : `10` pour les dizaines entières
 (20 + 30), `100` pour les centaines.
@@ -829,12 +845,17 @@ Histoire → échauffement → un écran par compétence (5 questions) → 2 pro
   2, quand ils sont dus), reconstruits depuis leur clé (`add:3+4`).
 - **Les mauvaises tuiles ne sont pas au hasard** : le résultat ± 1 pas, ± 10
   pas, l'autre opération (a − b pour a + b), la table d'à côté (6 × 8 pour
-  6 × 7), les chiffres inversés pour un nombre lu.
+  6 × 7), les chiffres inversés pour un nombre lu. Au CM : les deux côtés de
+  la virgule additionnés à part (1,5 + 2,7 → 3,12), le dénominateur additionné
+  lui aussi (1/5 + 2/5 → 3/10), la virgule mal déplacée, un reste plus grand
+  que le diviseur. Aucune mauvaise tuile ne vaut la bonne (pas de 4,90 à côté
+  de 4,9) : les tests le vérifient.
 - **Le combat** pose une question par manche, tirée des compétences de la
   route ; la bonne tuile lance l'attaque, une mauvaise coûte un cœur. Les
   comparaisons n'y sont pas : « le plus grand ? le plus petit ? » demande sa
   propre consigne, et le combat n'en a qu'une.
-- **Trois tuiles en CP, quatre ensuite.**
+- **Trois tuiles en CP, quatre ensuite.** Une fraction s'écrit avec sa barre,
+  dans le calcul comme sur les tuiles.
 - Dans l'espace parent, les routes de calcul suivent celles de lecture dans
   **Parcours**, et les statistiques comptent ses réponses par sorte
   (additions, tables, compléments…).

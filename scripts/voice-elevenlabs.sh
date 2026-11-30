@@ -74,6 +74,7 @@ fi
 
 echo
 echo "  Clips les plus longs (un clip épelé dure deux fois plus : écoute ceux du haut) :"
-go run ./cmd/pokecontent audit | head -15
+# head closes the pipe early: that is not a failure of the run.
+go run ./cmd/pokecontent audit | head -15 || true
 echo
 echo "  Puis : git add web/audio web/sw.js && git commit -m 'voix ElevenLabs'"

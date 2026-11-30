@@ -1,0 +1,69 @@
+{
+  "id": "c40",
+  "route": 40,
+  "level": "CM2",
+  "title": "Route 40 — la division",
+  "region": "Canyon du Milliard",
+  "story": "Tu connais la division avec reste. Maintenant, les nombres sont plus grands, et parfois on continue après la virgule. Camérupt porte deux volcans sur le dos : ne le fâche pas avec une erreur !",
+  "skills": [
+    {
+      "kind": "division_reste",
+      "tables": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "kind": "division_reste",
+      "tables": [
+        11,
+        12,
+        15,
+        20,
+        25
+      ]
+    },
+    {
+      "kind": "decimal_div",
+      "tables": [
+        10,
+        100,
+        1000
+      ],
+      "max": 500
+    },
+    {
+      "kind": "division",
+      "tables": [
+        11,
+        12,
+        15,
+        20,
+        25
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "On partage cent bonbons entre douze enfants, pareil pour chacun. Combien de bonbons reste-t-il ?",
+      "answer": 4
+    },
+    {
+      "text": "Camérupt marche soixante kilomètres en quatre jours, pareil chaque jour. Combien de kilomètres par jour ?",
+      "answer": 15,
+      "pokemon": 323
+    },
+    {
+      "text": "Un livre a deux cents pages. On lit vingt-cinq pages par jour. En combien de jours est-il fini ?",
+      "answer": 8
+    }
+  ],
+  "reward_pokemon": 323,
+  "boss": {
+    "pokemon": 323,
+    "hp": 4,
+    "taunt": "Camérupt gronde comme un volcan ! Divise sans te tromper !"
+  }
+}

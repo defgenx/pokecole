@@ -1,0 +1,60 @@
+{
+  "id": "c32",
+  "route": 32,
+  "level": "CM1",
+  "title": "Route 32 — calculer avec les fractions",
+  "region": "Archipel du Million",
+  "story": "Quand deux fractions ont le même nombre en bas, on les additionne en ajoutant les nombres du haut. Un cinquième plus deux cinquièmes : trois cinquièmes. Le nombre du bas ne change pas ! Tortipouss avance doucement, mais il ne se trompe jamais.",
+  "skills": [
+    {
+      "kind": "fraction_add",
+      "tables": [
+        4,
+        5,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "kind": "fraction_de",
+      "tables": [
+        3,
+        4,
+        5,
+        10
+      ],
+      "b_max": 3
+    },
+    {
+      "kind": "fraction",
+      "tables": [
+        3,
+        5,
+        6,
+        8
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Tortipouss a quinze feuilles. Il en donne les deux tiers. Combien de feuilles donne-t-il ?",
+      "answer": 10,
+      "pokemon": 387
+    },
+    {
+      "text": "Dans une classe de vingt élèves, les trois quarts savent nager. Combien d'élèves savent nager ?",
+      "answer": 15
+    },
+    {
+      "text": "Un ruban mesure trente centimètres. On en coupe les deux cinquièmes. Combien de centimètres coupe-t-on ?",
+      "answer": 12
+    }
+  ],
+  "reward_pokemon": 387,
+  "boss": {
+    "pokemon": 387,
+    "hp": 4,
+    "taunt": "Tortipouss rentre dans sa carapace ! Calcule les fractions pour le faire sortir !"
+  }
+}

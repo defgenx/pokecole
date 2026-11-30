@@ -1,0 +1,62 @@
+{
+  "id": "c39",
+  "route": 39,
+  "level": "CM2",
+  "title": "Route 39 — multiplier un nombre à virgule",
+  "region": "Canyon du Milliard",
+  "story": "On peut multiplier un nombre à virgule par un nombre entier. Deux virgule cinq fois quatre : deux fois quatre, huit, et cinq dixièmes fois quatre, vingt dixièmes, donc deux. En tout : dix ! Griknot creuse dans la roche chaude.",
+  "skills": [
+    {
+      "kind": "decimal_fois",
+      "decimals": 1,
+      "max": 5,
+      "tables": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "decimal_fois",
+      "decimals": 2,
+      "max": 3,
+      "tables": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "kind": "decimal_add",
+      "decimals": 2,
+      "max": 10
+    },
+    {
+      "kind": "decimal_sub",
+      "decimals": 2,
+      "max": 10
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un pain coûte deux euros. Combien coûtent sept pains ?",
+      "answer": 14
+    },
+    {
+      "text": "Griknot creuse quatre mètres par heure. Combien de mètres creuse-t-il en cinq heures ?",
+      "answer": 20,
+      "pokemon": 443
+    },
+    {
+      "text": "Une bouteille contient un litre et demi. Combien de litres dans quatre bouteilles ?",
+      "answer": 6
+    }
+  ],
+  "reward_pokemon": 443,
+  "boss": {
+    "pokemon": 443,
+    "hp": 4,
+    "taunt": "Griknot sort de la roche ! Multiplie les nombres à virgule pour le battre !"
+  }
+}

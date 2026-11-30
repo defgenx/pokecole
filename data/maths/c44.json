@@ -1,0 +1,74 @@
+{
+  "id": "c44",
+  "route": 44,
+  "level": "CM2",
+  "title": "Route 44 — le grand défi",
+  "region": "Cité des Étoiles",
+  "story": "Dernière route de toute l'aventure ! Les grands nombres, les fractions, la virgule, les pourcentages : tout ce que tu as appris depuis la Prairie des Nombres est ici. Regarde bien chaque calcul. Drattak t'attend dans le ciel de la cité.",
+  "skills": [
+    {
+      "kind": "decimal_add",
+      "decimals": 2,
+      "max": 10
+    },
+    {
+      "kind": "division_reste",
+      "tables": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "kind": "fraction_add",
+      "tables": [
+        5,
+        8,
+        10
+      ]
+    },
+    {
+      "kind": "pourcent",
+      "tables": [
+        10,
+        20,
+        25,
+        50,
+        75
+      ],
+      "max": 400
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        6,
+        7,
+        8,
+        9,
+        12
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Drattak vole quatre-vingts kilomètres par heure. Combien de kilomètres en trois heures et demie ?",
+      "answer": 280,
+      "pokemon": 373
+    },
+    {
+      "text": "Un vélo coûte deux cents euros. Il est soldé à vingt-cinq pour cent. Combien d'euros coûte-t-il maintenant ?",
+      "answer": 150
+    },
+    {
+      "text": "On partage cinquante baies entre huit Pokémon, pareil pour chacun. Combien de baies reste-t-il ?",
+      "answer": 2
+    }
+  ],
+  "reward_pokemon": 373,
+  "boss": {
+    "pokemon": 373,
+    "hp": 5,
+    "taunt": "Drattak traverse le ciel en criant ! Montre-lui que tu es prêt pour la ligue !"
+  }
+}

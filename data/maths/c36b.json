@@ -1,0 +1,19 @@
+{
+  "id": "c36b",
+  "route": 0,
+  "level": "CM1",
+  "title": "Arène des Décimaux — Manaphy",
+  "region": "Lac des Décimaux",
+  "story": "Au milieu du lac, l'eau se met à briller. Une petite forme bleue en sort : Manaphy, le prince des mers, un Pokémon légendaire ! Il connaît tous les nombres à virgule. Montre-lui que la virgule ne te fait pas peur.",
+  "legendary": true,
+  "badge": {
+    "id": "decimal",
+    "name": "Badge des Décimaux"
+  },
+  "reward_pokemon": 490,
+  "boss": {
+    "pokemon": 490,
+    "hp": 6,
+    "taunt": "Manaphy danse sur les vagues ! Calcule avec la virgule pour le rejoindre !"
+  }
+}

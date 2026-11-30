@@ -1287,6 +1287,284 @@
     "dex": "Le maître des trois géants. On raconte qu'il a tiré les continents avec des cordes."
   },
   {
+    "id": 264,
+    "name": "Linéon",
+    "syllables": [
+      "Li",
+      "né",
+      "on"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il court tout droit, plus vite qu'une voiture. Il ne sait pas tourner."
+  },
+  {
+    "id": 277,
+    "name": "Hélédelle",
+    "syllables": [
+      "Hé",
+      "lé",
+      "delle"
+    ],
+    "types": [
+      "Normal",
+      "Vol"
+    ],
+    "dex": "Elle vole très haut et plonge sur sa proie comme une flèche."
+  },
+  {
+    "id": 301,
+    "name": "Delcatty",
+    "say_as": "Delcati",
+    "syllables": [
+      "Del",
+      "ca",
+      "tty"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Un chat élégant qui dort où il veut. Il n'a pas de maison à lui."
+  },
+  {
+    "id": 387,
+    "name": "Tortipouss",
+    "syllables": [
+      "Tor",
+      "ti",
+      "pouss"
+    ],
+    "types": [
+      "Plante"
+    ],
+    "dex": "Une petite tortue avec une pousse sur la tête. Sa carapace est faite de terre."
+  },
+  {
+    "id": 418,
+    "name": "Mustébouée",
+    "syllables": [
+      "Mus",
+      "té",
+      "bou",
+      "ée"
+    ],
+    "types": [
+      "Eau"
+    ],
+    "dex": "Il nage en faisant tourner ses deux queues comme une hélice."
+  },
+  {
+    "id": 399,
+    "name": "Keunotor",
+    "syllables": [
+      "Keu",
+      "no",
+      "tor"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il ronge du bois toute la journée pour user ses grandes dents."
+  },
+  {
+    "id": 417,
+    "name": "Pachirisu",
+    "say_as": "Pachirizou",
+    "syllables": [
+      "Pa",
+      "chi",
+      "ri",
+      "su"
+    ],
+    "types": [
+      "Électrik"
+    ],
+    "dex": "Un écureuil qui cache des baies électriques dans les arbres."
+  },
+  {
+    "id": 403,
+    "name": "Lixy",
+    "say_as": "Lixi",
+    "syllables": [
+      "Li",
+      "xy"
+    ],
+    "types": [
+      "Électrik"
+    ],
+    "dex": "Sa fourrure brille quand il a peur. La lumière aveugle ses ennemis."
+  },
+  {
+    "id": 329,
+    "name": "Vibraninf",
+    "syllables": [
+      "Vi",
+      "bra",
+      "ninf"
+    ],
+    "types": [
+      "Sol",
+      "Dragon"
+    ],
+    "dex": "Il fait vibrer ses ailes si vite qu'on a mal à la tête."
+  },
+  {
+    "id": 330,
+    "name": "Libégon",
+    "syllables": [
+      "Li",
+      "bé",
+      "gon"
+    ],
+    "types": [
+      "Sol",
+      "Dragon"
+    ],
+    "dex": "On l'appelle l'esprit du désert. Ses ailes chantent dans le vent."
+  },
+  {
+    "id": 443,
+    "name": "Griknot",
+    "syllables": [
+      "Grik",
+      "not"
+    ],
+    "types": [
+      "Dragon",
+      "Sol"
+    ],
+    "dex": "Il vit dans des trous chauds et mord tout ce qui passe devant."
+  },
+  {
+    "id": 323,
+    "name": "Camérupt",
+    "syllables": [
+      "Ca",
+      "mé",
+      "rupt"
+    ],
+    "types": [
+      "Feu",
+      "Sol"
+    ],
+    "dex": "Il porte deux volcans sur le dos. Ils crachent du feu quand il se fâche."
+  },
+  {
+    "id": 427,
+    "name": "Laporeille",
+    "syllables": [
+      "La",
+      "po",
+      "reille"
+    ],
+    "types": [
+      "Normal"
+    ],
+    "dex": "Il enroule ses oreilles, puis les détend d'un coup pour frapper."
+  },
+  {
+    "id": 390,
+    "name": "Ouisticram",
+    "syllables": [
+      "Ouis",
+      "ti",
+      "cram"
+    ],
+    "types": [
+      "Feu"
+    ],
+    "dex": "Un petit singe très agile. La flamme de sa queue ne s'éteint jamais sous la pluie."
+  },
+  {
+    "id": 396,
+    "name": "Étourmi",
+    "syllables": [
+      "É",
+      "tour",
+      "mi"
+    ],
+    "types": [
+      "Normal",
+      "Vol"
+    ],
+    "dex": "Tout seul, il est faible. Alors il vole en très grand groupe."
+  },
+  {
+    "id": 373,
+    "name": "Drattak",
+    "syllables": [
+      "Dra",
+      "ttak"
+    ],
+    "types": [
+      "Dragon",
+      "Vol"
+    ],
+    "dex": "À force de rêver de voler, des ailes lui ont poussé. Il traverse le ciel en criant de joie."
+  },
+  {
+    "id": 488,
+    "name": "Cresselia",
+    "say_as": "Crésélia",
+    "legendary": true,
+    "syllables": [
+      "Cres",
+      "se",
+      "li",
+      "a"
+    ],
+    "types": [
+      "Psy"
+    ],
+    "dex": "Elle ressemble à un croissant de lune. Elle donne de beaux rêves."
+  },
+  {
+    "id": 490,
+    "name": "Manaphy",
+    "say_as": "Manafi",
+    "legendary": true,
+    "syllables": [
+      "Ma",
+      "na",
+      "phy"
+    ],
+    "types": [
+      "Eau"
+    ],
+    "dex": "Le prince des mers. Il naît au fond de l'eau froide et nage très loin."
+  },
+  {
+    "id": 485,
+    "name": "Heatran",
+    "say_as": "Hitrane",
+    "legendary": true,
+    "syllables": [
+      "Hea",
+      "tran"
+    ],
+    "types": [
+      "Feu",
+      "Acier"
+    ],
+    "dex": "Il vit dans les volcans. Son corps est en métal fondu."
+  },
+  {
+    "id": 494,
+    "name": "Victini",
+    "legendary": true,
+    "syllables": [
+      "Vic",
+      "ti",
+      "ni"
+    ],
+    "types": [
+      "Psy",
+      "Feu"
+    ],
+    "dex": "Le Pokémon de la victoire. On dit que celui qui est son ami gagne toujours."
+  },
+  {
     "id": 54,
     "name": "Psykokwak",
     "say_as": "Psikokouak",

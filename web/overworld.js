@@ -284,10 +284,66 @@ const OW_REGIONS = {
       'TTTTTTTTTTTTT',
     ],
   },
+  'Archipel du Million': {
+    look: 'archipel', tree: '🏝️',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TggWWWWWWWFPT',
+      'Tgg=2===3W..T',
+      'TWW=WWWW=W.TT',
+      '<=1=WWWW4=5=>',
+      'TWWWWWWWW.WWT',
+      'TWWWWWWWWggWT',
+      'TWWWWWWWWWWWT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Lac des Décimaux': {
+    look: 'lac', tree: '🐚',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TP.2=====3.FT',
+      'T..=WWWWW=ggT',
+      'T.F=WWWWW=ggT',
+      '<=1=WWWWW4==T',
+      'TggTWWWWWTT=T',
+      'Tgg.F.TTTT5=>',
+      'T...F...TTTTT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Canyon du Milliard': {
+    look: 'canyon', tree: '🏺',
+    map: [
+      'TTTTTTTTTTTTT',
+      '<=1====2TggPT',
+      'TTTTTTT=TggTT',
+      'TF.4===3.g.TT',
+      'TF.=TTTTTTTTT',
+      'T..=====5===>',
+      'TggTTTTTTTTTT',
+      'TggF.F.TTTTTT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
+  'Cité des Étoiles': {
+    look: 'etoiles', tree: '⭐',
+    map: [
+      'TTTTTTTTTTTTT',
+      'TFF.T3===4TPT',
+      'T...T=TTT=T.T',
+      'T.gg.=TTT=T.T',
+      '<=1==2TTT5==>',
+      'T.gg.TTTTT.FT',
+      'T....TTTTTggT',
+      'TF.F.TTTTTggT',
+      'TTTTTTTTTTTTT',
+    ],
+  },
 };
 const OW_DEFAULT = OW_REGIONS['Forêt Émeraude'];
 // Water you can fish in: not lava, the Ultra void or the Académie fountain.
-const OW_NO_FISH = new Set(['volcan', 'failles', 'academie', 'desert']);
+const OW_NO_FISH = new Set(['volcan', 'failles', 'academie', 'desert', 'etoiles', 'canyon']);
 const owRegion = (name) => OW_REGIONS[name] || OW_DEFAULT;
 
 // spoken() marks a literal as a voice line: speech_coverage_test.go finds

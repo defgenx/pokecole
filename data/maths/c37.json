@@ -1,0 +1,69 @@
+{
+  "id": "c37",
+  "route": 37,
+  "level": "CM2",
+  "title": "Route 37 — les nombres jusqu'au milliard",
+  "region": "Canyon du Milliard",
+  "story": "Le Canyon du Milliard est si profond qu'on n'en voit pas le fond. Mille millions font un milliard : un un, suivi de neuf zéros. Vibraninf fait vibrer ses ailes si vite que tout le canyon résonne.",
+  "skills": [
+    {
+      "kind": "nombre",
+      "numbers": [
+        2000000,
+        5000000,
+        10000000,
+        25000000,
+        50000000,
+        100000000,
+        250000000,
+        500000000,
+        750000000,
+        1000000000
+      ]
+    },
+    {
+      "kind": "grand",
+      "min": 1000000,
+      "max": 999000000,
+      "step": 1000000
+    },
+    {
+      "kind": "petit",
+      "min": 1000000,
+      "max": 999000000,
+      "step": 1000000
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 1000000000,
+      "step": 100000000
+    },
+    {
+      "kind": "addition",
+      "max": 1000000000,
+      "step": 100000000
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un pays a soixante millions d'habitants. Son voisin en a quarante millions. Combien d'habitants en tout ?",
+      "answer": 100000000
+    },
+    {
+      "text": "Il y a un milliard de grains de sable. Le vent en emporte deux cents millions. Combien de grains reste-t-il ?",
+      "answer": 800000000
+    },
+    {
+      "text": "Vibraninf bat des ailes trois millions de fois par jour. Combien de fois en deux jours ?",
+      "answer": 6000000,
+      "pokemon": 329
+    }
+  ],
+  "reward_pokemon": 329,
+  "boss": {
+    "pokemon": 329,
+    "hp": 4,
+    "taunt": "Vibraninf fait trembler le canyon ! Lis les nombres géants pour le calmer !"
+  }
+}

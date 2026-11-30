@@ -1,0 +1,68 @@
+{
+  "id": "c43",
+  "route": 43,
+  "level": "CM2",
+  "title": "Route 43 — la proportionnalité",
+  "region": "Cité des Étoiles",
+  "story": "Si un cahier coûte deux euros, trois cahiers coûtent trois fois plus. Quand une quantité double, l'autre double aussi : c'est la proportionnalité. Étourmi vole en groupe : deux fois plus d'oiseaux, deux fois plus d'ailes !",
+  "skills": [
+    {
+      "kind": "multiplication",
+      "tables": [
+        12,
+        15,
+        25
+      ],
+      "min": 2,
+      "max": 9
+    },
+    {
+      "kind": "division",
+      "tables": [
+        4,
+        5,
+        6,
+        8
+      ]
+    },
+    {
+      "kind": "fraction_de",
+      "tables": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "b_max": 1,
+      "max": 120
+    },
+    {
+      "kind": "pourcent",
+      "tables": [
+        10,
+        50
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Trois cahiers coûtent six euros. Combien coûtent neuf cahiers ?",
+      "answer": 18
+    },
+    {
+      "text": "Étourmi vole dix kilomètres en deux heures. Combien de kilomètres vole-t-il en six heures ?",
+      "answer": 30,
+      "pokemon": 396
+    },
+    {
+      "text": "Pour quatre personnes, il faut deux cents grammes de farine. Combien de grammes pour huit personnes ?",
+      "answer": 400
+    }
+  ],
+  "reward_pokemon": 396,
+  "boss": {
+    "pokemon": 396,
+    "hp": 4,
+    "taunt": "Étourmi arrive avec tout son groupe ! Calcule juste pour les compter !"
+  }
+}

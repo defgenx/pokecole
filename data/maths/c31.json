@@ -1,0 +1,58 @@
+{
+  "id": "c31",
+  "route": 31,
+  "level": "CM1",
+  "title": "Route 31 — les fractions",
+  "region": "Archipel du Million",
+  "story": "Voici les fractions ! On coupe une barre en parts égales. Le nombre du bas dit en combien de parts on a coupé. Le nombre du haut dit combien de parts on prend. Trois quarts : coupé en quatre, on en prend trois. Delcatty veut la plus grosse part.",
+  "skills": [
+    {
+      "kind": "fraction",
+      "tables": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "kind": "fraction",
+      "tables": [
+        5,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "kind": "fraction_de",
+      "tables": [
+        2,
+        4
+      ],
+      "b_max": 1
+    }
+  ],
+  "problems": [
+    {
+      "text": "Delcatty mange un quart d'un gâteau de douze parts. Combien de parts mange-t-il ?",
+      "answer": 3,
+      "pokemon": 301
+    },
+    {
+      "text": "Il y a vingt baies. Pikachu en prend la moitié. Combien de baies prend-il ?",
+      "answer": 10,
+      "pokemon": 25
+    },
+    {
+      "text": "Une tablette a huit carrés. Évoli en mange un quart. Combien de carrés mange-t-il ?",
+      "answer": 2,
+      "pokemon": 133
+    }
+  ],
+  "reward_pokemon": 301,
+  "boss": {
+    "pokemon": 301,
+    "hp": 4,
+    "taunt": "Delcatty veut la plus grosse part ! Lis bien les fractions !"
+  }
+}

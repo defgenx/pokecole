@@ -13,6 +13,10 @@ const KIND_NAMES = {
   cpt: 'Compter', nb: 'Nombres dictés', cmp: 'Comparer', suite: 'Suites', diz: 'Dizaines',
   add: 'Additions', sub: 'Soustractions', cpl: 'Compléments', dbl: 'Doubles', moit: 'Moitiés',
   mul: 'Multiplications', div: 'Divisions', pb: 'Problèmes',
+  mult: 'Multiples', divr: 'Divisions avec reste', frac: 'Fractions', fde: 'Fraction d\'un nombre',
+  fadd: 'Additions de fractions', fdec: 'Fractions et décimaux', dcmp: 'Comparer des décimaux',
+  dadd: 'Additions de décimaux', dsub: 'Soustractions de décimaux', dmul: 'Décimaux × nombre',
+  ddiv: 'Décimaux ÷ 10, 100…', pct: 'Pourcentages',
 };
 
 const fmtS = (ms) => (ms ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : '—');

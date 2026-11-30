@@ -2,6 +2,7 @@ package curriculum
 
 import (
 	"fmt"
+	"math/big"
 	"strconv"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func TestNumberWords(t *testing.T) {
 	}
 }
 
-// number reads a label back ("2 345" → 2345).
+// number reads a whole-number label back ("2 345" → 2345).
 func number(t *testing.T, label string) int {
 	t.Helper()
 	n, err := strconv.Atoi(strings.ReplaceAll(label, " ", ""))
@@ -38,33 +39,57 @@ func number(t *testing.T, label string) int {
 	return n
 }
 
-// solve computes a written calculation: "3 + ? = 10" → 7, "moitié de 8 = ?" → 4.
-func solve(t *testing.T, show string) (int, bool) {
-	t.Helper()
-	f := strings.Fields(strings.ReplaceAll(show, " ", ""))
-	if len(f) == 5 && f[0] == "moitié" {
-		n, _ := strconv.Atoi(f[2])
-		return n / 2, true
+// value reads any number the game writes — "2 345", "2,5", "3/4" — as an
+// exact fraction.
+func value(s string) (*big.Rat, bool) {
+	s = strings.ReplaceAll(strings.ReplaceAll(s, " ", ""), ",", ".")
+	return new(big.Rat).SetString(s)
+}
+
+// solve computes a written calculation, whatever its numbers: "3 + ? = 10",
+// "moitié de 8 = ?", "1/5 + 2/5 = ?", "3/4 de 20 = ?", "25 % de 80 = ?",
+// "3/10 = ?". ok is false for a form it does not know.
+func solve(show string) (*big.Rat, bool) {
+	// The thin space inside a number would split it in two fields.
+	f := strings.Fields(strings.ReplaceAll(show, "\u202f", ""))
+	half := big.NewRat(1, 2)
+	switch {
+	case len(f) == 5 && f[0] == "moitié":
+		n, ok := value(f[2])
+		return n.Mul(n, half), ok
+	case len(f) == 5 && f[1] == "de": // 3/4 de 20 = ?
+		a, ok1 := value(f[0])
+		b, ok2 := value(f[2])
+		return a.Mul(a, b), ok1 && ok2
+	case len(f) == 6 && f[1] == "%": // 25 % de 80 = ?
+		p, ok1 := value(f[0])
+		w, ok2 := value(f[3])
+		return p.Mul(p, w).Mul(p, big.NewRat(1, 100)), ok1 && ok2
+	case len(f) == 3 && f[1] == "=": // 3/10 = ?
+		return value(f[0])
+	case len(f) != 5 || f[3] != "=":
+		return nil, false
 	}
-	if len(f) != 5 || f[3] != "=" {
-		return 0, false
-	}
-	val := func(s string) int { n, _ := strconv.Atoi(s); return n }
-	a, op, b, c := val(f[0]), f[1], val(f[2]), val(f[4])
+	a, okA := value(f[0])
 	if f[2] == "?" { // a + ? = c
-		return c - a, op == "+"
+		c, okC := value(f[4])
+		return c.Sub(c, a), okA && okC && f[1] == "+"
 	}
-	switch op {
+	b, okB := value(f[2])
+	if !okA || !okB {
+		return nil, false
+	}
+	switch f[1] {
 	case "+":
-		return a + b, true
+		return a.Add(a, b), true
 	case "−":
-		return a - b, true
+		return a.Sub(a, b), true
 	case "×":
-		return a * b, true
+		return a.Mul(a, b), true
 	case "÷":
-		return a / b, a%b == 0
+		return a.Quo(a, b), b.Sign() != 0
 	}
-	return 0, false
+	return nil, false
 }
 
 // Every calcul session is playable: each question has exactly one right
@@ -97,7 +122,7 @@ func TestMathSessionsAreSound(t *testing.T) {
 				}
 				for _, it := range items {
 					checkMathItem(t, ep.ID, it)
-					if a.Fight != nil && strings.HasPrefix(it.ID, "cmp:") {
+					if a.Fight != nil && (strings.HasPrefix(it.ID, "cmp:") || strings.HasPrefix(it.ID, "dcmp:")) {
 						t.Fatalf("%s: the fight asks a comparison, which its one instruction cannot explain", ep.ID)
 					}
 				}
@@ -120,49 +145,80 @@ func checkMathItem(t *testing.T, ep string, it Item) {
 	if it.Math == nil || it.ID == "" {
 		t.Fatalf("%s: item %q is not a calcul question", ep, it.ID)
 	}
-	seen, right := map[string]bool{}, -1
+	seen, right := map[string]bool{}, ""
 	for _, ch := range it.Choices {
-		if seen[ch.Label] {
-			t.Fatalf("%s %s: tile %q twice", ep, it.ID, ch.Label)
+		if seen[ch.Label] || ch.Label == "" {
+			t.Fatalf("%s %s: tile %q twice or empty", ep, it.ID, ch.Label)
 		}
 		seen[ch.Label] = true
-		if n := number(t, ch.Label); n < 0 {
-			t.Fatalf("%s %s: negative tile %d", ep, it.ID, n)
-		} else if ch.Correct {
-			if right >= 0 {
+		if ch.Correct {
+			if right != "" {
 				t.Fatalf("%s %s: two right tiles", ep, it.ID)
 			}
-			right = n
+			right = ch.Label
 		}
 	}
-	if right < 0 || len(it.Choices) < 2 {
+	if right == "" || len(it.Choices) < 2 {
 		t.Fatalf("%s %s: %d tile(s), right one missing", ep, it.ID, len(it.Choices))
 	}
-	m := it.Math
+	// No wrong tile is worth the right one (0,5 next to 0,50), and none is negative.
+	rightVal, isNumber := value(right)
+	for _, ch := range it.Choices {
+		if v, ok := value(ch.Label); ok && v.Sign() < 0 {
+			t.Fatalf("%s %s: negative tile %s", ep, it.ID, ch.Label)
+		} else if ok && isNumber && !ch.Correct && v.Cmp(rightVal) == 0 {
+			t.Fatalf("%s %s: wrong tile %s is worth the right one %s", ep, it.ID, ch.Label, right)
+		}
+	}
+	m, kind := it.Math, strings.SplitN(it.ID, ":", 2)[0]
 	switch {
+	case kind == "divr": // 17 ÷ 5 = ? → "3 reste 2"
+		var n, d, q, r int
+		show := strings.ReplaceAll(m.Show, " ", "")
+		if _, err := fmt.Sscanf(show, "%d ÷ %d = ?", &n, &d); err != nil {
+			t.Fatalf("%s %s: %q", ep, it.ID, m.Show)
+		}
+		if _, err := fmt.Sscanf(right, "%d reste %d", &q, &r); err != nil || d*q+r != n || r < 0 || r >= d {
+			t.Fatalf("%s %s: %q is not %s", ep, it.ID, m.Show, right)
+		}
+	case kind == "mult": // table de 6 : ? → the only multiple among the tiles
+		var table int
+		if _, err := fmt.Sscanf(m.Show, "table de %d : ?", &table); err != nil {
+			t.Fatalf("%s %s: %q", ep, it.ID, m.Show)
+		}
+		for _, ch := range it.Choices {
+			if (number(t, ch.Label)%table == 0) != ch.Correct {
+				t.Fatalf("%s %s: tile %s in the table of %d", ep, it.ID, ch.Label, table)
+			}
+		}
 	case m.Show != "":
-		if want, ok := solve(t, m.Show); !ok || want != right {
-			t.Fatalf("%s %s: %q answers %d, the right tile says %d", ep, it.ID, m.Show, want, right)
+		if want, ok := solve(m.Show); !ok || !isNumber || want.Cmp(rightVal) != 0 {
+			t.Fatalf("%s %s: %q answers %v, the right tile says %s", ep, it.ID, m.Show, want, right)
 		}
 	case m.Count > 0:
-		if m.Count != right || m.Sprite == "" {
-			t.Fatalf("%s %s: %d Pokémon shown, right tile %d", ep, it.ID, m.Count, right)
+		if m.Count != number(t, right) || m.Sprite == "" {
+			t.Fatalf("%s %s: %d Pokémon shown, right tile %s", ep, it.ID, m.Count, right)
 		}
 	case m.Blocks != nil:
-		if n := m.Blocks[0]*1000 + m.Blocks[1]*100 + m.Blocks[2]*10 + m.Blocks[3]; n != right {
-			t.Fatalf("%s %s: blocks show %d, right tile %d", ep, it.ID, n, right)
+		if n := m.Blocks[0]*1000 + m.Blocks[1]*100 + m.Blocks[2]*10 + m.Blocks[3]; n != number(t, right) {
+			t.Fatalf("%s %s: blocks show %d, right tile %s", ep, it.ID, n, right)
+		}
+	case m.Frac != nil:
+		if len(m.Frac) != 2 || m.Frac[0] < 1 || m.Frac[0] >= m.Frac[1] || right != fracLabel(m.Frac[0], m.Frac[1]) {
+			t.Fatalf("%s %s: bar %v, right tile %s", ep, it.ID, m.Frac, right)
 		}
 	case m.Seq != nil:
-		checkSequence(t, ep, it, right)
+		checkSequence(t, ep, it, number(t, right))
 	case m.Listen:
 		if it.Audio == "" {
 			t.Fatalf("%s %s: nothing to listen to", ep, it.ID)
 		}
-	case strings.HasPrefix(it.ID, "cmp:"):
+	case kind == "cmp" || kind == "dcmp":
+		biggest := strings.HasPrefix(strings.SplitN(it.ID, ":", 2)[1], "max")
 		for _, ch := range it.Choices {
-			n := number(t, ch.Label)
-			if (strings.HasPrefix(it.ID, "cmp:max") && n > right) || (strings.HasPrefix(it.ID, "cmp:min") && n < right) {
-				t.Fatalf("%s %s: %d beats the right tile %d", ep, it.ID, n, right)
+			v, ok := value(ch.Label)
+			if !ok || (biggest && v.Cmp(rightVal) > 0) || (!biggest && v.Cmp(rightVal) < 0) {
+				t.Fatalf("%s %s: %s beats the right tile %s", ep, it.ID, ch.Label, right)
 			}
 		}
 	default:
@@ -282,6 +338,20 @@ func TestCalculPokemonSayWhere(t *testing.T) {
 		}
 		if got := c.Where(ep.RewardPokemon); got != want {
 			t.Errorf("%s: Where(%d) = %q", ep.ID, ep.RewardPokemon, got)
+		}
+	}
+}
+
+func TestNumberWordsBeyondTenThousand(t *testing.T) {
+	for n, want := range map[int]string{
+		13000: "treize mille", 80000: "quatre-vingt mille", 200000: "deux cent mille",
+		203000: "deux cent trois mille", 306000: "trois cent six mille", 110000: "cent dix mille",
+		250400: "deux cent cinquante mille quatre cents", 1000000: "un million",
+		2500000: "deux millions cinq cent mille", 1000000000: "un milliard",
+		3200000000: "trois milliards deux cents millions",
+	} {
+		if got := NumberWords(n); got != want {
+			t.Errorf("NumberWords(%d) = %q, want %q", n, got, want)
 		}
 	}
 }

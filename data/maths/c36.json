@@ -1,0 +1,63 @@
+{
+  "id": "c36",
+  "route": 36,
+  "level": "CM1",
+  "title": "Route 36 — multiplier et diviser par 10, 100, 1 000",
+  "region": "Lac des Décimaux",
+  "story": "Multiplier par dix, c'est rendre chaque chiffre dix fois plus grand : la virgule se déplace d'un rang. Trois virgule quarante-cinq fois dix : trente-quatre virgule cinq. Diviser par dix fait le contraire. Lixy fait des étincelles à chaque bonne réponse.",
+  "skills": [
+    {
+      "kind": "decimal_fois",
+      "decimals": 1,
+      "tables": [
+        10,
+        100
+      ]
+    },
+    {
+      "kind": "decimal_fois",
+      "decimals": 2,
+      "tables": [
+        10,
+        100,
+        1000
+      ]
+    },
+    {
+      "kind": "decimal_div",
+      "tables": [
+        10,
+        100
+      ]
+    },
+    {
+      "kind": "multiplication",
+      "tables": [
+        1000
+      ],
+      "min": 2,
+      "max": 99
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un cahier coûte deux euros. Combien coûtent cent cahiers ?",
+      "answer": 200
+    },
+    {
+      "text": "Lixy fait dix étincelles par seconde. Combien d'étincelles en une minute ?",
+      "answer": 600,
+      "pokemon": 403
+    },
+    {
+      "text": "Mille billes pèsent cinq mille grammes. Combien de grammes pèse une bille ?",
+      "answer": 5
+    }
+  ],
+  "reward_pokemon": 403,
+  "boss": {
+    "pokemon": 403,
+    "hp": 4,
+    "taunt": "Lixy brille de toutes ses forces ! Déplace la virgule pour l'approcher !"
+  }
+}

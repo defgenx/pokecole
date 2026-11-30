@@ -1,0 +1,69 @@
+{
+  "id": "c29",
+  "route": 29,
+  "level": "CM1",
+  "title": "Route 29 — les nombres jusqu'au million",
+  "region": "Archipel du Million",
+  "story": "Bienvenue chez les grands ! L'Archipel du Million compte tant d'îles qu'il faut de très grands nombres pour les dire. Mille milliers font un million. Linéon file d'une île à l'autre, tout droit, sans jamais tourner.",
+  "skills": [
+    {
+      "kind": "nombre",
+      "numbers": [
+        12000,
+        25000,
+        40000,
+        75000,
+        100000,
+        150000,
+        200000,
+        250000,
+        300000,
+        500000,
+        750000,
+        1000000
+      ]
+    },
+    {
+      "kind": "grand",
+      "min": 10000,
+      "max": 999999
+    },
+    {
+      "kind": "petit",
+      "min": 10000,
+      "max": 999999
+    },
+    {
+      "kind": "suite",
+      "min": 0,
+      "max": 1000000,
+      "step": 100000
+    },
+    {
+      "kind": "addition",
+      "max": 1000000,
+      "step": 100000
+    }
+  ],
+  "problems": [
+    {
+      "text": "Une île a deux cent mille habitants. Sa voisine en a trois cent mille. Combien d'habitants en tout ?",
+      "answer": 500000
+    },
+    {
+      "text": "Linéon a couru neuf cent mille pas. Il lui en reste cent mille. Combien de pas fera-t-il en tout ?",
+      "answer": 1000000,
+      "pokemon": 264
+    },
+    {
+      "text": "Le trésor vaut un million de pièces. On en a trouvé quatre cent mille. Combien de pièces manque-t-il ?",
+      "answer": 600000
+    }
+  ],
+  "reward_pokemon": 264,
+  "boss": {
+    "pokemon": 264,
+    "hp": 4,
+    "taunt": "Linéon fonce tout droit ! Lis les très grands nombres pour l'arrêter !"
+  }
+}

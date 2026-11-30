@@ -1,6 +1,7 @@
 package curriculum
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 )
@@ -13,7 +14,7 @@ var (
 	numTens = map[int]string{20: "vingt", 30: "trente", 40: "quarante", 50: "cinquante", 60: "soixante"}
 )
 
-// NumberWords spells n (0–9999) the way the voice must say it: "soixante et
+// NumberWords spells n (below a thousand billion) the way the voice must say it: "soixante et
 // onze", "quatre-vingts", "deux cent un". The digits stay on screen; the words
 // only make the clip's text (and so its file name) unambiguous for the TTS.
 func NumberWords(n int) string {
@@ -56,12 +57,30 @@ func NumberWords(n int) string {
 			return head
 		}
 		return head + " " + NumberWords(rest)
-	default:
+	case n < 1000000:
 		t, rest := n/1000, n%1000
 		head := "mille"
 		if t > 1 {
-			// "quatre-vingts" loses its s before mille; it cannot occur below 10 000.
-			head = NumberWords(t) + " mille"
+			// "cents" and "quatre-vingts" lose their s before mille.
+			head = NumberWords(t)
+			if strings.HasSuffix(head, "cents") || strings.HasSuffix(head, "quatre-vingts") {
+				head = strings.TrimSuffix(head, "s")
+			}
+			head += " mille"
+		}
+		if rest == 0 {
+			return head
+		}
+		return head + " " + NumberWords(rest)
+	default:
+		unit, size := "million", 1000000
+		if n >= 1000000000 {
+			unit, size = "milliard", 1000000000
+		}
+		t, rest := n/size, n%size
+		head := NumberWords(t) + " " + unit
+		if t > 1 {
+			head += "s"
 		}
 		if rest == 0 {
 			return head
@@ -85,4 +104,14 @@ func Digits(n int) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// Decimal writes thousandths as the child sees a decimal number: 2500 →
+// "2,5", 345 → "0,345", 3000 → "3" — the French comma, no trailing zero.
+func Decimal(milli int) string {
+	whole, frac := milli/1000, milli%1000
+	if frac == 0 {
+		return Digits(whole)
+	}
+	return Digits(whole) + "," + strings.TrimRight(fmt.Sprintf("%03d", frac), "0")
 }

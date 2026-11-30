@@ -149,6 +149,7 @@ var Badges = map[string]bool{
 	// The calcul adventure.
 	"nombres": true, "addition": true, "dizaine": true, "centaine": true,
 	"tables": true, "millier": true, "calcul": true,
+	"sommet": true, "fraction": true, "decimal": true, "milliard": true,
 }
 
 // Episode is one ~12 minute session: a declaration of content, not a script.

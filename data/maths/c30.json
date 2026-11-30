@@ -1,0 +1,65 @@
+{
+  "id": "c30",
+  "route": 30,
+  "level": "CM1",
+  "title": "Route 30 — les multiples et la division avec reste",
+  "region": "Archipel du Million",
+  "story": "Un multiple, c'est un nombre que l'on trouve dans une table : douze est dans la table de trois. Et quand un partage ne tombe pas juste, il y a un reste. Dix-sept baies pour cinq amis : trois chacun, il en reste deux. Hélédelle surveille le partage.",
+  "skills": [
+    {
+      "kind": "multiple",
+      "tables": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "kind": "multiple",
+      "tables": [
+        4,
+        6,
+        9
+      ]
+    },
+    {
+      "kind": "division_reste",
+      "tables": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "kind": "division_reste",
+      "tables": [
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Hélédelle partage vingt-trois graines entre quatre oisillons, pareil pour chacun. Combien de graines reste-t-il ?",
+      "answer": 3,
+      "pokemon": 277
+    },
+    {
+      "text": "On range trente œufs par boîtes de six. Combien de boîtes pleines y a-t-il ?",
+      "answer": 5
+    },
+    {
+      "text": "Vingt-neuf enfants font des équipes de cinq. Combien d'enfants n'ont pas d'équipe ?",
+      "answer": 4
+    }
+  ],
+  "reward_pokemon": 277,
+  "boss": {
+    "pokemon": 277,
+    "hp": 4,
+    "taunt": "Hélédelle plonge du ciel ! Partage sans te tromper pour l'éviter !"
+  }
+}

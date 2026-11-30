@@ -1,0 +1,48 @@
+{
+  "id": "c34",
+  "route": 34,
+  "level": "CM1",
+  "title": "Route 34 — comparer les décimaux",
+  "region": "Lac des Décimaux",
+  "story": "Attention au piège ! Zéro virgule cinq est plus grand que zéro virgule quarante-cinq. Pour comparer, regarde d'abord les dixièmes, puis les centièmes. Le nombre le plus long n'est pas toujours le plus grand ! Keunotor ronge, ronge, et compare ses bûches.",
+  "skills": [
+    {
+      "kind": "grand_decimal",
+      "max": 9
+    },
+    {
+      "kind": "petit_decimal",
+      "max": 9
+    },
+    {
+      "kind": "fraction_decimal",
+      "tables": [
+        2,
+        4,
+        5
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "text": "Keunotor a deux bûches. L'une mesure un demi-mètre. Combien de centimètres mesure-t-elle ?",
+      "answer": 50,
+      "pokemon": 399
+    },
+    {
+      "text": "Un quart d'heure dure quinze minutes. Combien de minutes durent trois quarts d'heure ?",
+      "answer": 45
+    },
+    {
+      "text": "Une course fait un kilomètre. Pikachu en a couru la moitié. Combien de mètres a-t-il courus ?",
+      "answer": 500,
+      "pokemon": 25
+    }
+  ],
+  "reward_pokemon": 399,
+  "boss": {
+    "pokemon": 399,
+    "hp": 4,
+    "taunt": "Keunotor compare ses bûches ! Trouve le plus grand nombre !"
+  }
+}

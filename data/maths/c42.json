@@ -1,0 +1,62 @@
+{
+  "id": "c42",
+  "route": 42,
+  "level": "CM2",
+  "title": "Route 42 — les pourcentages",
+  "region": "Cité des Étoiles",
+  "story": "Pour cent veut dire sur cent. Cinquante pour cent, c'est la moitié. Vingt-cinq pour cent, c'est le quart. Dix pour cent, c'est le dixième. Dans les magasins de la cité, tout est en soldes ! Ouisticram grimpe aux lampadaires.",
+  "skills": [
+    {
+      "kind": "pourcent",
+      "tables": [
+        50
+      ]
+    },
+    {
+      "kind": "pourcent",
+      "tables": [
+        10,
+        25
+      ]
+    },
+    {
+      "kind": "pourcent",
+      "tables": [
+        20,
+        75
+      ],
+      "max": 400
+    },
+    {
+      "kind": "fraction_de",
+      "tables": [
+        2,
+        4,
+        10
+      ],
+      "b_max": 1,
+      "max": 200
+    }
+  ],
+  "problems": [
+    {
+      "text": "Un jouet coûte quarante euros. Il est soldé à cinquante pour cent. Combien d'euros coûte-t-il maintenant ?",
+      "answer": 20
+    },
+    {
+      "text": "Dans une école de trois cents élèves, dix pour cent sont malades. Combien d'élèves sont malades ?",
+      "answer": 30
+    },
+    {
+      "text": "Ouisticram a quatre-vingts bananes. Il en mange vingt-cinq pour cent. Combien de bananes mange-t-il ?",
+      "answer": 20,
+      "pokemon": 390
+    }
+  ],
+  "reward_pokemon": 390,
+  "boss": {
+    "pokemon": 390,
+    "hp": 4,
+    "taunt": "Ouisticram grimpe partout ! Calcule les pourcentages pour l'attraper !"
+  }
+}
