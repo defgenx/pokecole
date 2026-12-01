@@ -289,7 +289,9 @@ func (c *Curriculum) validateWild() []error {
 		if strings.ToLower(strings.Join(p.Syllables, "")) != strings.ToLower(p.Name) {
 			errs = append(errs, fmt.Errorf("%s: découpage %v ne recompose pas le nom", where, p.Syllables))
 		}
-		if p.SayAs != "" {
+		// A say_as that only spells a mute e out ("Mateuloutre") keeps the
+		// reading: the voice swallows that e, the child does not.
+		if p.SayAs != "" && !strings.EqualFold(strings.ReplaceAll(p.SayAs, "eu", "e"), p.Name) {
 			errs = append(errs, fmt.Errorf("%s: un nom qui a besoin d'un say_as ne se lit pas tel quel, retire ses syllabes", where))
 		}
 		gs, err := Segment(p.Name, all)

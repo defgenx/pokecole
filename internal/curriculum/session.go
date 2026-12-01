@@ -916,7 +916,7 @@ func phraseItems(sentences []Sentence, words []Word, nChoices int) []Item {
 		}
 		inSentence := map[string]bool{}
 		for _, w := range toks {
-			it.SyllableAudio = append(it.SyllableAudio, speech.URL(w, speech.StyleWord))
+			it.SyllableAudio = append(it.SyllableAudio, speech.URL(SpokenWord(w), speech.StyleWord))
 			inSentence[strings.ToLower(w)] = true
 		}
 
@@ -1439,7 +1439,7 @@ func (c *Curriculum) SpeechTexts() []SpeechItem {
 		for _, s := range ep.Sentences {
 			add(s.Spoken(), speech.StyleWord)
 			for _, w := range sentenceWords(s.Text) {
-				add(w, speech.StyleWord)
+				add(SpokenWord(w), speech.StyleWord)
 			}
 		}
 	}

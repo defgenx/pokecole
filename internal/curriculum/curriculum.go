@@ -315,6 +315,18 @@ func (c *Curriculum) Roster() []Pokemon {
 // curriculum per process and reloading just rewrites the same entries.
 var sylPron = map[string]string{}
 
+// nameSayAs maps a Pokémon name to its respelling, set by Load.
+var nameSayAs = map[string]string{}
+
+// SpokenWord is one word of a sentence as the voice says it when it is
+// tapped: a Pokémon name is said like its own clip.
+func SpokenWord(w string) string {
+	if p, ok := nameSayAs[w]; ok {
+		return p
+	}
+	return w
+}
+
 // SpokenSyllable resolves a syllable to what the voice should actually say.
 func SpokenSyllable(s string) string {
 	if p, ok := sylPron[strings.ToLower(s)]; ok {
@@ -414,6 +426,12 @@ func Load(dir string) (*Curriculum, error) {
 	}
 	allSigns = c.allGraphemes()
 	soundKeys.Clear()
+	nameSayAs = map[string]string{}
+	for _, p := range c.Pokemon {
+		if p.SayAs != "" {
+			nameSayAs[p.Name] = p.SayAs
+		}
+	}
 	for i := range c.Episodes {
 		if c.Episodes[i].Region == "" {
 			c.Episodes[i].Region = "Lecturia"

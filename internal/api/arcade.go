@@ -143,7 +143,7 @@ func (s *Server) handleArcade(w http.ResponseWriter, r *http.Request) {
 			Emoji: pic.Emoji, Sprite: pic.Sprite, Icon: pic.Icon}
 		for _, wd := range curriculum.SentenceWords(sn.Text) {
 			v.Words = append(v.Words, wd)
-			v.WordAudio = append(v.WordAudio, speech.URL(wd, speech.StyleWord))
+			v.WordAudio = append(v.WordAudio, speech.URL(curriculum.SpokenWord(wd), speech.StyleWord))
 		}
 		out.Sentences = append(out.Sentences, v)
 	}

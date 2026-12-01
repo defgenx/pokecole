@@ -58,8 +58,8 @@
   {"id": 171, "name": "Lanturn", "water": true, "syllables": ["Lan", "turn"]},
   {"id": 173, "name": "Mélo", "syllables": ["Mé", "lo"]},
   {"id": 174, "name": "Toudoudou", "syllables": ["Tou", "dou", "dou"]},
-  {"id": 175, "name": "Togepi", "syllables": ["To", "ge", "pi"]},
-  {"id": 176, "name": "Togetic", "syllables": ["To", "ge", "tic"]},
+  {"id": 175, "name": "Togepi", "say_as": "Toguépi"},
+  {"id": 176, "name": "Togetic", "say_as": "Toguétic"},
   {"id": 177, "name": "Natu", "syllables": ["Na", "tu"]},
   {"id": 178, "name": "Xatu", "syllables": ["Xa", "tu"]},
   {"id": 181, "name": "Pharamp", "syllables": ["Pha", "ramp"]},
@@ -103,7 +103,7 @@
   {"id": 349, "name": "Barpau", "water": true, "syllables": ["Bar", "pau"]},
   {"id": 422, "name": "Sancoki", "water": true, "syllables": ["San", "co", "ki"]},
   {"id": 363, "name": "Obalie", "water": true, "syllables": ["O", "ba", "lie"]},
-  {"id": 502, "name": "Mateloutre", "water": true, "syllables": ["Ma", "te", "lou", "tre"]},
+  {"id": 502, "name": "Mateloutre", "say_as": "Mateuloutre", "water": true, "syllables": ["Ma", "te", "lou", "tre"]},
   {"id": 515, "name": "Flotajou", "water": true, "syllables": ["Flo", "ta", "jou"]},
   {"id": 550, "name": "Bargantua", "water": true, "syllables": ["Bar", "gan", "tu", "a"]}
 ]

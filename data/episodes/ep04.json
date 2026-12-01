@@ -29,6 +29,7 @@
     },
     {
       "text": "Sabelette",
+      "say_as": "Sabeulette",
       "pokemon": 27,
       "syllables": [
         "Sa",
@@ -77,10 +78,12 @@
     },
     {
       "text": "Caninos adore Sabelette.",
+      "say_as": "Caninos adore Sabeulette.",
       "pokemon": 58
     },
     {
       "text": "Sabelette imite Abo.",
+      "say_as": "Sabeulette imite Abo.",
       "pokemon": 27
     }
   ],

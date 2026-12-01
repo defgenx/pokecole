@@ -254,6 +254,13 @@ continuant à voir la vraie orthographe :
 {"id": 16, "name": "Roucool", "say_as": "Roukoul",   ...}
 ```
 
+Deux cas à connaître. Un **e muet au milieu d'un nom** est avalé par la voix
+(« Sablette ») alors que l'enfant le lit : le `say_as` l'écrit `eu`
+(`Sabelette` → `Sabeulette`, `Mateloutre` → `Mateuloutre`). Un **g dur devant
+e** (`Togepi` → `Toguépi`) : la voix dit le nom juste, mais il ne se lit pas
+avec la règle `ge` = /j/ — il n'a donc pas de syllabes et ne vit pas dans les
+hautes herbes.
+
 Ça marche aussi sur un `word` ou une `sentence`. Et si ça ne suffit pas :
 enregistre-le au studio voix, c'est définitif.
 
@@ -1435,12 +1442,14 @@ Les Pokémon d'`arcade.json` qui ont un champ `syllables`. Un nom n'entre dans
 les herbes qu'à partir de l'épisode où **tous ses sons sont enseignés et où la
 segmentation donne la vraie lecture** (`WildUnlock`) — sinon « Loupio » serait
 « lisible » dès la route 1 en o-u. Résultat : 5 Pokémon après la route 1, puis
-de nouveaux à presque chaque route, 101 au total. Plus il apprend de sons, plus
+de nouveaux à presque chaque route, 99 au total. Plus il apprend de sons, plus
 il en trouve.
 
 Les noms qui se liraient faux ne reçoivent pas de syllabes : finale muette
 (Feunard, Tarpaud), `am`/`em` lus /ɑ̃/ (Alakazam, Empiflor), `ill` lu /ij/
-(Marill), nom anglais (Snubbull, Steelix), `cen` avalé par `ce` (Héricendre).
+(Marill), nom anglais (Snubbull, Steelix), `cen` avalé par `ce` (Héricendre),
+`ge` lu /g/ (Togepi, Togetic). Un nom sauvage ne porte un `say_as` que s'il ne
+fait qu'écrire un e muet en `eu`.
 `pokecontent check` refuse en plus, pour tout Pokémon sauvage, une nasale
 suivie d'une voyelle, un `er` au milieu du mot, un `s` entre voyelles, un
 `c`/`g` devant e/i et un `y` après voyelle.

@@ -182,6 +182,7 @@
   {
     "id": 27,
     "name": "Sabelette",
+    "say_as": "Sabeulette",
     "syllables": [
       "Sa",
       "be",
@@ -2375,6 +2376,7 @@
   {
     "id": 114,
     "name": "Saquedeneu",
+    "say_as": "Saqueudeuneu",
     "tower": true,
     "syllables": [
       "Sa",
