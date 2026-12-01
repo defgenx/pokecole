@@ -242,6 +242,87 @@ function episodesTab(list) {
   });
 }
 
+// itemLabel writes a review key the way a parent reads it: "add:3+4" → 3 + 4.
+function itemLabel(id) {
+  const i = id.indexOf(':');
+  const kind = id.slice(0, i), rest = id.slice(i + 1);
+  const read = { son: '🔊 ', syl: '🔤 ', mot: '📖 ', phrase: '📝 ' }[kind];
+  if (read) return read + rest;
+  const n = rest.split(/[^\d]+/).filter(Boolean);
+  const calc = {
+    add: () => `${n[0]} + ${n[1]}`, sub: () => `${n[0]} − ${n[1]}`, cpl: () => `${n[0]} + ? = ${n[1]}`,
+    dbl: () => `${n[0]} + ${n[0]}`, moit: () => `moitié de ${n[0]}`, mul: () => `${n[0]} × ${n[1]}`,
+    div: () => `${n[0]} ÷ ${n[1]}`, cpt: () => `compter ${n[0]}`, nb: () => `nombre dicté : ${n[0]}`,
+    diz: () => `dizaines et unités : ${n[0]}`, pb: () => `problème ${rest}`,
+  }[kind];
+  return '🔢 ' + (calc ? calc() : id);
+}
+
+// A fact is the same both ways round (3 + 4, 4 + 3): the weaker one speaks.
+function factOf(byId, keys) {
+  return keys.map((k) => byId[k]).filter(Boolean).sort((a, b) => a.box - b.box)[0];
+}
+
+/* factTable: every sum or product of a table as one cell, coloured by its
+   review box — what a list of keys cannot show at a glance. */
+function factTable(title, sign, from, to, byId, keysFor) {
+  const range = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  let seen = 0;
+  const rows = range.map((a) => el('tr', {}, el('th', {}, a), range.map((b) => {
+    const it = factOf(byId, keysFor(a, b));
+    if (it) seen++;
+    return el('td', {
+      class: it ? `box${it.box}` : '',
+      title: it ? `${a} ${sign} ${b} : boîte ${it.box}, ${it.correct}/${it.seen} réussi${it.correct > 1 ? 's' : ''}` : `${a} ${sign} ${b} : pas encore vu`,
+    }, it ? keysFor(a, b).result : '');
+  })));
+  if (!seen) return null;
+  return el('div', { class: 'facts' },
+    el('h3', {}, title),
+    el('table', {}, el('tr', {}, el('th', {}, sign), range.map((b) => el('th', {}, b))), rows));
+}
+
+function factTables(items) {
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  const keys = (list, result) => Object.assign(list, { result });
+  const add = factTable('Les additions', '+', 0, 10, byId,
+    (a, b) => keys([`add:${a}+${b}`, `add:${b}+${a}`, ...(a === b ? [`dbl:${a}`] : [])], a + b));
+  const mul = factTable('Les tables de multiplication', '×', 1, 10, byId,
+    (a, b) => keys([`mul:${a}x${b}`, `mul:${b}x${a}`], a * b));
+  if (!add && !mul) return null;
+  return el('div', { class: 'facts-wrap' }, add, mul,
+    el('p', { class: 'facts-key' },
+      el('i', { class: 'box0' }), 'raté', el('i', { class: 'box2' }), 'en cours', el('i', { class: 'box4' }), 'acquis',
+      el('i', {}), 'pas encore vu'));
+}
+
+/* printSheet: tonight's paper practice — the weakest things to reread aloud
+   and the weakest calculations to write, one page. */
+const SHEET_CALC = new Set(['add', 'sub', 'cpl', 'dbl', 'moit', 'mul', 'div']);
+function printSheet(items) {
+  const weak = items.filter((it) => it.box < 3);
+  const kind = (it) => it.id.slice(0, it.id.indexOf(':'));
+  const text = (it) => it.id.slice(it.id.indexOf(':') + 1);
+  const pick = (k, n) => weak.filter((it) => kind(it) === k).slice(0, n).map(text);
+  const syl = pick('syl', 10), mot = pick('mot', 12), phrase = pick('phrase', 4);
+  const calc = weak.filter((it) => SHEET_CALC.has(kind(it))).slice(0, 12)
+    .map((it) => itemLabel(it.id).replace('🔢 ', '')).map((c) => (c.includes('=') ? c.replace('?', '____') : `${c} = ____`));
+  const part = (title, cls, lines) => lines.length
+    ? el('section', {}, el('h2', {}, title), el('div', { class: cls }, lines.map((l) => el('span', {}, l)))) : null;
+  const sheet = el('div', { class: 'print-sheet' },
+    el('h1', {}, `La fiche de ${state.sum.name}`),
+    el('p', {}, `${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} — à lire à voix haute, puis à calculer au crayon.`),
+    part('Je lis les syllabes', 'sheet-big', syl),
+    part('Je lis les mots', 'sheet-big', mot),
+    part('Je lis les phrases', 'sheet-lines', phrase),
+    part('Je calcule', 'sheet-calc', calc));
+  // Safari on a tablet may never fire afterprint: the last sheet goes here.
+  document.querySelectorAll('.print-sheet').forEach((n) => n.remove());
+  document.body.append(sheet);
+  window.addEventListener('afterprint', () => sheet.remove(), { once: true });
+  window.print();
+}
+
 function itemsTab(list) {
   const items = (state.sum.items || []).filter(inWorld);
   if (!items.length) {
@@ -250,12 +331,20 @@ function itemsTab(list) {
   }
   list.append(el('p', { style: 'color:#6a7180;font-size:13px' },
     'Classés du plus fragile au plus solide (boîte 0 = vu mais raté, boîte 4 = acquis). ' +
-    'Les éléments « à revoir » reviendront en échauffement de la prochaine séance.'));
+    'Les éléments « à revoir » reviendront en échauffement de la prochaine séance.'),
+  el('p', {}, el('button', {
+    class: 'small',
+    disabled: !items.some((it) => it.box < 3),
+    title: 'Une page : ce qui coince, à relire à voix haute et à calculer au crayon',
+    onclick: () => printSheet(items),
+  }, '🖨️ Fiche à imprimer')));
+  const tables = factTables(items);
+  if (tables) list.append(tables);
   items.forEach((it) => {
     const pct = it.seen ? Math.round((it.correct / it.seen) * 100) : 0;
     list.append(el('div', { class: 'row' },
       el('div', { class: 'txt' },
-        el('b', {}, it.id.replace(/^([a-z]+):/, (m, g) => ({ son: '🔊 ', syl: '🔤 ', mot: '📖 ', phrase: '📝 ' })[g] || '🔢 ')),
+        el('b', {}, itemLabel(it.id)),
         el('small', {}, `${it.correct}/${it.seen} réussi${it.correct > 1 ? 's' : ''} · vu le ${fmtDate(it.last_seen)}`),
       ),
       el('span', { class: `itembar ${it.box < 2 ? 'weak' : ''}` },

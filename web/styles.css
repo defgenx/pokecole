@@ -2169,6 +2169,26 @@ body.font-cursive .exam-label {
 .calc-frac i:first-child { border-left: 0; }
 .calc-frac i.on { background: var(--blue); }
 
+/* The calculation drawn as tokens to count (app.js mathHelp), after a wrong tile. */
+.calc-help {
+  --t: clamp(22px, 4.6vw, 40px);
+  display: grid; grid-template-columns: repeat(var(--cols), var(--t)); gap: calc(var(--t) * .22); justify-content: center;
+  background: var(--glass-solid); border-radius: var(--r-lg); padding: 12px 16px; box-shadow: var(--lift-2);
+  animation: pop-in .25s ease-out;
+}
+.calc-help i { width: var(--t); height: var(--t); border-radius: 50%; box-sizing: border-box; border: 3px solid var(--ink); }
+.calc-help i.a { background: linear-gradient(#ee1515 0 46%, var(--ink) 46% 54%, #fff 54%); }
+.calc-help i.b { background: linear-gradient(#3b82f6 0 46%, var(--ink) 46% 54%, #fff 54%); }
+.calc-help i.empty { border-style: dashed; border-color: #9aa3b5; background: transparent; }
+.calc-help i.gone {
+  border-color: #b9c0cf; opacity: .75;
+  background: linear-gradient(45deg, transparent 44%, var(--red) 44% 56%, transparent 56%), #e6e9f0;
+}
+/* Rows of five: a wider gap after each ten. */
+.calc-help.tens i:nth-child(n+11):nth-child(-n+15) { margin-top: calc(var(--t) * .4); }
+.combat-right .calc-help, .wild-work .calc-help { --t: clamp(16px, 2.8vw, 28px); padding: 8px 12px; }
+@keyframes pop-in { from { transform: scale(.85); opacity: 0; } }
+
 /* Base-ten blocks: unit cube, bar of ten, plate of a hundred, cube of a thousand. */
 .calc-blocks {
   --u: clamp(8px, 1.9vw, 13px);

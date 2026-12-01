@@ -71,6 +71,8 @@ type MathQ struct {
 	// Say are the clips chained once the answer is found: "trois plus deux
 	// égale cinq". Empty when a number has no clip.
 	Say []string `json:"say,omitempty"`
+	// Help draws the calculation as tokens, for after a wrong tile.
+	Help *MathHelp `json:"help,omitempty"`
 }
 
 // mathKind describes one Skill.Kind.
@@ -965,6 +967,7 @@ func (c *Curriculum) mathItem(q question, nChoices int) Item {
 	}
 	it := Item{ID: q.id, Prompt: q.prompt, Audio: q.audio, Math: &q.q}
 	it.Math.Say = c.sayURLs(q.say)
+	it.Math.Help = mathHelp(q.id)
 	if q.label != "" {
 		labels := []string{q.label}
 		seen := map[string]bool{q.label: true}

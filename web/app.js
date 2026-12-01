@@ -1595,6 +1595,8 @@ function mathQuestion(item, { onRight, onWrong }) {
     tile.addEventListener('click', () => {
       if (tile.disabled) return;
       if (!c.correct) {
+        // The calculation drawn as tokens: now there is something to count.
+        if (!missed && m.help) grid.before(mathHelp(m.help));
         missed = true;
         tile.classList.add('bad');
         tile.disabled = true;
@@ -1622,6 +1624,14 @@ function mathText(text) {
     const f = /^(\d+)\/(\d+)$/.exec(part);
     return f ? el('span', { class: 'frac' }, el('i', {}, f[1]), el('i', {}, f[2])) : document.createTextNode(part);
   });
+}
+
+// mathHelp draws a calculation to count (curriculum.MathHelp): rows of
+// tokens — two colours, some taken away, some places left to fill.
+function mathHelp(h) {
+  const cls = ['empty', 'a', 'b', 'gone'];
+  return el('div', { class: `calc-help ${h.tens ? 'tens' : ''}`, style: `--cols:${h.cols}` },
+    h.cells.map((c) => el('i', { class: cls[c] })));
 }
 
 // Base-ten blocks: a cube of a thousand, a plate of a hundred, a bar of ten,

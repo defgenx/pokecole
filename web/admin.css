@@ -314,3 +314,36 @@ button.rec.big { font-size: 20px; padding: 18px 34px; border-radius: 18px; }
   .studio-row { grid-template-columns: minmax(0, 1fr) auto auto; }
   .studio-row .meter, .studio-row .badge { display: none; }
 }
+
+/* Révisions: the addition and multiplication facts, one cell each, coloured
+   by review box (admin.js factTable). */
+.facts-wrap { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; margin: 6px 0 18px; }
+.facts h3 { font-size: 14px; margin: 0 0 6px; }
+.facts table { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+.facts th { font-size: 11px; color: #6a7180; font-weight: 600; width: 26px; height: 22px; text-align: center; }
+.facts td, .facts-key i {
+  width: 26px; height: 26px; border-radius: 6px; background: #eceff4; color: #1d2330;
+  font-size: 11px; text-align: center; padding: 0;
+}
+.facts .box0, .facts .box1, .facts-key .box0 { background: #f3a4a4; }
+.facts .box2, .facts-key .box2 { background: #f6d58a; }
+.facts .box3 { background: #cfe59a; }
+.facts .box4, .facts-key .box4 { background: #8fd3a0; }
+.facts-key { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #6a7180; margin: 0; }
+.facts-key i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-left: 10px; }
+.facts-key i:first-child { margin-left: 0; }
+
+/* The printed sheet (admin.js printSheet): hidden on screen, alone on paper. */
+@font-face { font-family: "Andika"; src: url("fonts/andika-regular.woff2") format("woff2"); font-display: swap; }
+.print-sheet { display: none; }
+@media print {
+  body:has(.print-sheet) > :not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: #000; font-family: "Andika", "Comic Sans MS", system-ui, sans-serif; }
+  .print-sheet h1 { font-size: 22pt; margin: 0 0 4pt; }
+  .print-sheet p { font-size: 11pt; margin: 0 0 14pt; }
+  .print-sheet h2 { font-size: 13pt; margin: 16pt 0 8pt; border-bottom: 1pt solid #000; padding-bottom: 3pt; }
+  .print-sheet section { break-inside: avoid; }
+  .sheet-big { display: flex; flex-wrap: wrap; gap: 10pt 28pt; font-size: 26pt; }
+  .sheet-lines { display: flex; flex-direction: column; gap: 10pt; font-size: 20pt; }
+  .sheet-calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt 20pt; font-size: 22pt; font-variant-numeric: tabular-nums; }
+}

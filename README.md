@@ -515,8 +515,15 @@ Les pages ci-dessous agissent immédiatement sur la sauvegarde du joueur affich�
   neuf » efface les stats d'un épisode (les étoiles déjà gagnées restent
   acquises) ; « ✓ Marquer terminé » débloque la suite et remplit le Pokédex
   comme une vraie victoire — le bouton pour sauter un épisode qui bloque.
-- **Révisions** : chaque syllabe/mot/phrase avec sa boîte de répétition espacée,
-  du plus fragile au plus solide — c'est la liste de ce qui coince vraiment.
+- **Révisions** : chaque syllabe/mot/phrase/calcul avec sa boîte de répétition
+  espacée, du plus fragile au plus solide — c'est la liste de ce qui coince
+  vraiment. Au-dessus, côté calcul, **deux tables** (additions de 0 à 10,
+  multiplications de 1 à 10) : une case par fait, colorée par sa boîte, grise
+  tant qu'il ne l'a pas vu — 3 + 4 et 4 + 3 sont la même case, la plus fragile
+  des deux parle. **🖨️ Fiche à imprimer** : une page avec ce qui est en boîte
+  0 à 2 — dix syllabes, douze mots et quatre phrases à relire à voix haute,
+  douze calculs à écrire au crayon (`3 + 4 = ____`). Elle suit le monde
+  affiché ; rien n'est envoyé au serveur (`printSheet`, `web/admin.js`).
 - **Pokédex** : attraper / retirer n'importe quel Pokémon à la main.
 - **Réglages** : renommer l'enfant sans redémarrer ; **la politique de
   déblocage** — terminer suffit (défaut), ou exiger de ★ à ★★★★★ avant de
@@ -887,6 +894,16 @@ Histoire → échauffement → un écran par compétence (5 questions) → 2 pro
   lui aussi (1/5 + 2/5 → 3/10), la virgule mal déplacée, un reste plus grand
   que le diviseur. Aucune mauvaise tuile ne vaut la bonne (pas de 4,90 à côté
   de 4,9) : les tests le vérifient.
+- **Le coup de pouce** : à la première mauvaise tuile, le calcul est
+  **dessiné en jetons à compter** (`curriculum.MathHelp`, `mathhelp.go`) —
+  « Compte encore » a alors quelque chose à compter. Par rangées de cinq, deux
+  rangées faisant dix : `8 + 5` en deux couleurs, `9 − 3` avec trois jetons
+  barrés, `6 + ? = 10` avec quatre places vides ; une moitié en deux rangées
+  égales, `3 × 4` et `12 ÷ 3` en rangées égales. Jusqu'à 20 jetons (50 en
+  rangées égales) : au-delà, on ne compte plus un par un, rien n'est dessiné.
+  Dans les séances, le combat et les herbes ; pas pour un problème, ni au
+  clavier éclair, qui est un jeu de vitesse. La réponse reste comptée fausse :
+  le calcul reviendra à l'échauffement.
 - **Le combat** pose une question par manche, tirée des compétences de la
   route ; la bonne tuile lance l'attaque, une mauvaise coûte un cœur. Les
   comparaisons n'y sont pas : « le plus grand ? le plus petit ? » demande sa
