@@ -25,6 +25,10 @@
       "kind": "suite",
       "min": 5,
       "max": 20
+    },
+    {
+      "kind": "heure",
+      "step": 60
     }
   ],
   "problems": [

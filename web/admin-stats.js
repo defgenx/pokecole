@@ -11,7 +11,7 @@ const KIND_NAMES = {
   son: 'Sons', syl: 'Syllabes', mot: 'Mots', phrase: 'Phrases',
   // The calcul adventure (curriculum/maths.go: the prefix of a question's key).
   cpt: 'Compter', nb: 'Nombres dictés', cmp: 'Comparer', suite: 'Suites', diz: 'Dizaines',
-  add: 'Additions', sub: 'Soustractions', cpl: 'Compléments', dbl: 'Doubles', moit: 'Moitiés',
+  mon: 'Monnaie', hr: 'Heure', add: 'Additions', sub: 'Soustractions', cpl: 'Compléments', dbl: 'Doubles', moit: 'Moitiés',
   mul: 'Multiplications', div: 'Divisions', pb: 'Problèmes',
   mult: 'Multiples', divr: 'Divisions avec reste', frac: 'Fractions', fde: 'Fraction d\'un nombre',
   fadd: 'Additions de fractions', fdec: 'Fractions et décimaux', dcmp: 'Comparer des décimaux',

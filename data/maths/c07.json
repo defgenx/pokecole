@@ -17,6 +17,10 @@
     {
       "kind": "soustraction",
       "max": 10
+    },
+    {
+      "kind": "monnaie",
+      "max": 10
     }
   ],
   "problems": [

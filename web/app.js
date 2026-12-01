@@ -248,6 +248,10 @@ const World = {
   // The region number the server keys the day's found objects on: the
   // calcul regions sit after 100, clear of the reading ones.
   key(region) { return this.calcul ? 100 + region : region; },
+  // The Tower and the trainers of this world: open with its first route;
+  // the same Tower in both, calculations for rounds in the calcul one.
+  get tower() { const s = App.state || {}; return this.calcul ? s.math_tower : s.tower; },
+  get towerId() { return this.calcul ? 'tour-calcul' : 'tour'; },
 };
 World.load();
 
@@ -567,7 +571,7 @@ const App = {
               el('button', { class: 'btn btn-ghost', onclick: () => this.worldMap() }, '🗺️ Carte'),
               el('button', { class: 'btn btn-ghost', onclick: () => this.pokedex() },
                 `📘 Pokédex ${caught}/${s.pokedex.length}`),
-              s.tower ? el('button', { class: 'btn btn-ghost', onclick: () => Session.start('tour') },
+              World.tower ? el('button', { class: 'btn btn-ghost', onclick: () => Session.start(World.towerId) },
                 `🗼 Tour · Étage ${s.tower_floor + 1}`) : null,
               s.tower ? el('button', { class: 'btn btn-ghost', onclick: () => Arcade.hub() },
                 '🎮 Mini-jeux') : null,
@@ -1034,7 +1038,7 @@ function lessonsOver(id) {
   return !!(calcul ? d.calcul_over : d.lecture_over);
 }
 // A session that is a lesson: a route or an exam (not the Tower or a trainer).
-const isLesson = (id) => id !== 'tour' && !String(id).startsWith('dresseur-');
+const isLesson = (id) => !String(id).startsWith('tour') && !String(id).startsWith('dresseur-');
 
 function dayDone() {
   Voice.stop();
@@ -1275,7 +1279,7 @@ const Session = {
             ballsWon(res.balls_won),
             ticketsWon(res.tickets_won),
             Partner.gainRow(res.partner_event),
-            el('button', { class: 'btn btn-huge', onclick: () => Session.start('tour') },
+            el('button', { class: 'btn btn-huge', onclick: () => Session.start(this.data.episode_id) },
               passed ? `ÉTAGE ${towerInfo.floor + 1} ▶` : 'RÉESSAYER 🔄'),
             el('button', { class: 'btn btn-go', onclick: () => App.home() }, 'CARTE 🗺️'),
           ),
@@ -1582,6 +1586,8 @@ function mathQuestion(item, { onRight, onWrong }) {
     box.append(el('div', { class: 'calc-frac', style: `--parts:${m.frac[1]}` },
       Array.from({ length: m.frac[1] }, (_, i) => el('i', { class: i < m.frac[0] ? 'on' : '' }))));
   }
+  if (m.coins) box.append(mathCoins(m.coins));
+  if (m.clock) box.append(mathClock(m.clock[0], m.clock[1]));
   if (m.seq) box.append(el('div', { class: 'calc-seq' }, m.seq.map((t) => el('span', { class: t === '?' ? 'hole' : '' }, t))));
   const shown = m.show ? el('div', { class: `calc-show ${m.show.length > 20 ? 'xlong' : m.show.length > 10 ? 'long' : ''}` }, mathText(m.show)) : null;
   if (shown) box.append(shown);
@@ -1632,6 +1638,44 @@ function mathHelp(h) {
   const cls = ['empty', 'a', 'b', 'gone'];
   return el('div', { class: `calc-help ${h.tens ? 'tens' : ''}`, style: `--cols:${h.cols}` },
     h.cells.map((c) => el('i', { class: cls[c] })));
+}
+
+// Coins and notes to add up (curriculum/measures.go), in euros.
+function mathCoins(pieces) {
+  return el('div', { class: 'calc-coins' },
+    pieces.map((p) => el('span', { class: `${p >= 5 ? 'note' : 'coin'} eur${p}` }, el('b', {}, p), el('small', {}, '€'))));
+}
+
+// A clock face: twelve numbers, the short hand on the hour, the long one on
+// the minutes.
+function mathClock(h, m) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const node = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const svg = node('svg', { viewBox: '0 0 200 200', class: 'calc-clock', role: 'img', 'aria-label': 'horloge' });
+  svg.append(node('circle', { cx: 100, cy: 100, r: 94, class: 'face' }));
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 * Math.PI) / 180;
+    const r0 = i % 5 === 0 ? 82 : 88;
+    svg.append(node('line', {
+      x1: 100 + r0 * Math.sin(a), y1: 100 - r0 * Math.cos(a), x2: 100 + 92 * Math.sin(a), y2: 100 - 92 * Math.cos(a),
+      class: i % 5 === 0 ? 'tick big' : 'tick',
+    }));
+  }
+  for (let n = 1; n <= 12; n++) {
+    const a = (n * 30 * Math.PI) / 180;
+    svg.append(node('text', { x: 100 + 68 * Math.sin(a), y: 100 - 68 * Math.cos(a), class: 'num' }, n));
+  }
+  const hand = (deg, len, cls) => {
+    const a = (deg * Math.PI) / 180;
+    return node('line', { x1: 100, y1: 100, x2: 100 + len * Math.sin(a), y2: 100 - len * Math.cos(a), class: cls });
+  };
+  svg.append(hand((h % 12) * 30 + m / 2, 44, 'hand hour'), hand(m * 6, 72, 'hand minute'), node('circle', { cx: 100, cy: 100, r: 6, class: 'pin' }));
+  return svg;
 }
 
 // Base-ten blocks: a cube of a thousand, a plate of a hundred, a bar of ten,

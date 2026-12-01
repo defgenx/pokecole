@@ -13,6 +13,7 @@ var GameUnlocks = []struct{ Game, After string }{
 	{"memory", "ep01"},
 	{"chasse", "ep02"},
 	{"livre", "ep03b"},
+	{"ecriture", "ep04"},
 	{"lecture", "ep05"},
 	{"oreille", "ep06b"},
 	{"atelier", "ep09"},
@@ -45,6 +46,7 @@ func (c *Curriculum) KeptGames(st progress.State) []string {
 // calcul-games.js) along its routes, one every few routes.
 var MathGameUnlocks = []struct{ Game, After string }{
 	{"piste", "c02"},
+	{"chiffres", "c03"},
 	{"rangement", "c05"},
 	{"cible", "c08b"},
 	{"clavier", "c12b"},
@@ -128,10 +130,17 @@ var MathGameHints = []string{
 	"Calcule, tape le résultat, puis touche OK !",
 	"Éclate les bulles qui font le nombre du haut !",
 	"Calcule, et touche le résultat dans la grille !",
+	TraceDigitHint,
 }
 
+// Voice lines of the writing games (web/trace.js).
+const (
+	TraceLetterHint = "Suis le modèle avec ton doigt pour écrire la lettre !"
+	TraceDigitHint  = "Suis le modèle avec ton doigt pour écrire le chiffre !"
+)
+
 func init() {
-	UIPhrases = append(UIPhrases, RodLentLine, RodFisherLent, RodKeptLine)
+	UIPhrases = append(UIPhrases, RodLentLine, RodFisherLent, RodKeptLine, TraceLetterHint)
 	UIPhrases = append(UIPhrases, MathGameHints...)
 }
 

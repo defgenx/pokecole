@@ -28,6 +28,10 @@
         8,
         9
       ]
+    },
+    {
+      "kind": "heure",
+      "step": 5
     }
   ],
   "problems": [

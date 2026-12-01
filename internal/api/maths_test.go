@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -265,5 +266,84 @@ func TestCalculGrassAsksCalculations(t *testing.T) {
 	// A missed calculation is kept: it comes back in a route's warm-up.
 	if _, kept := store.Snapshot().Items[enc.Items[0].ID]; !kept {
 		t.Fatalf("%s was not recorded with the throw", enc.Items[0].ID)
+	}
+}
+
+// The calcul world has the Tower and trainers too: closed before its first
+// route, then the same floors with calculations for rounds.
+func TestCalculTowerAndTrainers(t *testing.T) {
+	cur, err := curriculum.Load(filepath.Join("../..", "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := progress.Open(filepath.Join(t.TempDir(), "p.json"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store.ChoosePartner(4, 0)
+	srv := httptest.NewServer(New(cur, store, filepath.Join("../..", "web"), "/").Routes())
+	t.Cleanup(srv.Close)
+
+	trainer := fmt.Sprintf("/api/session/dresseur-%d-1", curriculum.MathRegionBase)
+	for _, path := range []string{"/api/session/" + curriculum.MathTowerID, trainer} {
+		if code := getJSON(t, srv.URL+path, nil); code != http.StatusConflict {
+			t.Fatalf("%s before the first calcul route: %d", path, code)
+		}
+	}
+	store.CompleteEpisode(cur.Maths[0].ID, 3, time.Now())
+	var st stateView
+	getJSON(t, srv.URL+"/api/state", &st)
+	key := fmt.Sprintf("%d:1", curriculum.MathRegionBase)
+	if !st.MathTower || st.Tower || st.TrainerMons[key].Pokemon == 0 {
+		t.Fatalf("after calcul route 1: math tower %v, reading tower %v, trainer %v", st.MathTower, st.Tower, st.TrainerMons[key])
+	}
+
+	rounds := func(path string) curriculum.Session {
+		var sess curriculum.Session
+		if code := getJSON(t, srv.URL+path, &sess); code != http.StatusOK {
+			t.Fatalf("%s: %d", path, code)
+		}
+		f := sess.Activities[0].Fight
+		if f == nil || len(f.Rounds) < 3 {
+			t.Fatalf("%s: no fight", path)
+		}
+		for _, it := range f.Rounds {
+			if it.Math == nil {
+				t.Fatalf("%s: round %s is not a calculation", path, it.ID)
+			}
+		}
+		return sess
+	}
+	post := func(path string, body map[string]any) resultResponse {
+		b, _ := json.Marshal(body)
+		resp, err := http.Post(srv.URL+path+"/result", "application/json", bytes.NewReader(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var res resultResponse
+		if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&res) != nil {
+			t.Fatalf("%s: %d", path, resp.StatusCode)
+		}
+		return res
+	}
+
+	tr := rounds(trainer)
+	if len(tr.Activities[0].Fight.Rounds) != 3 || tr.Trainer == nil || tr.Trainer.Key != key {
+		t.Fatalf("trainer battle: %d rounds, %+v", len(tr.Activities[0].Fight.Rounds), tr.Trainer)
+	}
+	if res := post(trainer, map[string]any{"completed": true}); !res.TrainerWon {
+		t.Fatal("the calcul trainer was not beaten")
+	}
+
+	tower := rounds("/api/session/" + curriculum.MathTowerID)
+	if tower.Tower == nil || tower.Tower.Floor != 1 {
+		t.Fatalf("tower: %+v", tower.Tower)
+	}
+	res := post("/api/session/"+curriculum.MathTowerID, map[string]any{
+		"floor": 1, "rounds": tower.Tower.Rounds, "points": tower.Tower.Need,
+	})
+	if !res.TowerPassed || store.Snapshot().TowerFloor != 1 {
+		t.Fatalf("floor 1 not cleared: %+v, floor %d", res.TowerPassed, store.Snapshot().TowerFloor)
 	}
 }

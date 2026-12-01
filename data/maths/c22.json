@@ -26,6 +26,10 @@
         4,
         5
       ]
+    },
+    {
+      "kind": "heure",
+      "step": 15
     }
   ],
   "problems": [

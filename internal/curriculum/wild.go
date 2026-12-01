@@ -190,41 +190,8 @@ func (c *Curriculum) MathWild(st progress.State) map[int]bool {
 // play), and ends on one of their word problems. Comparisons stay out, as
 // in the fight: they need their own line.
 func (c *Curriculum) WildMathItems(st progress.State) []Item {
-	var routes []Episode
-	for _, ep := range c.Maths {
-		if !ep.Legendary && st.Episodes[ep.ID].Completions > 0 {
-			routes = append(routes, ep)
-		}
-	}
-	if len(routes) == 0 && len(c.Maths) > 0 {
-		routes = c.Maths[:1]
-	}
-	if len(routes) == 0 {
-		return nil
-	}
-	routes = routes[max(0, len(routes)-mathWildRoutes):]
-	var skills []Skill
-	for _, ep := range routes {
-		for _, sk := range ep.Skills {
-			if !comparison(sk.Kind) {
-				skills = append(skills, sk)
-			}
-		}
-	}
-	if len(skills) == 0 {
-		return nil
-	}
-	nChoices := mathChoices(routes[len(routes)-1].Level)
-	var out []Item
-	seen := map[string]bool{}
-	for tries := 0; len(out) < MathWildRounds && tries < 20*MathWildRounds; tries++ {
-		for _, q := range c.draw(skills[rand.IntN(len(skills))], 1) {
-			if !seen[q.id] {
-				seen[q.id] = true
-				out = append(out, c.mathItem(q, nChoices))
-			}
-		}
-	}
+	skills, routes, nChoices := c.mathRecent(st)
+	out := c.mathRounds(skills, MathWildRounds, nChoices)
 	// The last round is a word problem of one of those routes, read aloud.
 	var withProblems []Episode
 	for _, ep := range routes {

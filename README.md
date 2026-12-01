@@ -792,8 +792,15 @@ rien : elle révise les routes de sa région, et remet un badge.
 | Canyon du Milliard | CM2 | 37 nombres jusqu'au milliard · 38 multiplier de tête · 39 multiplier un nombre à virgule · 40 la division | Heatran · Badge du Milliard |
 | Cité des Étoiles | CM2 | 41 fractions et décimaux · 42 les pourcentages · 43 la proportionnalité · 44 le grand défi | Victini · Trophée du Calcul |
 
-Ce qui n'y est pas : les grandeurs et mesures (monnaie, heure, longueurs,
-aires), la géométrie, et les opérations **posées** en colonnes — le jeu fait du
+**La monnaie et l'heure** ne sont pas des routes : ce sont deux compétences
+glissées dans des routes qui existent (`monnaie`, `heure`, plus bas) — la
+monnaie jusqu'à 10 € à la route 7 et jusqu'à 100 € à la 14 ; l'heure pile à la
+route 9, la demie à la 18, le quart à la 22, de cinq en cinq minutes à la 26.
+L'arène de la région les révise comme le reste.
+
+Ce qui n'y est pas : les autres grandeurs et mesures (longueurs, masses,
+aires, rendre la monnaie, les centimes, les durées), la géométrie, et les
+opérations **posées** en colonnes — le jeu fait du
 calcul mental et de la numération. La réponse se choisit toujours parmi des
 tuiles : au CM, où un résultat peut se deviner par élimination, les mauvaises
 tuiles sont les erreurs que font vraiment les élèves (voir plus bas), mais une
@@ -838,6 +845,8 @@ n'est jamais la même.
 | `double`, `moitie` | `n + n = ?`, `moitié de n = ?` | `min`, `max`, `step` |
 | `multiplication` | `6 × 7 = ?` | `tables`, `min`/`max` (l'autre facteur, 1 à 10 par défaut) |
 | `division` | `42 ÷ 6 = ?` | `tables` (les diviseurs) |
+| `monnaie` | des pièces (1 €, 2 €) et des billets (5, 10, 20, 50 €) à additionner, sept au plus ; tuiles en euros | `min`, `max` (la somme) |
+| `heure` | une horloge à aiguilles ; tuiles « 3 h », « 3 h 30 » | `step` : la grille des minutes (60 l'heure pile, 30, 15, 5) |
 | `multiple` | « table de 6 : ? », un seul multiple parmi les tuiles | `tables` |
 | `division_reste` | `17 ÷ 5 = ?` → « 3 reste 2 » | `tables` (les diviseurs) |
 | `fraction` | une barre coupée en parts, certaines coloriées | `tables` (les dénominateurs) |
@@ -860,8 +869,9 @@ construisent chaque séance vingt-cinq fois et recalculent chaque résultat :
 une seule bonne tuile, et c'est le vrai résultat.
 
 Chaque nouvelle région de calcul a besoin de sa carte dans `OW_REGIONS`
-(`web/overworld.js`) : cinq arrêts, le Pokédex, des hautes herbes — pas de
-Tour, de mini-jeux, de Dresseurs ni de professeur, qui sont de la lecture.
+(`web/overworld.js`) : cinq arrêts, le Pokédex, des hautes herbes, ses
+mini-jeux, la Tour et deux Dresseurs — pas de professeur, qui est de la
+lecture.
 
 ### La voix du calcul
 
@@ -913,6 +923,29 @@ Histoire → échauffement → un écran par compétence (5 questions) → 2 pro
 - Dans l'espace parent, les routes de calcul suivent celles de lecture dans
   **Parcours**, et les statistiques comptent ses réponses par sorte
   (additions, tables, compléments…).
+
+  Les mauvaises tuiles de la monnaie : une pièce de trop ou de moins, et le
+  **nombre de pièces** (compter au lieu d'additionner). Celles de l'heure :
+  les deux aiguilles échangées, l'heure d'avant ou d'après (à la demie, la
+  petite aiguille est entre deux nombres) — toujours sur la grille de la
+  compétence : pas de « 12 h 35 » tant qu'il ne lit que l'heure pile.
+
+### La Tour et les Dresseurs du calcul
+
+Chaque carte du calcul a sa 🗼 et ses deux Dresseurs, ouverts à la première
+route de calcul terminée (`curriculum.MathOpen`, `mathtower.go`).
+
+- **C'est la même Tour** : le même étage en cours, les mêmes adversaires, les
+  mêmes Pokémon à gagner, le même barème — on la monte en lisant depuis une
+  carte de lecture, en calculant depuis une carte de calcul (`tour-calcul`).
+  Les manches sont des calculs tirés comme ceux des herbes : les compétences
+  des quatre dernières routes de calcul terminées, sans les comparaisons.
+- **Les Dresseurs** : trois calculs, un Pokémon tiré par Dresseur et par
+  jour, une revanche le lendemain. Leurs clés partent de 100
+  (`MathRegionBase` : le Dresseur 1 de la région 2 du calcul est `102:1`),
+  comme celles des objets cachés.
+- Les missions « Bats un Dresseur », « Monte un étage » et « Téracristallise »
+  se font dans l'un ou l'autre monde.
 
 ### Les herbes du calcul
 
@@ -1542,10 +1575,10 @@ premier événement d'un nouveau jour.
 
 ## Mini-jeux — chronos, scores et records
 
-Un coin **🎮 Mini-jeux** sur l'accueil (et à la fin de chaque séance) : dix
+Un coin **🎮 Mini-jeux** sur l'accueil (et à la fin de chaque séance) : onze
 jeux, **débloqués un à un dans l'aventure** (`curriculum.GameUnlocks`) —
 Memory après la route 1, la chasse après la 2, **Mon livre** après l'Arène de
-Glace, Lis et attrape après la route 5, l'oreille fine après l'Arène de
+Glace, **J'écris les lettres** après la route 4, Lis et attrape après la route 5, l'oreille fine après l'Arène de
 l'Orage, l'atelier après la route 9, Pokémon mystère après la 12, les paires
 après la 15, le tambour après la 18, le son manquant après l'Arène du
 Tonnerre. Ce rythme est plus lent qu'avant (tout était ouvert à l'Arène du
@@ -1600,8 +1633,8 @@ rapporte aussi de l'expérience au partenaire.
 
 ### Les mini-jeux du calcul
 
-Le coin 🎮 des cartes du calcul ouvre **six jeux à lui**
-(`web/calcul-games.js`), pas les jeux de lecture repeints : on y joue avec des
+Le coin 🎮 des cartes du calcul ouvre **sept jeux à lui**
+(`web/calcul-games.js`, et `web/trace.js` pour l'écriture des chiffres), pas les jeux de lecture repeints : on y joue avec des
 nombres. Ils s'ouvrent lentement, le long des routes de calcul
 (`curriculum.MathGameUnlocks`), et se donnent en avance comme les autres
 (admin, Jeux, objets, déblocages).
@@ -1609,6 +1642,7 @@ nombres. Ils s'ouvrent lentement, le long des routes de calcul
 | Jeu | S'ouvre après | Ce qu'on y fait |
 |---|---|---|
 | 📏 La piste des nombres | route 2 | un nombre, une ligne avec quelques repères : toucher là où il se trouve, le partenaire y saute. De moins en moins de repères ; la ligne va jusqu'à 20, 100, 1 000, puis de 0 à 1 (dixièmes) à partir des décimaux |
+| ✏️ J'écris les chiffres | route 3 | tracer au doigt les chiffres de 0 à 9 sur leur modèle, chacun dit par la voix (voir « J'écris ») |
 | 📶 Du plus petit au plus grand | route 5 | trois à cinq Pokémon portent un nombre : les toucher dans l'ordre. Des nombres de plus en plus proches |
 | 🎯 La cible | Arène de l'Addition | un nombre sur la cible, six Poké Balls : exactement deux font ce nombre. Des dizaines entières quand le parcours atteint 100 |
 | 🔢 Le clavier éclair | Arène des Dizaines | le seul endroit où la réponse se **tape** au clavier, sans tuiles à éliminer. Deux essais, puis la réponse est montrée |
@@ -1624,6 +1658,27 @@ portent les mêmes clés que ceux des routes (`add:3+4`, `mul:6x7`) : un calcul
 raté dans un jeu revient à l'échauffement de la route suivante, et les
 statistiques les comptent côté calcul. Records, Poké Balls, expérience et
 missions : comme les jeux de lecture.
+
+### J'écris : tracer au doigt
+
+Deux jeux sur un même moteur (`web/trace.js`) : **✏️ J'écris les lettres**
+(monde de la lecture : les lettres seules déjà apprises, chacune dite par son
+son ; les voyelles tant que rien n'est appris) et **✏️ J'écris les chiffres**
+(monde du calcul : 0 à 9, dits par la voix). Huit manches : le modèle est
+écrit en cursive d'école (Playwrite France) en gris sur une ardoise, on le
+repasse au doigt, en autant de traits qu'on veut ; 🧽 efface, 🔊 redit.
+
+- **Ce qui est jugé** : pas de données de tracé — le modèle est le glyphe de
+  la police. Un tracé est bon quand il **couvre 80 % du glyphe** et que
+  **moins d'un quart de l'encre sort du couloir** qui l'entoure
+  (`Trace.judge`). Tant qu'il reste dans le couloir, il continue ; un
+  gribouillage efface l'ardoise et casse la série ; trois ratés, on passe au
+  suivant sans point.
+- **Les niveaux** (un toutes les deux manches) resserrent le couloir.
+- **Ce qui n'est pas jugé** : le sens et l'ordre des traits. Le jeu apprend
+  la forme, pas le geste — le ductus reste à montrer sur papier.
+- Record, Poké Balls et missions comme les autres jeux ; rien ne part en
+  répétition espacée.
 
 ### Mini-jeux : des niveaux
 

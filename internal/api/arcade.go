@@ -171,9 +171,9 @@ type recordRequest struct {
 var arcadeGames = map[string]bool{"livre": true,
 	"memory": true, "chasse": true, "lecture": true, "oreille": true,
 	"atelier": true, "mystere": true, "paires": true,
-	"tambour": true, "trou": true,
+	"tambour": true, "trou": true, "ecriture": true,
 	// The calcul adventure's games (curriculum.MathGameUnlocks).
-	"piste": true, "rangement": true, "cible": true, "clavier": true, "bulles": true, "bingo": true,
+	"piste": true, "rangement": true, "cible": true, "clavier": true, "bulles": true, "bingo": true, "chiffres": true,
 }
 
 // handleCalcul gives the calcul mini-games what they size themselves on:

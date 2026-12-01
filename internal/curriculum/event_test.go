@@ -112,7 +112,7 @@ func TestGamesOpenAlongTheStory(t *testing.T) {
 	}
 	// The calcul games follow the calcul routes, not the reading ones.
 	st = progress.State{Episodes: map[string]progress.EpisodeStat{"c05": {Completions: 1}}}
-	if got := c.GamesOpen(st); len(got) != 2 || got[0] != "piste" || got[1] != "rangement" {
+	if got := c.GamesOpen(st); len(got) != 3 || got[0] != "piste" || got[1] != "chiffres" || got[2] != "rangement" {
 		t.Fatalf("after calcul route 5: %v", got)
 	}
 	if c.MathRoute(st) != 5 {

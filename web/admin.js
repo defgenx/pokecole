@@ -253,6 +253,7 @@ function itemLabel(id) {
     add: () => `${n[0]} + ${n[1]}`, sub: () => `${n[0]} − ${n[1]}`, cpl: () => `${n[0]} + ? = ${n[1]}`,
     dbl: () => `${n[0]} + ${n[0]}`, moit: () => `moitié de ${n[0]}`, mul: () => `${n[0]} × ${n[1]}`,
     div: () => `${n[0]} ÷ ${n[1]}`, cpt: () => `compter ${n[0]}`, nb: () => `nombre dicté : ${n[0]}`,
+    mon: () => `monnaie : ${n[0]} €`, hr: () => `heure : ${n[0]} h${n[1] === '00' ? '' : ` ${n[1]}`}`,
     diz: () => `dizaines et unités : ${n[0]}`, pb: () => `problème ${rest}`,
   }[kind];
   return '🔢 ' + (calc ? calc() : id);
@@ -675,10 +676,12 @@ function dangerTab(list) {
     ['atelier', '⚒️ L\'atelier des mots', 'points'], ['mystere', '❓ Pokémon mystère', 'points'],
     ['paires', '🔤 Les paires mot-image', 'time'], ['livre', '📚 Mon livre', 'mots'],
     ['tambour', '🥁 Le tambour des syllabes', 'points'], ['trou', '🧩 Le son manquant', 'points'],
+    ['ecriture', '✏️ J\'écris les lettres', 'points'],
     // The calcul adventure's games (web/calcul-games.js).
     ['piste', '📏 La piste des nombres', 'points'], ['rangement', '📶 Du plus petit au plus grand', 'points'],
     ['cible', '🎯 La cible', 'points'], ['clavier', '🔢 Le clavier éclair', 'points'],
     ['bulles', '💧 Les bulles', 'points'], ['bingo', '🎲 Le bingo des tables', 'points'],
+    ['chiffres', '✏️ J\'écris les chiffres', 'points'],
   ];
   const fmt = (v, unit) => (unit === 'time' ? `${v} s (le plus rapide)` : `${v} ${v > 1 ? unit : unit.replace(/s$/, '')}`);
   const recTable = el('table', { class: 'rec-table' },

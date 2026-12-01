@@ -2189,6 +2189,60 @@ body.font-cursive .exam-label {
 .combat-right .calc-help, .wild-work .calc-help { --t: clamp(16px, 2.8vw, 28px); padding: 8px 12px; }
 @keyframes pop-in { from { transform: scale(.85); opacity: 0; } }
 
+/* Coins and notes to add up (app.js mathCoins). */
+.calc-coins {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; max-width: 620px;
+  background: var(--glass-solid); border-radius: var(--r-lg); padding: 14px 18px; box-shadow: var(--lift-2);
+}
+.calc-coins span { display: inline-flex; align-items: baseline; justify-content: center; gap: 3px; font-weight: 900; color: #3a2a05; font-variant-numeric: tabular-nums; }
+.calc-coins b { font-size: clamp(22px, 5vw, 36px); line-height: 1; }
+.calc-coins small { font-size: clamp(13px, 2.6vw, 18px); }
+.calc-coins .coin {
+  width: clamp(52px, 12vw, 78px); height: clamp(52px, 12vw, 78px); border-radius: 50%; align-items: center;
+  background: radial-gradient(circle, #f3f4f6 0 52%, #e3b93c 54%); border: 3px solid #a47c14; box-shadow: var(--lift-1);
+}
+.calc-coins .coin.eur2 {
+  width: clamp(60px, 14vw, 90px); height: clamp(60px, 14vw, 90px);
+  background: radial-gradient(circle, #f1cf5b 0 52%, #d9dde4 54%); border-color: #8d939e;
+}
+.calc-coins .note {
+  width: clamp(96px, 22vw, 150px); height: clamp(52px, 12vw, 80px); border-radius: 8px; align-items: center;
+  border: 3px solid rgba(0, 0, 0, .28); box-shadow: var(--lift-1); color: #1d2330;
+}
+.calc-coins .note.eur5 { background: linear-gradient(135deg, #cfd6dd, #aeb9c4); }
+.calc-coins .note.eur10 { background: linear-gradient(135deg, #f4b0a8, #e77f74); }
+.calc-coins .note.eur20 { background: linear-gradient(135deg, #a9c8f5, #6f9fe6); }
+.calc-coins .note.eur50 { background: linear-gradient(135deg, #f8cf9a, #eda455); }
+/* A clock face to read (app.js mathClock). */
+.calc-clock { width: clamp(170px, 38vw, 280px); aspect-ratio: 1; flex: none; filter: drop-shadow(0 6px 10px rgba(20, 24, 34, .18)); }
+.calc-clock .face { fill: #fff; stroke: var(--ink); stroke-width: 5; }
+.calc-clock .tick { stroke: #9aa3b5; stroke-width: 1.5; }
+.calc-clock .tick.big { stroke: var(--ink); stroke-width: 3; }
+.calc-clock .num { font-size: 22px; font-weight: 900; fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.calc-clock .hand { stroke-linecap: round; }
+.calc-clock .hand.hour { stroke: var(--red); stroke-width: 9; }
+.calc-clock .hand.minute { stroke: var(--blue); stroke-width: 5; }
+.calc-clock .pin { fill: var(--ink); }
+.combat-right .calc-clock, .wild-work .calc-clock { width: clamp(120px, 20vw, 190px); }
+.combat-right .calc-coins, .wild-work .calc-coins { gap: 8px; padding: 8px 12px; }
+.combat-right .calc-coins .coin, .wild-work .calc-coins .coin { width: clamp(40px, 6vw, 56px); height: clamp(40px, 6vw, 56px); }
+.combat-right .calc-coins .coin.eur2, .wild-work .calc-coins .coin.eur2 { width: clamp(46px, 7vw, 64px); height: clamp(46px, 7vw, 64px); }
+.combat-right .calc-coins .note, .wild-work .calc-coins .note { width: clamp(70px, 11vw, 100px); height: clamp(40px, 6vw, 56px); }
+.combat-right .calc-coins b, .wild-work .calc-coins b { font-size: clamp(18px, 3vw, 26px); }
+
+/* Writing with a finger (trace.js): the model, the pad, its two buttons. */
+.trace-row { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 28px); width: 100%; }
+.trace-model {
+  font-family: 'Playwrite FR', cursive; font-size: clamp(40px, 9vw, 72px); line-height: 1.6; min-width: 1.6em; text-align: center;
+  color: var(--ink); background: var(--glass-solid); border-radius: var(--r-md); box-shadow: var(--lift-1);
+}
+.trace-pad {
+  width: min(62vw, 52vh, 440px); height: min(62vw, 52vh, 440px); touch-action: none; cursor: crosshair;
+  background: #fff; border-radius: var(--r-lg); box-shadow: var(--lift-2), inset 0 0 0 4px #d5dbe8;
+}
+.trace-pad.found { box-shadow: var(--lift-2), inset 0 0 0 6px #37b24d; }
+.trace-tools { display: flex; flex-direction: column; gap: 14px; }
+
 /* Base-ten blocks: unit cube, bar of ten, plate of a hundred, cube of a thousand. */
 .calc-blocks {
   --u: clamp(8px, 1.9vw, 13px);

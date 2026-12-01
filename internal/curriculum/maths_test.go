@@ -207,6 +207,18 @@ func checkMathItem(t *testing.T, ep string, it Item) {
 		if len(m.Frac) != 2 || m.Frac[0] < 1 || m.Frac[0] >= m.Frac[1] || right != fracLabel(m.Frac[0], m.Frac[1]) {
 			t.Fatalf("%s %s: bar %v, right tile %s", ep, it.ID, m.Frac, right)
 		}
+	case m.Coins != nil:
+		sum := 0
+		for _, p := range m.Coins {
+			sum += p
+		}
+		if len(m.Coins) > maxPieces || right != euros(sum) {
+			t.Fatalf("%s %s: %v make %d €, right tile %s", ep, it.ID, m.Coins, sum, right)
+		}
+	case m.Clock != nil:
+		if len(m.Clock) != 2 || m.Clock[0] < 1 || m.Clock[0] > 12 || m.Clock[1] < 0 || m.Clock[1] > 59 || right != clockLabel(m.Clock[0], m.Clock[1]) {
+			t.Fatalf("%s %s: clock %v, right tile %s", ep, it.ID, m.Clock, right)
+		}
 	case m.Seq != nil:
 		checkSequence(t, ep, it, number(t, right))
 	case m.Listen:

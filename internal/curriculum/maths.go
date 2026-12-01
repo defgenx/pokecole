@@ -71,6 +71,10 @@ type MathQ struct {
 	// Say are the clips chained once the answer is found: "trois plus deux
 	// égale cinq". Empty when a number has no clip.
 	Say []string `json:"say,omitempty"`
+	// Coins are the coins and notes to add up, in euros, biggest first.
+	Coins []int `json:"coins,omitempty"`
+	// Clock is a clock face: the hour (1–12) and the minutes.
+	Clock []int `json:"clock,omitempty"`
 	// Help draws the calculation as tokens, for after a wrong tile.
 	Help *MathHelp `json:"help,omitempty"`
 }
@@ -118,6 +122,8 @@ var mathKinds = map[string]mathKind{
 	"dizaines":       {"Dizaines et unités", "Compte les barres et les cubes. Quel nombre est-ce ?", genDizaines},
 	"multiplication": {"La multiplication", "Calcule la multiplication, puis touche le résultat.", genMultiplication},
 	"division":       {"La division", "Calcule la division, puis touche le résultat.", genDivision},
+	"monnaie":        {"La monnaie", "Compte les pièces et les billets. Combien d'euros y a-t-il ?", genMonnaie},
+	"heure":          {"L'heure", "Regarde l'horloge. Quelle heure est-il ?", genHeure},
 
 	// CM1 and CM2: fractions, decimals, remainders, percentages.
 	"multiple":         {"Les multiples", "Touche le nombre qui est dans la table.", genMultiple},
@@ -175,6 +181,7 @@ var mathItemKinds = map[string]bool{
 	"cpl": true, "dbl": true, "moit": true, "mul": true, "div": true, "pb": true,
 	"mult": true, "divr": true, "frac": true, "fde": true, "fadd": true, "fdec": true,
 	"dcmp": true, "dadd": true, "dsub": true, "dmul": true, "ddiv": true, "pct": true,
+	"mon": true, "hr": true,
 	"piste": true, // the number line of the mini-game La piste des nombres
 }
 

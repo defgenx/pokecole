@@ -31,6 +31,10 @@
       "min": 15,
       "max": 50,
       "step": 5
+    },
+    {
+      "kind": "heure",
+      "step": 30
     }
   ],
   "problems": [

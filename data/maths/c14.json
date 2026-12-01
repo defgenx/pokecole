@@ -27,6 +27,11 @@
       "kind": "complement",
       "to": 100,
       "step": 10
+    },
+    {
+      "kind": "monnaie",
+      "min": 11,
+      "max": 100
     }
   ],
   "problems": [

@@ -233,12 +233,15 @@ type pokemonView struct {
 }
 
 type stateView struct {
-	Name       string         `json:"name"`
-	Stars      int            `json:"stars"`
-	Streak     int            `json:"streak"`
-	NextID     string         `json:"next_episode"`
-	AllDone    bool           `json:"all_done"`
-	Tower      bool           `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
+	Name    string `json:"name"`
+	Stars   int    `json:"stars"`
+	Streak  int    `json:"streak"`
+	NextID  string `json:"next_episode"`
+	AllDone bool   `json:"all_done"`
+	Tower   bool   `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
+	// MathTower: the calcul world's Tower and trainers are open (its first
+	// route done).
+	MathTower  bool           `json:"math_tower"`
 	TowerFloor int            `json:"tower_floor"`
 	Records    map[string]int `json:"records"`
 	Episodes   []episodeView  `json:"episodes"`
@@ -345,12 +348,20 @@ func (s *Server) state() stateView {
 		out.TowerNext = &towerNext{Pokemon: id, Floor: f}
 	}
 	out.TrainerMons = map[string]trainerMon{}
+	regions := make([]int, 0, s.regionCount()+s.mathRegionCount())
 	for r := 0; r < s.regionCount(); r++ {
+		regions = append(regions, r)
+	}
+	for r := 0; r < s.mathRegionCount(); r++ {
+		regions = append(regions, curriculum.MathRegionBase+r)
+	}
+	for _, r := range regions {
 		for n := 0; n < 2; n++ {
 			p := s.cur.TrainerPokemon(r, n, time.Now())
 			out.TrainerMons[fmt.Sprintf("%d:%d", r, n)] = trainerMon{Pokemon: p.ID, Name: p.Name, NameAudio: speech.URL(p.Spoken(), speech.StyleWord)}
 		}
 	}
+	out.MathTower = s.cur.MathOpen(st)
 	out.Rod = s.cur.HasRod(st)
 	out.RodLent = s.cur.RodLent(st)
 	out.Gifts = s.gifts(st)
@@ -551,7 +562,11 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		id = s.state().NextID
 	}
 	if region, n, ok := curriculum.ParseTrainer(id); ok {
-		sess, built := s.cur.BuildTrainer(s.store.Snapshot(), region, n, time.Now())
+		build := s.cur.BuildTrainer
+		if region >= curriculum.MathRegionBase {
+			build = s.cur.BuildMathTrainer
+		}
+		sess, built := build(s.store.Snapshot(), region, n, time.Now())
 		if !built {
 			http.Error(w, "les Dresseurs attendent ta première route terminée", http.StatusConflict)
 			return
@@ -576,10 +591,14 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, s.speedy(sess))
 		return
 	}
-	if id == curriculum.TowerID {
+	if id == curriculum.TowerID || id == curriculum.MathTowerID {
 		st := s.store.Snapshot()
+		build := s.cur.BuildTower
+		if id == curriculum.MathTowerID {
+			build = s.cur.BuildMathTower
+		}
 		// Always the first uncleared floor: no skipping ahead, no need to choose.
-		sess, ok := s.cur.BuildTower(st, st.TowerFloor+1, time.Now())
+		sess, ok := build(st, st.TowerFloor+1, time.Now())
 		if !ok {
 			http.Error(w, "la Tour ouvre après le premier épisode terminé", http.StatusConflict)
 			return
@@ -667,7 +686,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 
 	// The tower is practice, not progression: answers feed the spaced review
 	// boxes and nothing else — no completion, no stars, no catch.
-	isTower := id == curriculum.TowerID
+	isTower := id == curriculum.TowerID || id == curriculum.MathTowerID
 	tRegion, tN, isTrainer := curriculum.ParseTrainer(id)
 	examID, isExamID := isExam(id)
 	var ep *curriculum.Episode
@@ -814,6 +833,18 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+// mathRegionCount counts the calcul world's regions the same way.
+func (s *Server) mathRegionCount() int {
+	n, last := 0, ""
+	for i, ep := range s.cur.Maths {
+		if i == 0 || ep.Region != last {
+			n++
+		}
+		last = ep.Region
+	}
+	return n
 }
 
 // regionCount counts the map's regions as the client does (web/overworld.js

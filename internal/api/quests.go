@@ -66,7 +66,9 @@ func (s *Server) questPossible(id string, st progress.State) bool {
 		return games["livre"]
 	case "arcade", "record", "level":
 		return open && len(games) > 0
-	case "trainer", "tera", "tower", "find":
+	case "trainer", "tera", "tower":
+		return open || s.cur.MathOpen(st)
+	case "find":
 		return open
 	}
 	return true

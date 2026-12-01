@@ -185,16 +185,16 @@ const OW_REGIONS = {
     ],
   },
   // The calcul adventure (data/maths/): five stops, the Pokédex, the tall
-  // grass and its own mini-games (A) — no Tower, trainers or professor.
+  // grass, its own mini-games (A), the Tower and two trainers — no professor.
   'Prairie des Nombres': {
     look: 'prairie', tree: '🌾',
     map: [
       'TTTTTTTTTTTTT',
       'TggT2===3TAFT',
-      'Tgg.=TTT=T.PT',
-      'Tgg.=TTT=T.TT',
+      'Tgg.=DTT=T.PT',
+      'Tgg.=TTT=E.TT',
       '<=1==TTT4=5=>',
-      'TFF.TTTTTT.TT',
+      'TFFOTTTTTT.TT',
       'TF..TTTTTg.FT',
       'TTTTTTTTTggTT',
       'TTTTTTTTTTTTT',
@@ -205,10 +205,10 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       'TP.TggT4===5T',
-      'T=.TggT=TTT=T',
+      'T=OTggT=TTE=T',
       'T1===.T=TTT=T',
       '<=TT=TT3TTT=>',
-      'TTTT=TT=TTTTT',
+      'TTTT=DT=TTTTT',
       'TggT2===.AFTT',
       'Tgg......FTTT',
       'TTTTTTTTTTTTT',
@@ -219,11 +219,11 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       'TggA.....5==>',
-      'TTTTTTTTT=TTT',
+      'TTTTTTETT=TTT',
       'TP..=====4.FT',
       'TTTT=TTTTTTTT',
-      'T.F.3===2.ggT',
-      'TTTTTTTT=TTTT',
+      'TOF.3===2.ggT',
+      'TTTTTDTT=TTTT',
       '<=1======.ggT',
       'TTTTTTTTTTTTT',
     ],
@@ -233,11 +233,11 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       'T2=====3.ggPT',
-      'T=TTTTT=TggTT',
+      'T=TTDTT=TggTT',
       'T=TA.FT=TTTTT',
       '<1TF.FT4==5=>',
-      'TTT...TTTT=TT',
-      'T.g.....g.=FT',
+      'TTT...TTTE=TT',
+      'TOg.....g.=FT',
       'Tgg.FFF.gg.TT',
       'TTTTTTTTTTTTT',
     ],
@@ -247,12 +247,12 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       '<==1===2=.ggT',
-      'TTTTTTTT=.ggT',
+      'TTTTDTTT=.ggT',
       'TA.4===3=.TTT',
       'TF.=TTTTTTTTT',
       'Tgg=====5===>',
-      'Tgg.TTTTTTTTT',
-      'TP..F.F.F.F.T',
+      'Tgg.TTETTTTTT',
+      'TP..F.F.F.FOT',
       'TTTTTTTTTTTTT',
     ],
   },
@@ -263,9 +263,9 @@ const OW_REGIONS = {
       'Tgg.2====3.PT',
       'Tgg.=WWWW=.TT',
       '<=1==WWWW=A.T',
-      'TTTT.WWWW=TTT',
-      'T.F..TTTT4==T',
-      'T.gg.F.TTTT=T',
+      'TTTD.WWWW=TTT',
+      'TOF..TTTT4==T',
+      'T.gg.F.TTTE=T',
       'T.gg...T.F5=>',
       'TTTTTTTTTTTTT',
     ],
@@ -275,11 +275,11 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       'Tgg.4==5====>',
-      'TggT=TTTTTTTT',
-      'T...=TTTTTTTT',
+      'TggT=TETTTTTT',
+      'TO..=TTTTTTTT',
       'T.A.3=====TTT',
       'TP..TTTTT=ggT',
-      'TTTTTTTTT=ggT',
+      'TTTTTDTTT=ggT',
       '<=1======2..T',
       'TTTTTTTTTTTTT',
     ],
@@ -288,11 +288,11 @@ const OW_REGIONS = {
     look: 'archipel', tree: '🏝️',
     map: [
       'TTTTTTTTTTTTT',
-      'TggWWWWWWWAPT',
+      'TggDWWWWWWAPT',
       'Tgg=2===3W..T',
-      'TWW=WWWW=W.TT',
+      'TWW=WWWW=W.ET',
       '<=1=WWWW4=5=>',
-      'TWWWWWWWW.WWT',
+      'TWWWWWWWW.OWT',
       'TWWWWWWWWggWT',
       'TWWWWWWWWWWWT',
       'TTTTTTTTTTTTT',
@@ -306,9 +306,9 @@ const OW_REGIONS = {
       'T..=WWWWW=ggT',
       'T.F=WWWWW=ggT',
       '<=1=WWWWW4==T',
-      'TggTWWWWWTT=T',
+      'TggDWWWWWTE=T',
       'Tgg.F.TTTT5=>',
-      'T...F...TTTTT',
+      'T...F..OTTTTT',
       'TTTTTTTTTTTTT',
     ],
   },
@@ -317,12 +317,12 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       '<=1====2TggPT',
-      'TTTTTTT=TggTT',
+      'TTTTDTT=TggTT',
       'TA.4===3.g.TT',
-      'TF.=TTTTTTTTT',
+      'TF.=TTETTTTTT',
       'T..=====5===>',
       'TggTTTTTTTTTT',
-      'TggF.F.TTTTTT',
+      'TggF.FOTTTTTT',
       'TTTTTTTTTTTTT',
     ],
   },
@@ -331,12 +331,12 @@ const OW_REGIONS = {
     map: [
       'TTTTTTTTTTTTT',
       'TAF.T3===4TPT',
-      'T...T=TTT=T.T',
-      'T.gg.=TTT=T.T',
+      'T...D=TTT=T.T',
+      'T.gg.=TTT=E.T',
       '<=1==2TTT5==>',
       'T.gg.TTTTT.FT',
       'T....TTTTTggT',
-      'TF.F.TTTTTggT',
+      'TF.FOTTTTTggT',
       'TTTTTTTTTTTTT',
     ],
   },
@@ -643,7 +643,7 @@ const Overworld = {
         t.classList.add('ow-place');
         t.textContent = '🗼';
         // The Pokémon the next Tower floor gives: the new ones in sight.
-        if (App.state.tower && App.state.tower_next) {
+        if (World.tower && App.state.tower_next) {
           t.append(el('img', { class: 'ow-place-mon', src: `sprites/art/${App.state.tower_next.pokemon}.png`, alt: '', loading: 'lazy' }));
         }
         break;
@@ -661,7 +661,7 @@ const Overworld = {
         break;
       case 'D': case 'E': {
         const n = ch === 'D' ? 0 : 1;
-        const beaten = (App.state.beaten || []).includes(`${this.region}:${n}`);
+        const beaten = (App.state.beaten || []).includes(`${World.key(this.region)}:${n}`);
         t.classList.add('ow-trainer');
         if (beaten) t.classList.add('beaten');
         put(t, el('span', {}, OW_TRAINER[(this.region * 2 + n) % OW_TRAINER.length]),
@@ -795,10 +795,11 @@ const Overworld = {
     if (ch === 'X' && s.event) return this.examDialog(s.event);
     if (ch === 'K') return this.fisherDialog();
     switch (ch) {
-      case 'O': return s.tower
+      case 'O': return World.tower
         ? this.show('🗼 La Tour de Combat', [el('span', {}, `Étage ${s.tower_floor + 1}`),
           s.tower_next ? el('span', { class: 'ow-dialog-reward' }, '🎁 ', el('img', { class: 'ow-dialog-mon', src: `sprites/art/${s.tower_next.pokemon}.png`, alt: '' }), ` étage ${s.tower_next.floor}`) : null],
-        'ENTRER ▶', () => Session.start('tour'), spoken('La Tour de Combat ! Monte les étages en lisant !'))
+        'ENTRER ▶', () => Session.start(World.towerId),
+        World.calcul ? spoken('La Tour de Combat ! Monte les étages en calculant !') : spoken('La Tour de Combat ! Monte les étages en lisant !'))
         : this.show('🗼 La Tour de Combat', '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
       // The calcul world's corner opens with its own first route.
       case 'A': return (World.calcul ? (s.maths || []).some((e) => e.done > 0) || (s.games || []).some((g) => Arcade.CALC_GAMES.some((c) => c.id === g)) : s.tower)
@@ -827,17 +828,18 @@ const Overworld = {
 
   trainerDialog(n) {
     const s = App.state;
-    const key = `${this.region}:${n}`;
+    const key = `${World.key(this.region)}:${n}`;
     const face = OW_TRAINER[(this.region * 2 + n) % OW_TRAINER.length];
-    if (!s.tower) return this.show(`${face} Un Dresseur`, '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
+    if (!World.tower) return this.show(`${face} Un Dresseur`, '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
     if ((s.beaten || []).includes(key)) {
       return this.show(`${face} Dresseur battu`, '⭐', null, null, spoken('Bravo, tu m\'as battu ! Reviens demain pour une revanche.'));
     }
     Sfx.encounter();
     const mon = (s.trainer_mons || {})[key];
     this.show(`${face} Un Dresseur te défie !`,
-      [mon ? el('img', { class: 'ow-dialog-mon', src: `sprites/art/${mon.pokemon}.png`, alt: '' }) : null, el('span', {}, mon ? `${mon.name} · ⚔️ 3 mots` : '⚔️ 3 mots à lire')],
-      'COMBAT ▶', () => Session.start(`dresseur-${this.region}-${n}`), spoken('Un Dresseur veut se battre ! Lis vite pour gagner !'));
+      [mon ? el('img', { class: 'ow-dialog-mon', src: `sprites/art/${mon.pokemon}.png`, alt: '' }) : null, el('span', {}, `${mon ? `${mon.name} · ` : ''}⚔️ ${World.calcul ? '3 calculs' : '3 mots'}`)],
+      'COMBAT ▶', () => Session.start(`dresseur-${World.key(this.region)}-${n}`),
+      World.calcul ? spoken('Un Dresseur veut se battre ! Calcule vite pour gagner !') : spoken('Un Dresseur veut se battre ! Lis vite pour gagner !'));
     // Then the name of the Pokémon he sends out, in the track's voice.
     if (mon) Voice.play(mon.name_audio, mon.name);
   },

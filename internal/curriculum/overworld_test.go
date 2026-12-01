@@ -46,8 +46,8 @@ func overworldRegions(t *testing.T) map[string]owRegion {
 func checkMap(m []string) []string { return checkMapWith(m, "<>OAPDEX12345", "DE") }
 
 // mathPlaces is what a calcul map must hold: the exits, five stops, the
-// Pokédex and its mini-games — no Tower, trainers or professor there.
-const mathPlaces = "<>PA12345"
+// Pokédex, its mini-games, the Tower and two trainers — no professor there.
+const mathPlaces = "<>OAPDE12345"
 
 func checkMapWith(m []string, places, trainers string) []string {
 	const w, h = 13, 9
@@ -183,7 +183,7 @@ func TestEveryRegionHasItsOwnMap(t *testing.T) {
 		}
 		errs := checkMap(r.rows)
 		if calcul[name] {
-			errs = checkMapWith(r.rows, mathPlaces, "")
+			errs = checkMapWith(r.rows, mathPlaces, "DE")
 		}
 		for _, e := range errs {
 			t.Errorf("%s: %s", name, e)
