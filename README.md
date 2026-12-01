@@ -890,6 +890,34 @@ Histoire → échauffement → un écran par compétence (5 questions) → 2 pro
   **Parcours**, et les statistiques comptent ses réponses par sorte
   (additions, tables, compléments…).
 
+### Les herbes du calcul
+
+Dans le monde du calcul, un Pokémon sauvage ne s'attrape pas en lisant son
+nom : **on calcule**. Dans les hautes herbes comme à la pêche, la rencontre
+pose **trois questions** (`curriculum.WildMathItems`, `/api/wild/calcul`) : deux
+calculs, puis **un problème** lu à voix haute et écrit, dont on choisit la
+réponse. Chaque bon résultat touche le Pokémon et le calcul est relu, puis on
+lance la Poké Ball. Une mauvaise tuile compte comme une syllabe ratée côté lecture : sans
+faute, une seule secousse. Le nom n'est montré qu'une fois le Pokémon attrapé.
+
+- **Quels calculs** : tirés des compétences — et le problème, des problèmes —
+  des **quatre dernières routes de calcul terminées** (la route 1 en jeu libre, quand rien n'est terminé). Pas
+  de comparaisons, comme au combat : elles demandent leur propre consigne.
+  Trois tuiles tant que la dernière route est de CP, quatre ensuite.
+- **Qui sort** (`curriculum.MathWild`) : rien avant la première route de
+  calcul terminée, puis une part des Pokémon des herbes — et, à part, de ceux
+  de l'eau — qui grandit à chaque arrêt de calcul terminé (3 au moins, tous à
+  la fin du parcours), dans l'ordre où la lecture les ouvre. Qu'il sache lire
+  leur nom ne compte pas ici : le monde de la lecture garde sa règle
+  (`WildUnlock`), et le Pokédex sauvage est le même pour les deux.
+- **Ce qui est retenu** : les trois réponses partent avec le premier lancer
+  et portent les mêmes clés que celles des routes (`add:3+4`) — un calcul raté
+  dans les herbes revient à l'échauffement, et les statistiques le comptent
+  côté calcul. Fuir avant de lancer n'enregistre rien.
+- La canne à pêche reste celle du Pêcheur de la lecture ; l'eau du calcul
+  s'ouvre, comme ses herbes, avec sa première route. La mission « Attrape
+  deux Pokémon dans les hautes herbes » se fait dans l'un ou l'autre monde.
+
 ---
 
 ## Épisodes livrés (routes 1 à 24, 8 badges, puis la Ligue)
@@ -1368,6 +1396,8 @@ gros bouton. L'ancienne page d'accueil (liste des routes, badges) est le menu
   sans faute, trois sinon. 1 chance sur 16 d'un chromatique. Ils vont dans le
   **Pokédex sauvage** (second onglet du Pokédex), à côté du Pokédex de
   l'aventure, qui reste celui qu'on complète en lisant le cours.
+  Dans le monde du calcul, on ne lit pas le nom, on calcule : voir « Les
+  herbes du calcul ».
 
 ### La pêche
 

@@ -1566,6 +1566,11 @@ img.shiny.shiny-tint { filter: hue-rotate(300deg) saturate(1.3) brightness(1.06)
 .wild-sprite.absorbed { animation: absorb .5s ease forwards; }
 @keyframes absorb { 0% { filter: brightness(1); } 40% { filter: brightness(0) invert(1); transform: scale(1); } 100% { filter: brightness(0) invert(1); transform: scale(0); opacity: 0; } }
 .wild-name { font-size: clamp(40px, 8vw, 68px); }
+/* The name to read, or the calculations of the calcul world. */
+.wild-work { width: 100%; }
+/* The wild Pokémon is already on screen: a problem comes without its picture. */
+.wild-work .calc-pic { display: none; }
+.wild-work .calc-problem { font-size: clamp(18px, 2.6vw, 26px); }
 .throw-zone { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
 /* The ball to throw. The CSS ball is a <span>: inside a plain button it stays
    inline and its size is ignored — it must be a flex item to be drawn. */

@@ -94,6 +94,10 @@ const (
 	MathWorldIn    = "Bienvenue dans le monde du calcul !"
 	MathWorldOut   = "Retour au monde de la lecture !"
 	MathAlmost     = "Presque ! Compte encore."
+	// The calcul world's grass and water (wild.go, web/world.js).
+	MathWildHint   = "Trouve les bons résultats pour l'attraper !"
+	MathNoBalls    = "Tu n'as plus de Poké Balls ! Termine une route pour en gagner."
+	MathWildLocked = "Termine des routes de calcul pour le trouver !"
 	MathRouteWhere = "Il t'attend sur une route du monde du calcul !"
 	MathArenaWhere = "Il t'attend dans une arène du monde du calcul !"
 )
@@ -142,7 +146,8 @@ func init() {
 			UIPhrases = append(UIPhrases, line)
 		}
 	}
-	UIPhrases = append(UIPhrases, MathFightHint, MathReviewHint, MathProblem, MathWorldIn, MathWorldOut, MathAlmost)
+	UIPhrases = append(UIPhrases, MathFightHint, MathReviewHint, MathProblem, MathWorldIn, MathWorldOut, MathAlmost,
+		MathWildHint, MathNoBalls, MathWildLocked)
 }
 
 // question is one drawn question, before it becomes an Item.
@@ -1174,7 +1179,7 @@ func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.T
 		s.Activities = append(s.Activities, act)
 		// A comparison needs its own instruction (the biggest? the smallest?):
 		// the fight, which has one line for every round, leaves it out.
-		if !strings.HasPrefix(sk.Kind, "grand") && !strings.HasPrefix(sk.Kind, "petit") {
+		if !comparison(sk.Kind) {
 			pool = append(pool, c.draw(sk, per)...)
 		}
 	}
@@ -1207,6 +1212,11 @@ func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.T
 		})
 	}
 	return s
+}
+
+// comparison reports a skill that asks for the biggest or the smallest.
+func comparison(kind string) bool {
+	return strings.HasPrefix(kind, "grand") || strings.HasPrefix(kind, "petit")
 }
 
 // mathFight is the boss: one question per round, drawn across the episode's

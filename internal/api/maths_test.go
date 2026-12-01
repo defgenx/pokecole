@@ -190,3 +190,80 @@ func TestAdminSeesAndSetsEachWorld(t *testing.T) {
 		t.Errorf("daily %+v", st.Daily)
 	}
 }
+
+// In the calcul world a wild Pokémon is met by calculating, and who is out
+// follows the calcul course: nothing to do with what he can read.
+func TestCalculGrassAsksCalculations(t *testing.T) {
+	cur, err := curriculum.Load(filepath.Join("../..", "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := progress.Open(filepath.Join(t.TempDir(), "p.json"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	store.ChoosePartner(4, 0)
+	store.AddBalls(20)
+	srv := httptest.NewServer(New(cur, store, filepath.Join("../..", "web"), "/").Routes())
+	t.Cleanup(srv.Close)
+
+	if code := getJSON(t, srv.URL+"/api/wild?world=calcul", nil); code != http.StatusConflict {
+		t.Fatalf("calcul grass before its first route: %d", code)
+	}
+	if code := getJSON(t, srv.URL+"/api/wild/calcul", nil); code != http.StatusConflict {
+		t.Fatalf("an encounter's calculations before the first route: %d", code)
+	}
+
+	store.CompleteEpisode(cur.Maths[0].ID, 3, time.Now())
+	var st stateView
+	getJSON(t, srv.URL+"/api/state", &st)
+	if st.WildCalcul.Available == 0 || st.Wild.Available != 0 {
+		t.Fatalf("after calcul route 1: %d out in calcul, %d in reading", st.WildCalcul.Available, st.Wild.Available)
+	}
+	if code := getJSON(t, srv.URL+"/api/wild", nil); code != http.StatusConflict {
+		t.Fatalf("the reading grass opened with a calcul route: %d", code)
+	}
+	var pool wildPoolView
+	getJSON(t, srv.URL+"/api/wild?world=calcul", &pool)
+	grass := 0
+	for _, p := range pool.Pokemon {
+		if p.Available && !p.Water {
+			grass = p.ID
+		}
+	}
+	if grass == 0 {
+		t.Fatal("nobody in the calcul grass after route 1")
+	}
+
+	var enc struct {
+		Items []curriculum.Item `json:"items"`
+	}
+	getJSON(t, srv.URL+"/api/wild/calcul", &enc)
+	if len(enc.Items) != curriculum.MathWildRounds {
+		t.Fatalf("%d calculations in an encounter", len(enc.Items))
+	}
+
+	throw := func(world string) int {
+		b, _ := json.Marshal(map[string]any{"id": grass, "attempt": 1, "world": world,
+			"items": []map[string]any{{"id": enc.Items[0].ID, "correct": false}}})
+		resp, err := http.Post(srv.URL+"/api/wild/catch", "application/json", bytes.NewReader(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if code := throw(""); code != http.StatusBadRequest {
+		t.Fatalf("a reading-world catch with no reading route done: %d", code)
+	}
+	if _, kept := store.Snapshot().Items[enc.Items[0].ID]; kept {
+		t.Fatal("a refused throw recorded its calculations")
+	}
+	if code := throw(progress.WorldCalcul); code != http.StatusOK {
+		t.Fatalf("a calcul-world catch: %d", code)
+	}
+	// A missed calculation is kept: it comes back in a route's warm-up.
+	if _, kept := store.Snapshot().Items[enc.Items[0].ID]; !kept {
+		t.Fatalf("%s was not recorded with the throw", enc.Items[0].ID)
+	}
+}

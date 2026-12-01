@@ -116,6 +116,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/partner", s.play((*Server).handlePartner))
 	mux.HandleFunc("POST /api/gift", s.play((*Server).handleGift))
 	mux.HandleFunc("GET /api/wild", s.play((*Server).handleWild))
+	mux.HandleFunc("GET /api/wild/calcul", s.play((*Server).handleWildCalcul))
 	mux.HandleFunc("POST /api/wild/catch", s.play((*Server).handleWildCatch))
 	mux.HandleFunc("POST /api/find", s.play((*Server).handleFind))
 	mux.HandleFunc("GET /api/team", s.play((*Server).handleTeam))
@@ -255,6 +256,9 @@ type stateView struct {
 	Balls    int           `json:"balls"`
 	Gift     bool          `json:"gift"` // today's gift is waiting
 	Wild     wildCount     `json:"wild"`
+	// WildCalcul counts the calcul world's grass: Available is 0 until its
+	// first route is done, Caught counts only among the available.
+	WildCalcul wildCount `json:"wild_calcul"`
 
 	Trainer trainerView    `json:"trainer"`
 	Players int            `json:"players"` // how many players share the game
@@ -371,7 +375,16 @@ func (s *Server) state() stateView {
 	out.Players = len(s.players.List())
 	out.Named = st.Name != progress.DefaultName
 	out.TeamN = len(s.team(st))
-	for _, v := range s.wildViews(st) {
+	for _, v := range s.wildViews(st, progress.WorldCalcul) {
+		out.WildCalcul.Total++
+		if v.Available {
+			out.WildCalcul.Available++
+			if v.Caught {
+				out.WildCalcul.Caught++
+			}
+		}
+	}
+	for _, v := range s.wildViews(st, progress.WorldLecture) {
 		out.Wild.Total++
 		if v.Available {
 			out.Wild.Available++

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Picture is how a word is illustrated. Exactly one field is set.
@@ -279,6 +280,10 @@ type Curriculum struct {
 
 	// Stones are the evolution objects (data/stones.json, stones.go).
 	Stones []Stone
+
+	// wildAt memoizes WildUnlock by name for the arcade roster.
+	wildOnce sync.Once
+	wildAt   map[string]int
 
 	// Maths is the calcul adventure (data/maths/), a course of its own; its
 	// episodes answer Episode(id) but are not in Episodes. mathNumbers are

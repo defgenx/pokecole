@@ -468,7 +468,7 @@ const Overworld = {
     // Back in the same region with no next route here: where he stood.
     const stay = !spawn && regionIdx === back && nextIdx < 0 && backPos && this.free(backPos.x, backPos.y) ? backPos : null;
     this.pos = arrival && this.free(arrival.x, arrival.y) ? arrival : stay || stop || { x: 1, y: 2 };
-    if (!Wild.pool && s.tower) Wild.load();
+    if (Wild.open() && (!Wild.pool || Wild.world !== World.cur)) Wild.load();
     this.render(reg);
     this.arrive(true);
     this.gift();
@@ -917,7 +917,7 @@ const Overworld = {
 
   grassRoll() {
     const s = App.state;
-    if (dayOver() || !s.tower || !Wild.pool || !Wild.available().length || (s.balls || 0) <= 0) return;
+    if (dayOver() || !Wild.open() || !Wild.pool || Wild.world !== World.cur || !Wild.available().length || (s.balls || 0) <= 0) return;
     if (Math.random() >= OW_ENCOUNTER) return;
     this.stopWalking();
     this.walker.classList.add('alert');
@@ -939,6 +939,11 @@ const Overworld = {
       this.walkTo(x, y);
       return this.show('🎣 La pêche', '🔒', null, null,
         spoken('Il te faut une canne à pêche. Le Pêcheur de la Côte Saphir en a une !'));
+    }
+    // The calcul world's water opens with its first route, like its grass.
+    if (!Wild.open()) {
+      this.walkTo(x, y);
+      return this.show('🎣 La pêche', '🔒', null, null, spoken('Termine la première route pour ouvrir ça !'));
     }
     if (!this.walking && Math.abs(this.pos.x - x) + Math.abs(this.pos.y - y) === 1) return this.goFish();
     this.fishAt = { x, y };

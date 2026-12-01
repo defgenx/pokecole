@@ -206,6 +206,15 @@ const Wild = {
   // 'grass' or 'fish': the same encounter, met in the tall grass or fished
   // out of the water (README « La pêche »). Water Pokémon are only fished.
   mode: 'grass',
+  // The world the pool was loaded for: each has its own rule for who is out
+  // (README « Les herbes du calcul »).
+  world: null,
+
+  // The grass and the water open with the world's own first route.
+  open() {
+    const s = App.state;
+    return World.calcul ? ((s.wild_calcul || {}).available || 0) > 0 : !!s.tower;
+  },
 
   available() {
     const fish = this.mode === 'fish';
@@ -216,7 +225,8 @@ const Wild = {
   again() { return this.mode === 'fish' ? this.fish() : this.enter(); },
 
   async load() {
-    try { this.pool = await api('api/wild'); } catch (_) { this.pool = null; }
+    this.world = World.cur;
+    try { this.pool = await api(World.calcul ? 'api/wild?world=calcul' : 'api/wild'); } catch (_) { this.pool = null; }
     return this.pool;
   },
 
@@ -234,11 +244,12 @@ const Wild = {
 
     const body = [];
     if (!avail.length) {
-      body.push(hint('Il n\'y a personne ici. Apprends de nouveaux sons pour trouver des Pokémon !'));
+      body.push(World.calcul ? hint('Termine la première route pour ouvrir ça !')
+        : hint('Il n\'y a personne ici. Apprends de nouveaux sons pour trouver des Pokémon !'));
     } else if (pool.balls <= 0) {
       body.push(el('div', { class: 'empty-bag' }, pokeball('pokeball-sm'), ' ✕ 0'),
-        hint('Tu n\'as plus de Poké Balls ! Lis une route pour en gagner.'),
-        el('button', { class: 'btn btn-huge', onclick: () => Session.start(App.state.next_episode) }, 'JOUER ▶'));
+        this.noBalls(),
+        el('button', { class: 'btn btn-huge', onclick: () => Session.start(World.next()) }, 'JOUER ▶'));
     } else {
       for (let i = 0; i < 9; i++) {
         const tuft = el('button', { class: 'tuft', style: `animation-delay:${(i % 3) * 0.3 + Math.random() * 0.4}s` }, '🌿');
@@ -268,6 +279,12 @@ const Wild = {
         ),
       ),
     );
+  },
+
+  // Out of Poké Balls: a route of the world he is in earns more.
+  noBalls() {
+    return World.calcul ? hint('Tu n\'as plus de Poké Balls ! Termine une route pour en gagner.')
+      : hint('Tu n\'as plus de Poké Balls ! Lis une route pour en gagner.');
   },
 
   /* La pêche: the float sits on the water; when it dips (« Ça mord ! »),
@@ -318,10 +335,10 @@ const Wild = {
 
     const body = [];
     if (!avail.length) {
-      body.push(hint('Il n\'y a pas de poisson ici pour l\'instant. Apprends de nouveaux sons !'));
+      body.push(World.calcul ? hint('Termine la première route pour ouvrir ça !')
+        : hint('Il n\'y a pas de poisson ici pour l\'instant. Apprends de nouveaux sons !'));
     } else if (this.pool.balls <= 0) {
-      body.push(el('div', { class: 'empty-bag' }, pokeball('pokeball-sm'), ' ✕ 0'),
-        hint('Tu n\'as plus de Poké Balls ! Lis une route pour en gagner.'));
+      body.push(el('div', { class: 'empty-bag' }, pokeball('pokeball-sm'), ' ✕ 0'), this.noBalls());
     } else {
       body.push(pond, pull, hint('Attends que ça morde...'));
     }
@@ -354,17 +371,61 @@ const Wild = {
     return { p, shiny };
   },
 
-  /* The encounter: read the name, syllable by syllable, to weaken it — then
-     throw the ball. A name built without a slip is caught first wobble. */
+  /* The encounter: weaken the Pokémon, then throw the ball. In the reading
+     world that is reading its name, syllable by syllable; in the calcul
+     world, three calculations. No slip: caught first wobble. */
   encounter() {
     const { p, shiny } = this.pick();
+    const calcul = World.calcul;
+    this.answers = null;
+
+    const sprite = asShiny(el('img', { class: 'wild-sprite', src: p.sprite, alt: '' }), shiny);
+    const ballSlot = el('div', { class: 'throw-zone' });
+    const flee = el('button', { class: 'btn btn-ghost', onclick: () => this.again() }, '🏃 Fuir');
+    const work = el('div', { class: 'act wild-work' });
+    const hit = () => {
+      sprite.classList.remove('hit');
+      void sprite.offsetWidth;
+      sprite.classList.add('hit');
+    };
+    const ready = async (slips) => {
+      work.remove();
+      flee.remove();
+      burst('⭐');
+      Sfx.correct();
+      await Voice.play(p.name_audio, p.name);
+      this.offerThrow(p, shiny, slips, sprite, ballSlot, 1);
+    };
+
+    // Same two columns as the battle: in landscape the Pokémon stays on the
+    // left and the work on the right, so nothing scrolls below the fold.
+    App.screen(
+      App.topbar(
+        el('span', { class: 'chip bag-chip' }, pokeball('pokeball-xs'), ` ${this.pool.balls}`),
+      ),
+      el('div', { class: 'page' },
+        el('div', { class: 'act' },
+          el('h2', {}, shiny ? '✨ Un Pokémon chromatique sauvage !' : this.mode === 'fish' ? '🎣 Un Pokémon sort de l\'eau !' : 'Un Pokémon sauvage apparaît !'),
+          el('div', { class: 'combat-cols' },
+            el('div', { class: 'combat-left' }, el('div', { class: 'wild-arena' }, el('div', { class: 'platform' }, sprite))),
+            el('div', { class: 'combat-right act' }, work, ballSlot, flee),
+          ),
+        ),
+      ),
+    );
+    Sfx.encounter();
+    const intro = say(shiny ? 'Ouah ! Un Pokémon chromatique !' : this.mode === 'fish' ? 'Un Pokémon sort de l\'eau !' : 'Un Pokémon sauvage apparaît !')
+      .then(() => (calcul ? say('Trouve les bons résultats pour l\'attraper !') : say('Lis son nom pour l\'attraper !')));
+    if (calcul) this.calcRounds(work, hit, ready, intro);
+    else this.readName(p, work, hit, ready);
+  },
+
+  // Reading world: put the syllables of the name back in order, among traps.
+  readName(p, work, hit, ready) {
     let pos = 0;
     let slips = 0;
     const known = this.pool.traps || [];
     const trapAudio = this.pool.trap_audio || [];
-
-    const sprite = asShiny(el('img', { class: 'wild-sprite', src: p.sprite, alt: '' }), shiny);
-    const ballSlot = el('div', { class: 'throw-zone' });
     const slots = el('div', { class: 'slot-row' });
     p.syllables.forEach(() => slots.append(el('div', { class: 'slot' }, '')));
 
@@ -372,8 +433,6 @@ const Wild = {
     const traps = known.filter((x) => !inName.has(x.toLowerCase())).sort(() => Math.random() - 0.5);
     const tray = [...p.syllables, ...traps.slice(0, p.syllables.length >= 3 ? 2 : 1)].sort(() => Math.random() - 0.5);
     const trayEl = el('div', { class: 'tray' });
-    const word = el('div', { class: 'word arcade-word wild-name' }, sylColored(p.syllables, p.name));
-    const flee = el('button', { class: 'btn btn-ghost', onclick: () => this.again() }, '🏃 Fuir');
 
     tray.forEach((syl) => {
       const b = el('button', { class: 'syl-btn' }, syl);
@@ -386,11 +445,9 @@ const Wild = {
           b.classList.add('used');
           Voice.play(p.syllable_audio[pos], syl);
           pos++;
-          sprite.classList.remove('hit');
-          void sprite.offsetWidth;
-          sprite.classList.add('hit');
+          hit();
           Sfx.tap();
-          if (pos === p.syllables.length) setTimeout(ready, 450);
+          if (pos === p.syllables.length) setTimeout(() => ready(slips), 450);
         } else {
           slips++;
           b.classList.add('bad');
@@ -402,35 +459,46 @@ const Wild = {
       });
       trayEl.append(b);
     });
+    put(work, el('div', { class: 'word arcade-word wild-name' }, sylColored(p.syllables, p.name)), slots, trayEl);
+  },
 
-    const ready = async () => {
-      trayEl.remove();
-      flee.remove();
-      burst('⭐');
-      Sfx.correct();
-      await Voice.play(p.name_audio, p.name);
-      this.offerThrow(p, shiny, slips, sprite, ballSlot, 1);
+  /* Calcul world: two calculations then a word problem, sized on his calcul
+     routes (/api/wild/calcul). Each right result hits the Pokémon and is read back;
+     a wrong tile is a slip. What he answered goes with the first throw, so a
+     missed calculation comes back in a route's warm-up. */
+  async calcRounds(work, hit, ready, intro) {
+    let items;
+    try { items = (await api('api/wild/calcul')).items; } catch (_) { return this.again(); }
+    if (!document.body.contains(work)) return;
+    const answers = [];
+    let slips = 0;
+    let i = 0;
+    const step = () => {
+      if (i >= items.length) {
+        this.answers = answers;
+        return ready(slips);
+      }
+      const item = items[i];
+      const q = mathQuestion(item, {
+        onRight: async (missed) => {
+          answers.push({ id: item.id, correct: !missed });
+          hit();
+          Sfx.correct();
+          await sayChain(item.math.say);
+          i++;
+          if (document.body.contains(work)) step();
+        },
+        onWrong: () => {
+          slips++;
+          Sfx.wrong();
+          if (item.math.listen) q.listen();
+        },
+      });
+      work.replaceChildren(progressPips(i, items.length), q.node);
+      // A number to hear waits for the end of the encounter's own lines.
+      if (item.math.listen) intro.then(() => { if (document.body.contains(q.node)) q.listen(); });
     };
-
-    // Same two columns as the battle: in landscape the Pokémon stays on the
-    // left and the reading on the right, so nothing scrolls below the fold.
-    App.screen(
-      App.topbar(
-        el('span', { class: 'chip bag-chip' }, pokeball('pokeball-xs'), ` ${this.pool.balls}`),
-      ),
-      el('div', { class: 'page' },
-        el('div', { class: 'act' },
-          el('h2', {}, shiny ? '✨ Un Pokémon chromatique sauvage !' : this.mode === 'fish' ? '🎣 Un Pokémon sort de l\'eau !' : 'Un Pokémon sauvage apparaît !'),
-          el('div', { class: 'combat-cols' },
-            el('div', { class: 'combat-left' }, el('div', { class: 'wild-arena' }, el('div', { class: 'platform' }, sprite))),
-            el('div', { class: 'combat-right act' }, word, slots, trayEl, ballSlot, flee),
-          ),
-        ),
-      ),
-    );
-    Sfx.encounter();
-    say(shiny ? 'Ouah ! Un Pokémon chromatique !' : this.mode === 'fish' ? 'Un Pokémon sort de l\'eau !' : 'Un Pokémon sauvage apparaît !')
-      .then(() => say('Lis son nom pour l\'attraper !'));
+    step();
   },
 
   // The big ball to throw — a real button, sized for a finger.
@@ -459,7 +527,10 @@ const Wild = {
     zone.innerHTML = '';
     let res = null;
     try {
-      res = await api('api/wild/catch', { id: p.id, shiny, slips, attempt, super: !!isSuper });
+      res = await api('api/wild/catch', {
+        id: p.id, shiny, slips, attempt, super: !!isSuper,
+        world: this.world, items: attempt === 1 ? this.answers || [] : [],
+      });
       App.state = res.state;
     } catch (_) {
       return this.again();
@@ -502,7 +573,7 @@ const Wild = {
       }
       await say('Oh non ! Il est sorti de la Poké Ball !');
       if ((App.state.balls || 0) <= 0 && !((App.state.bag || {}).superball > 0)) {
-        zone.append(hint('Tu n\'as plus de Poké Balls ! Lis une route pour en gagner.'),
+        zone.append(this.noBalls(),
           el('button', { class: 'btn btn-ghost', onclick: () => App.home() }, 'CARTE 🗺️'));
         return;
       }
@@ -539,7 +610,7 @@ const Wild = {
    caught in colour, readable-but-not-yet-caught as a shadow, the rest locked
    behind sounds still to learn. */
 async function wildDex(grid) {
-  const pool = Wild.pool || (await Wild.load());
+  const pool = (Wild.world === World.cur && Wild.pool) || (await Wild.load());
   if (!pool) return;
   grid.innerHTML = '';
   pool.pokemon.forEach((p) => {
@@ -548,7 +619,7 @@ async function wildDex(grid) {
       class: `dexcell ${cls}`,
       onclick: () => {
         if (p.caught) return Voice.play(p.name_audio, p.name);
-        if (!p.available) return say('Apprends de nouveaux sons pour le trouver !');
+        if (!p.available) return World.calcul ? say('Termine des routes de calcul pour le trouver !') : say('Apprends de nouveaux sons pour le trouver !');
         say(p.water ? 'Il vit dans l\'eau ! Pêche-le avec ta canne.' : 'Il se cache dans les hautes herbes !');
       },
     },

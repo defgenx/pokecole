@@ -10,6 +10,7 @@ import (
 	"log"
 	"math/rand/v2"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/adelvecchio/pokecole/internal/curriculum"
@@ -234,8 +235,15 @@ type wildPoolView struct {
 // lastDone is curriculum.LastDone (free play counts everything as done).
 func (s *Server) lastDone(st progress.State) int { return s.cur.LastDone(st) }
 
-func (s *Server) wildViews(st progress.State) []wildView {
+// wildViews lists the wild Pokédex. Available is the world's own rule: in
+// reading a name he can read, in calcul a share that grows with the calcul
+// course (curriculum.MathWild).
+func (s *Server) wildViews(st progress.State, world string) []wildView {
 	last := s.lastDone(st)
+	var calcul map[int]bool
+	if world == progress.WorldCalcul {
+		calcul = s.cur.MathWild(st)
+	}
 	caught := toSet(st.Wild)
 	shiny := toSet(st.WildShiny)
 	var out []wildView
@@ -255,6 +263,9 @@ func (s *Server) wildViews(st progress.State) []wildView {
 			Available: at <= last,
 			Water:     p.Water,
 		}
+		if calcul != nil {
+			v.Available = calcul[p.ID]
+		}
 		for _, syl := range p.Syllables {
 			v.SyllableAudio = append(v.SyllableAudio, speech.URL(curriculum.SpokenSyllable(syl), speech.StyleSyllable))
 		}
@@ -273,17 +284,38 @@ func toSet(xs []int) map[int]bool {
 
 func (s *Server) handleWild(w http.ResponseWriter, r *http.Request) {
 	st := s.store.Snapshot()
+	if r.URL.Query().Get("world") == progress.WorldCalcul {
+		if len(s.cur.MathWild(st)) == 0 {
+			http.Error(w, "les hautes herbes du calcul ouvrent après la première route de calcul terminée", http.StatusConflict)
+			return
+		}
+		writeJSON(w, http.StatusOK, wildPoolView{Balls: st.Balls, Pokemon: s.wildViews(st, progress.WorldCalcul),
+			Shiny: wildShinyChance, Traps: []string{}, TrapAud: []string{}})
+		return
+	}
 	_, syllables, ok := s.cur.LearnedPool(st)
 	if !ok {
 		http.Error(w, "les hautes herbes ouvrent après le premier épisode terminé", http.StatusConflict)
 		return
 	}
-	out := wildPoolView{Balls: st.Balls, Pokemon: s.wildViews(st), Shiny: wildShinyChance, Traps: []string{}, TrapAud: []string{}}
+	out := wildPoolView{Balls: st.Balls, Pokemon: s.wildViews(st, progress.WorldLecture), Shiny: wildShinyChance, Traps: []string{}, TrapAud: []string{}}
 	for _, syl := range syllables {
 		out.Traps = append(out.Traps, syl)
 		out.TrapAud = append(out.TrapAud, speech.URL(curriculum.SpokenSyllable(syl), speech.StyleSyllable))
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// handleWildCalcul draws the calculations of one encounter in the calcul
+// world: they stand where the name to read stands in the reading one.
+func (s *Server) handleWildCalcul(w http.ResponseWriter, r *http.Request) {
+	st := s.store.Snapshot()
+	items := s.cur.WildMathItems(st)
+	if len(s.cur.MathWild(st)) == 0 || len(items) == 0 {
+		http.Error(w, "les hautes herbes du calcul ouvrent après la première route de calcul terminée", http.StatusConflict)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
 // catchChance is the odds one Poké Ball holds: reading the name well is what
@@ -316,6 +348,13 @@ func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
 		Slips   int  `json:"slips"`
 		Attempt int  `json:"attempt"` // 1 for the first throw at this Pokémon
 		Super   bool `json:"super"`   // a Super Ball from the bag: better odds
+		// World is "calcul" for an encounter met there; Items are its
+		// calculations, sent with the first throw for the spaced repetition.
+		World string `json:"world"`
+		Items []struct {
+			ID      string `json:"id"`
+			Correct bool   `json:"correct"`
+		} `json:"items"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "corps invalide", http.StatusBadRequest)
@@ -323,7 +362,10 @@ func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
 	}
 	st := s.store.Snapshot()
 	allowed, water := false, false
-	for _, v := range s.wildViews(st) {
+	if req.World != progress.WorldCalcul {
+		req.World = progress.WorldLecture
+	}
+	for _, v := range s.wildViews(st, req.World) {
 		if v.ID == req.ID && v.Available && (!v.Water || s.cur.HasRod(st)) {
 			allowed, water = true, v.Water
 		}
@@ -343,6 +385,16 @@ func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
 	} else if st.Balls <= 0 {
 		http.Error(w, "plus de Poké Balls", http.StatusConflict)
 		return
+	}
+	if req.World == progress.WorldCalcul && req.Attempt <= 1 {
+		now := time.Now()
+		for _, it := range req.Items[:min(len(req.Items), curriculum.MathWildRounds)] {
+			kind, _, _ := strings.Cut(it.ID, ":")
+			if curriculum.WorldOfKind(kind) == progress.WorldCalcul {
+				s.store.Answer(it.ID, it.Correct, now)
+				s.store.LogAnswer(it.ID, it.Correct, 0, now)
+			}
+		}
 	}
 	if rand.Float64() >= chance {
 		s.store.AddBalls(-1)

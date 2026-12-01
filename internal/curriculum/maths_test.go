@@ -355,3 +355,56 @@ func TestNumberWordsBeyondTenThousand(t *testing.T) {
 		}
 	}
 }
+
+// The calcul world's grass: closed before its first route, then it only
+// grows, and holds every wild Pokémon once the course is done. Its
+// encounters are calculations of the routes done, never a comparison.
+func TestCalculGrassFollowsTheCalculCourse(t *testing.T) {
+	c, err := Load("../../data")
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := emptyState()
+	if n := len(c.MathWild(st)); n != 0 {
+		t.Fatalf("%d wild Pokémon in the calcul world before its first route", n)
+	}
+	prev := 0
+	for _, ep := range c.Maths {
+		st.Episodes[ep.ID] = progress.EpisodeStat{Completions: 1}
+		pool := c.MathWild(st)
+		if len(pool) < prev || len(pool) == 0 {
+			t.Fatalf("after %s: %d wild Pokémon, %d before", ep.ID, len(pool), prev)
+		}
+		prev = len(pool)
+		for range 10 {
+			items := c.WildMathItems(st)
+			if len(items) != MathWildRounds {
+				t.Fatalf("after %s: %d calculations in an encounter", ep.ID, len(items))
+			}
+			if last := items[len(items)-1]; len(ep.Problems) > 0 && (!strings.HasPrefix(last.ID, "pb:") || last.Prompt == "" || last.Audio == "") {
+				t.Fatalf("after %s: the encounter does not end on a word problem: %+v", ep.ID, last)
+			}
+			for _, it := range items {
+				kind, _, _ := strings.Cut(it.ID, ":")
+				right := 0
+				for _, ch := range it.Choices {
+					if ch.Correct {
+						right++
+					}
+				}
+				if it.Math == nil || right != 1 || kind == "cmp" || kind == "dcmp" {
+					t.Fatalf("after %s: encounter question %+v", ep.ID, it)
+				}
+			}
+		}
+	}
+	all := 0
+	for _, p := range c.Arcade {
+		if (p.Wild() || p.Fish()) && c.WildUnlock(p) >= 0 {
+			all++
+		}
+	}
+	if prev != all {
+		t.Fatalf("the finished calcul course offers %d of the %d wild Pokémon", prev, all)
+	}
+}

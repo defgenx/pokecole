@@ -59,7 +59,7 @@ func (s *Server) questPossible(id string, st progress.State) bool {
 	}
 	switch id {
 	case "catch":
-		return open && len(s.cur.WildPool(s.cur.LastDone(st))) > 0
+		return open && len(s.cur.WildPool(s.cur.LastDone(st))) > 0 || len(s.cur.MathWild(st)) > 0
 	case "fish":
 		return s.cur.HasRod(st)
 	case "book":

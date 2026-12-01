@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 func adminPost(t *testing.T, h func(http.ResponseWriter, *http.Request), body string) int {
@@ -36,7 +37,7 @@ func TestTheRodLentAheadOfTheStory(t *testing.T) {
 	}
 	// There are fish to read from the very first route.
 	fish := 0
-	for _, v := range srv.wildViews(store.Snapshot()) {
+	for _, v := range srv.wildViews(store.Snapshot(), progress.WorldLecture) {
 		if v.Water && v.Available {
 			fish++
 		}
