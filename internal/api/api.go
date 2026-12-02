@@ -206,8 +206,8 @@ type episodeView struct {
 	Badge     string   `json:"badge,omitempty"`
 	// Gate: the entry exam (event id) still to pass before this door opens.
 	Gate string `json:"gate,omitempty"`
-	// Replay: already passed, so playing it is a replay — open after the
-	// day's objectives (README « Rejouer une leçon réussie »). ReplayClosed:
+	// Replay: playing it now is a replay (replayNow), which the daily limit
+	// leaves open (README « Rejouer une leçon réussie »). ReplayClosed:
 	// replayed as often as the parent allows today.
 	Replay       bool `json:"replay,omitempty"`
 	ReplayClosed bool `json:"replay_closed,omitempty"`
@@ -458,8 +458,8 @@ func (s *Server) state() stateView {
 				Done: stat.Completions > 0,
 			})
 		}
-		v.Replay = s.isReplay(st, &ep)
-		v.ReplayClosed = st.ReplayClosed(progress.WorldLecture, ep.ID, time.Now())
+		v.Replay = s.replayNow(st, &ep, time.Now())
+		v.ReplayClosed = v.Replay && st.ReplayLimitReached(ep.ID, time.Now())
 		out.Episodes = append(out.Episodes, v)
 		if stat.Completions > 0 || st.Settings.FreePlay {
 			out.Tower = true
@@ -546,8 +546,8 @@ func (s *Server) mathsState(st progress.State, out *stateView) {
 			v.Badge = ep.Badge.ID
 			out.Badges = append(out.Badges, badgeView{ID: ep.Badge.ID, Name: ep.Badge.Name, Done: stat.Completions > 0})
 		}
-		v.Replay = s.isReplay(st, &ep)
-		v.ReplayClosed = st.ReplayClosed(progress.WorldCalcul, ep.ID, time.Now())
+		v.Replay = s.replayNow(st, &ep, time.Now())
+		v.ReplayClosed = v.Replay && st.ReplayLimitReached(ep.ID, time.Now())
 		out.Maths = append(out.Maths, v)
 		if unlocked && out.MathsNext == "" && stat.Completions == 0 {
 			out.MathsNext = ep.ID
@@ -577,7 +577,7 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	}
 	// A replay is no lesson of the day: the daily limit leaves it open.
 	ep, isEp := s.cur.Episode(id)
-	replay := isEp && s.isReplay(s.store.Snapshot(), ep)
+	replay := isEp && s.replayNow(s.store.Snapshot(), ep, time.Now())
 	if !replay && s.dayOver(w, s.sessionWorld(id)) {
 		return
 	}
@@ -633,7 +633,7 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	if !replay && s.lessonsOver(w, ep.World()) {
 		return
 	}
-	if s.store.Snapshot().ReplayClosed(ep.World(), ep.ID, time.Now()) {
+	if replay && s.store.Snapshot().ReplayLimitReached(ep.ID, time.Now()) {
 		http.Error(w, "assez rejoué aujourd'hui : essaie une nouvelle route", http.StatusForbidden)
 		return
 	}
@@ -748,7 +748,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		logWorld = ep.World()
 	}
 	s.store.LogSession(req.ElapsedMS, logWorld, now)
-	replay := ep != nil && s.isReplay(s.store.Snapshot(), ep)
+	replay := ep != nil && s.replayNow(s.store.Snapshot(), ep, now)
 
 	right := 0
 	for _, it := range req.Items {
@@ -877,6 +877,17 @@ func (s *Server) dayMissions(world string, req resultRequest, res resultResponse
 		done = append(done, s.progress(world, "route", 1)...)
 	}
 	return done
+}
+
+// replayNow: playing this route now is a replay — no lesson, no mission,
+// only the replay limit. Once its world's lessons of the day are done, any
+// route already finished is one (unless the parent closes replays with the
+// day); before, a passed lesson (isReplay).
+func (s *Server) replayNow(st progress.State, ep *curriculum.Episode, now time.Time) bool {
+	if st.LessonsOverIn(ep.World(), now) {
+		return !st.Settings.DayClosesReplays && st.Episodes[ep.ID].Completions > 0
+	}
+	return s.isReplay(st, ep)
 }
 
 // isReplay: a lesson he had already passed is a replay, no lesson of the

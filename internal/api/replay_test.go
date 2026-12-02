@@ -125,8 +125,24 @@ func TestReplayIsOutsideTheDailyLimit(t *testing.T) {
 	if after.Lessons != before.Lessons || after.Progress["route"] != before.Progress["route"] || after.Progress["stars5"] != before.Progress["stars5"] {
 		t.Fatal("a replay counted for the day")
 	}
-	store.SetReplayLimit(1, progress.ReplayPerDay)
+	// After the day, a route finished without its stars is a replay too.
+	store.UpdateRules(progress.WorldLecture, 5, false, 3) // ep01–ep05 have 3 stars: none passed
+	if c := code("ep02"); c != http.StatusOK {
+		t.Fatalf("a route already done, not passed, after the day: %d", c)
+	}
+	before = store.Snapshot().Today
+	finish(t, srv, "ep02", 3)
+	if after := store.Snapshot().Today; after.Lessons != before.Lessons || after.Replays["ep02"] != 1 {
+		t.Fatal("after the day, a route already done is a replay")
+	}
+	// The parent's box unticked: the end of the day closes replays too.
+	store.SetDayClosesReplays(true)
 	if c := code("ep02"); c != http.StatusForbidden {
+		t.Fatalf("replays closed with the day: %d", c)
+	}
+	store.SetDayClosesReplays(false)
+	store.SetReplayLimit(1, progress.ReplayPerDay)
+	if c := code("ep03"); c != http.StatusForbidden {
 		t.Fatalf("the replay limit after the day: %d", c)
 	}
 }

@@ -582,6 +582,9 @@ function dangerTab(list) {
   const replayN = pick([0, 1, 2, 3, 4, 5, 10], set.replay_limit || 0, (n) => (n === 0 ? 'Sans limite' : `${n} fois`));
   const replayPer = pick(['day', 'lesson'], set.replay_per || 'day',
     (v) => (v === 'lesson' ? 'par jour et par leçon' : 'par jour, toutes les leçons ensemble'));
+  const afterDay = el('input', { type: 'checkbox' });
+  afterDay.checked = !set.day_closes_replays;
+  afterDay.addEventListener('change', () => act('api/admin/settings', { ...rulesOf('lecture'), day_closes_replays: !afterDay.checked }));
   const replaySay = el('p', { class: 'summary' });
   const paintReplay = () => {
     const n = Number(replayN.value);
@@ -608,9 +611,12 @@ function dangerTab(list) {
       el('h3', {}, '🔁 Rejouer une leçon réussie'),
       el('div', { class: 'field-row' }, field('Reprises', replayN), replayPer),
       replaySay,
-      help('Une leçon réussie (terminée avec les étoiles demandées ci-dessus) se rejoue en dehors de la limite du jour : ' +
-        'elle ne compte ni comme leçon ni pour les missions, et reste ouverte une fois la journée finie. Les deux mondes ensemble ; ' +
-        `une leçon pas encore réussie se rejoue toujours. Aujourd'hui : ${plural(today.replays || 0, 'reprise')}.`)),
+      el('label', { class: 'check' }, afterDay, 'Ses objectifs du jour faits, il peut encore rejouer les leçons déjà faites'),
+      help('Une reprise ne compte ni comme leçon ni pour les missions ; seul le nombre de reprises ci-dessus la limite, les ' +
+        'deux mondes ensemble. Pendant la journée, c\'est une leçon réussie (terminée avec les étoiles demandées) qu\'il ' +
+        'rejoue ; une leçon pas encore réussie compte encore comme une leçon. Une fois les leçons du jour d\'un monde faites, ' +
+        'toute leçon déjà faite de ce monde se rejoue en reprise — sauf si la case est décochée : la fin de la journée ferme ' +
+        `alors aussi les reprises. Aujourd'hui : ${plural(today.replays || 0, 'reprise')}.`)),
   ));
 
   // 2. The day (README « La limite du jour »): yes/no, then each world's

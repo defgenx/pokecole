@@ -97,6 +97,10 @@ type Settings struct {
 	// README « Rejouer une leçon réussie ».
 	ReplayLimit int    `json:"replay_limit,omitempty"`
 	ReplayPer   string `json:"replay_per,omitempty"`
+	// DayClosesReplays: once a world's lessons of the day are done, its
+	// routes close, replays too. false (the default): every route already
+	// finished stays open there, as a replay.
+	DayClosesReplays bool `json:"day_closes_replays,omitempty"`
 }
 
 // What Settings.ReplayLimit counts.
@@ -350,11 +354,11 @@ func (st State) ReplaysToday(id string, now time.Time) int {
 	return n
 }
 
-// ReplayClosed reports that a passed episode cannot be replayed again today:
-// the parent's replay limit is reached, for that lesson or for the day.
-func (st State) ReplayClosed(world, id string, now time.Time) bool {
+// ReplayLimitReached reports that the parent's replay limit is reached
+// today, for that lesson or for the day: a replay of it cannot start.
+func (st State) ReplayLimitReached(id string, now time.Time) bool {
 	limit := st.Settings.ReplayLimit
-	if limit <= 0 || !st.Passed(world, id) {
+	if limit <= 0 {
 		return false
 	}
 	if st.Settings.ReplayPer == ReplayPerLesson {
@@ -1276,6 +1280,14 @@ func (s *Store) AddReplay(id string, now time.Time, quests QuestDraw) {
 		s.state.Today.Replays = map[string]int{}
 	}
 	s.state.Today.Replays[id]++
+}
+
+// SetDayClosesReplays says whether the end of a world's lessons of the day
+// closes its replays too.
+func (s *Store) SetDayClosesReplays(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.state.Settings.DayClosesReplays = on
 }
 
 // SetReplayLimit sets the replay limit (0 = none, up to MaxReplayLimit) and

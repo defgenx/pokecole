@@ -325,8 +325,9 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 		CalculMissions int   `json:"calcul_missions"`
 		// The replay limit (README « Rejouer une leçon réussie »): left as is
 		// when absent.
-		ReplayLimit *int   `json:"replay_limit"`
-		ReplayPer   string `json:"replay_per"`
+		ReplayLimit      *int   `json:"replay_limit"`
+		ReplayPer        string `json:"replay_per"`
+		DayClosesReplays *bool  `json:"day_closes_replays"`
 	}
 	err := json.NewDecoder(r.Body).Decode(&req)
 	livesOK := req.BattleLives == -1 || (req.BattleLives >= 2 && req.BattleLives <= 5)
@@ -346,6 +347,9 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.ReplayLimit != nil {
 		s.store.SetReplayLimit(*req.ReplayLimit, req.ReplayPer)
+	}
+	if req.DayClosesReplays != nil {
+		s.store.SetDayClosesReplays(*req.DayClosesReplays)
 	}
 	s.adminDone(w)
 }

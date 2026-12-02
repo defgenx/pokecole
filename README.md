@@ -629,30 +629,32 @@ fermées. Indépendant du mode libre.
 
 ### Rejouer une leçon réussie
 
-Une route **réussie** est une route terminée avec les étoiles que sa règle
-demande pour passer à la suite (`State.Passed` : le seuil global de son monde,
-ou celui de l'épisode). La rejouer est une **reprise**, pas une leçon :
+Une **reprise** ne compte ni dans les leçons du jour, ni dans **aucune**
+mission (lire dix mots, cinq étoiles, combat sans erreur…) ; elle est comptée à
+part (`Today.Replays`, par épisode) et seul le réglage « Reprises » la limite.
+Étoiles, Poké Balls et expérience, eux, ne changent pas. Ce qui est une reprise
+(`replayNow`, côté serveur ; `episodeView.Replay` pour la tablette) :
 
-- **elle est hors de la limite du jour** : elle ne compte ni dans les leçons
-  du jour, ni dans **aucune** mission (lire dix mots, cinq étoiles, combat sans
-  erreur…), et elle reste ouverte une fois les objectifs du jour faits — les
-  leçons comme la journée entière (`episodeView.Replay`). Elle est comptée à
-  part (`Today.Replays`, par épisode) : seul le réglage « Reprises » la ferme. Une route terminée sans les
-  étoiles demandées, elle, compte toujours : la refaire, c'est travailler à
-  la réussir.
-- Exception : quand **tout un monde est réussi**, il n'y a plus que des
-  reprises — elles redeviennent des leçons, sinon la limite du jour ne se
-  fermerait jamais.
-- Le reste ne change pas : étoiles, Poké Balls, expérience.
+- **Pendant la journée** : une route **réussie**, c'est-à-dire terminée avec les
+  étoiles que sa règle demande pour passer à la suite (`State.Passed` : le
+  seuil global de son monde, ou celui de l'épisode). Une route terminée sans
+  ces étoiles compte encore comme une leçon : la refaire, c'est travailler à
+  la réussir. Exception : quand **tout un monde est réussi**, ses reprises
+  redeviennent des leçons, sinon la limite du jour ne se fermerait jamais.
+- **Une fois les leçons du jour d'un monde faites** (et sa journée finie) :
+  **toute route déjà terminée** de ce monde, réussie ou non — la limite du jour
+  la laisse ouverte. Les routes jamais faites, elles, restent fermées.
+  La case « Ses objectifs du jour faits, il peut encore rejouer les leçons
+  déjà faites » (cochée par défaut ; `Settings.DayClosesReplays` quand elle est
+  décochée) : décochée, la fin des leçons du jour ferme aussi les reprises.
 
 **Le réglage « Reprises »** (Règles du jeu, sous « Avancer dans l'aventure ») :
 **sans limite** par défaut, ou 1 à 10 reprises, **par jour** (toutes les
 leçons ensemble) ou **par jour et par leçon**, les deux mondes ensemble
-(`Settings.ReplayLimit`, `ReplayPer`). La limite atteinte, la route réussie
-refuse de démarrer (403, `ReplayClosed`) et la tablette dit « Tu as déjà assez
+(`Settings.ReplayLimit`, `ReplayPer`). La limite atteinte, la reprise refuse
+de démarrer (403, `ReplayLimitReached`) et la tablette dit « Tu as déjà assez
 rejoué aujourd'hui ! Essaie une nouvelle route. » (ou « … cette route … » par
-leçon), avec un bouton vers la prochaine route. Le réglage est indépendant de
-la limite du jour.
+leçon), avec un bouton vers la prochaine route.
 
 ### Débloquer avant l'heure
 
