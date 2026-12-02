@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/adelvecchio/pokecole/internal/curriculum"
+	"github.com/adelvecchio/pokecole/internal/progress"
 )
 
 // Game tickets: Memory and La chasse cost one; reading earns them (a route,
@@ -15,14 +16,14 @@ const ticketReward = 1
 
 // handleTicket spends one ticket on a ticket game: 409 when there is none.
 func (s *Server) handleTicket(w http.ResponseWriter, r *http.Request) {
-	if s.dayOver(w) {
-		return
-	}
 	var req struct {
 		Game string `json:"game"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || !curriculum.TicketGames[req.Game] {
 		http.Error(w, "jeu sans ticket", http.StatusBadRequest)
+		return
+	}
+	if s.dayOver(w, progress.WorldLecture) { // the ticket games are reading's
 		return
 	}
 	if !s.store.AddItem("ticket", -1) {

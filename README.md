@@ -564,17 +564,34 @@ pêche sans la canne, pas de livre avant « Mon livre », pas de Tour ni de
 Dresseur avant la première route — sinon une mission impossible tiendrait la
 journée ouverte sous la limite. Sans limite : les trois premières du tirage.
 
+**Chaque monde a ses missions** : un tirage pour la lecture, un pour le calcul
+(`questsFor(jour, monde)`), chacun avec ses compteurs et ses récompenses
+(`Today.Quests` / `Progress` / `Claimed` pour la lecture, `Today.Calcul…` pour
+le calcul) ; le bouton 📜 montre celles du monde où il est. Un événement compte
+dans le monde où il a lieu : la route, le Dresseur, la Tour, les herbes, la
+pêche, l'objet caché de **ce** monde, le mini-jeu de **ce** monde. Lire dix mots
+et le livre n'existent qu'en lecture ; donner sa baie au partenaire (une fois
+par jour, il est commun) compte dans les deux. En calcul, Tour, Dresseurs et
+objets cachés attendent la première route de calcul.
+
 ### La limite du jour
 
 Réglage **« Limiter la journée »** (oui / non) — sans lui, il joue autant qu'il
-veut — puis deux nombres : **les objectifs du jour** (1 à 7, 3 par défaut :
-`DailyMissions`) et, **dont, les leçons** (1 à 5, 2 par défaut). L'admin le dit en
-une phrase : « Chaque jour, 3 objectifs : 2 leçons + 2 missions au hasard. ». Une
-leçon = une route terminée ou un examen (`Today.Lessons`, remis à zéro chaque
-jour) — **pas une route déjà réussie qu'il rejoue** (voir « Rejouer une leçon
+veut — puis, **pour chaque monde, les mêmes deux nombres** : **les objectifs du
+jour** (1 à 7, 3 par défaut) et, **dont, les leçons** (1 à 5, 2 par défaut) —
+`DailyMissions` / `DailyLessons` pour la lecture, `CalculMissions` /
+`CalculLessons` pour le calcul (`Settings.DailyObjectivesIn`, `DailyGoalIn`).
+L'admin le dit en une phrase par monde : « Chaque jour en lecture, 3 objectifs :
+2 leçons + 2 missions au hasard. ». Une leçon = une route terminée ou un examen
+(`Today.Lessons`, dont `Today.Calcul` en calcul, remis à zéro chaque jour) —
+**pas une route déjà réussie qu'il rejoue** (voir « Rejouer une leçon
 réussie »).
 
-**Les objectifs sont les missions du jour** (📜) : la première est toujours les
+**Les deux mondes ne partagent rien** : chacun a ses leçons, ses missions et sa
+fin de journée. Une troisième leçon de lecture ne remplace pas une leçon de
+calcul ; la journée de lecture finie, le calcul reste ouvert, et inversement.
+
+**Les objectifs sont les missions du jour** (📜) de chaque monde : la première est toujours ses
 leçons (« Fais deux leçons aujourd'hui. », payée comme les autres), les autres
 sont tirées au hasard, le même tirage toute la journée (`questsFor` mélange
 toutes les missions, `State.ActiveQuests` en prend le début) ; sous la limite,
@@ -583,18 +600,23 @@ les missions qui demandent une route (« Termine une route », « Gagne cinq
 les leçons faites, et les leçons les couvrent. 1 objectif =
 les leçons seules. Sans la limite : les trois missions habituelles. Deux étapes :
 
-1. **Leçons faites** (`LessonsOver`) : plus de routes ni d'examens — un écran 📚
+1. **Leçons faites** (`LessonsOverIn`) : plus de routes (ni d'examens, en lecture) dans ce monde — un écran 📚
    « Tes leçons du jour sont faites ! Termine tes missions pour finir la
    journée. » avec le bouton des missions. La Tour, les Dresseurs, les
    mini-jeux, les herbes et la pêche restent ouverts pour finir les missions.
-2. **Toutes les missions faites** (`DayOver`) : plus rien jusqu'au lendemain —
-   écran 🌙 et la voix « Bravo, toutes tes missions du jour sont faites !
-   Reviens demain. », dite une fois par la mission qui ferme la journée.
+2. **Toutes les missions faites** (`DayOverIn`) : plus rien dans ce monde
+   jusqu'au lendemain — écran 🌙, dit une fois par la mission qui le ferme :
+   « Bravo, toutes tes missions de lecture sont faites ! Tu peux encore jouer
+   au calcul. » (ou « … de calcul … Tu peux encore aller lire. »), avec un
+   bouton vers l'autre monde ; les deux mondes finis, « Bravo, toutes tes
+   missions du jour sont faites ! Reviens demain. ».
 
-Sur la carte, la puce 📅 1/2 devient 📅 ✓ puis 🌙. La séance en cours se
-termine normalement ; c'est la suivante qui ne démarre pas. Le serveur refuse
-aussi (403) : routes et examens dès les leçons faites ; tout (séances, tickets,
-captures) une fois la journée finie. L'onglet Réglages montre les leçons faites
+Sur la carte, la puce 📅 1/2 (celle du monde où il est) devient 📅 ✓ puis 🌙.
+La séance en cours se termine normalement ; c'est la suivante qui ne démarre
+pas. Le serveur refuse aussi (403) : les routes d'un monde dès ses leçons
+faites ; tout ce monde (séances, captures ; les tickets, qui sont de la
+lecture) une fois sa journée finie — **sauf les reprises**, qui ne dépendent
+pas de la limite. L'onglet Réglages montre les leçons faites
 aujourd'hui. Une mission impossible ce jour-là (plus de Poké Balls pour
 « Attrape deux Pokémon ») garde la journée ouverte : les routes, elles, restent
 fermées. Indépendant du mode libre.
@@ -605,15 +627,17 @@ Une route **réussie** est une route terminée avec les étoiles que sa règle
 demande pour passer à la suite (`State.Passed` : le seuil global de son monde,
 ou celui de l'épisode). La rejouer est une **reprise**, pas une leçon :
 
-- elle ne compte pas dans les leçons du jour ni dans leur mission ; elle est
-  comptée à part (`Today.Replays`, par épisode). Une route terminée sans les
+- **elle est hors de la limite du jour** : elle ne compte ni dans les leçons
+  du jour, ni dans **aucune** mission (lire dix mots, cinq étoiles, combat sans
+  erreur…), et elle reste ouverte une fois les objectifs du jour faits — les
+  leçons comme la journée entière (`episodeView.Replay`). Elle est comptée à
+  part (`Today.Replays`, par épisode) : seul le réglage « Reprises » la ferme. Une route terminée sans les
   étoiles demandées, elle, compte toujours : la refaire, c'est travailler à
   la réussir.
 - Exception : quand **tout un monde est réussi**, il n'y a plus que des
   reprises — elles redeviennent des leçons, sinon la limite du jour ne se
   fermerait jamais.
-- Le reste ne change pas : étoiles, Poké Balls, expérience, mission
-  « Termine une route ».
+- Le reste ne change pas : étoiles, Poké Balls, expérience.
 
 **Le réglage « Reprises »** (Règles du jeu, à côté de la limite du jour) :
 **sans limite** par défaut, ou 1 à 10 reprises, **par jour** (toutes les
@@ -661,13 +685,10 @@ Statistiques, du Parcours et des Révisions (retenu sur l'appareil).
   suivante, mode libre et vies en combat se règlent à part. Tant qu'on n'y a pas
   touché, le calcul suit les règles de la lecture ; le premier réglage changé
   lui donne les siennes (`settings.calcul` dans la sauvegarde).
-- **Leçons du jour par monde**, sous la limite du jour : tant de leçons de
-  lecture, tant de calcul, cinq au plus à elles deux (la mission des leçons a
-  une phrase par nombre). Chaque monde ferme ses routes quand **ses** leçons
-  sont faites, et la mission des leçons veut les deux — une troisième leçon de
-  lecture ne remplace pas celle de calcul. À **0 leçon de calcul** (le réglage
-  d'origine), le calcul n'est pas un objectif : il reste ouvert jusqu'à la fin
-  de la journée, sans compter.
+- **Objectifs du jour par monde**, sous la limite du jour : les mêmes deux
+  réglages pour chacun (objectifs, dont leçons : 1 à 5 leçons, la mission des
+  leçons a une phrase par nombre), ses missions et sa fin de journée — voir
+  « La limite du jour ».
 - La police de lecture et les examens n'existent que côté lecture : ils
   n'ont pas de réglage calcul. La Tour, les Dresseurs et les mini-jeux sont
   dans les deux mondes, avec les mêmes réglages.
@@ -800,8 +821,9 @@ confettis sur une capture, un badge et en fin de séance.
 Une **deuxième aventure**, à côté de la lecture : ses propres régions, ses
 routes, ses arènes et ses badges. Le bouton **🔢** de la carte y mène, **📖** en
 revient (la tablette retient le monde où il était). Tout le reste est commun :
-Pokédex, partenaire, étoiles, Poké Balls, missions et limite du jour — une
-route de calcul compte comme une leçon. Le calcul commence à sa route 1 quel
+Pokédex, partenaire, étoiles et Poké Balls. Les missions et la limite du jour,
+elles, sont propres à chaque monde (voir « La limite du jour ») — une route de
+calcul est une leçon de calcul. Le calcul commence à sa route 1 quel
 que soit l'avancement en lecture, et n'ouvre ni ne ferme rien côté lecture.
 
 Pourquoi une aventure à part plutôt que des routes de calcul glissées entre

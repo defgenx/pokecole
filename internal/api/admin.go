@@ -74,10 +74,12 @@ type adminSummary struct {
 	Bag     map[string]int `json:"bag"`
 	Unlocks []unlockView   `json:"unlocks"`
 	// Rules is each world's policy in force (calcul falls back on reading's
-	// until it is given its own) and DailyGoals its lessons under the limit.
-	Rules      map[string]progress.WorldRules `json:"rules"`
-	DailyGoals map[string]int                 `json:"daily_goals"`
-	Today      struct {
+	// until it is given its own); DailyGoals its lessons and DailyMissions
+	// its objectives of the day under the limit.
+	Rules         map[string]progress.WorldRules `json:"rules"`
+	DailyGoals    map[string]int                 `json:"daily_goals"`
+	DailyMissions map[string]int                 `json:"daily_missions"`
+	Today         struct {
 		Lessons int `json:"lessons"`
 		Calcul  int `json:"calcul"`  // those of Lessons that were calcul routes
 		Replays int `json:"replays"` // replays of a passed lesson
@@ -122,10 +124,11 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 	out.Today.Lessons = st.LessonsToday(time.Now())
 	out.Today.Calcul = st.LessonsTodayIn(progress.WorldCalcul, time.Now())
 	out.Today.Replays = st.ReplaysToday("", time.Now())
-	out.Rules, out.DailyGoals = map[string]progress.WorldRules{}, map[string]int{}
+	out.Rules, out.DailyGoals, out.DailyMissions = map[string]progress.WorldRules{}, map[string]int{}, map[string]int{}
 	for _, w := range []string{progress.WorldLecture, progress.WorldCalcul} {
 		out.Rules[w] = st.Settings.Rules(w)
 		out.DailyGoals[w] = st.Settings.DailyGoalIn(w)
+		out.DailyMissions[w] = st.Settings.DailyObjectivesIn(w)
 	}
 	out.GamesOpen = s.cur.GamesOpen(st)
 	out.Days, out.Slowest = adminStats(st, time.Now())
@@ -313,12 +316,13 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 		MinStars    int    `json:"min_stars"`
 		FreePlay    bool   `json:"free_play"`
 		BattleLives int    `json:"battle_lives"`
-		// CalculLessons: the day's calcul lessons; left as is when absent.
-		CalculLessons *int `json:"calcul_lessons"`
-		// The daily limit (README « La limite du jour »): left as is when absent.
-		DailyLimit    *bool `json:"daily_limit"`
-		DailyLessons  int   `json:"daily_lessons"`
-		DailyMissions int   `json:"daily_missions"`
+		// The daily limit (README « La limite du jour »): left as is when
+		// absent; then each world's lessons and objectives of the day.
+		DailyLimit     *bool `json:"daily_limit"`
+		DailyLessons   int   `json:"daily_lessons"`
+		DailyMissions  int   `json:"daily_missions"`
+		CalculLessons  int   `json:"calcul_lessons"`
+		CalculMissions int   `json:"calcul_missions"`
 		// The replay limit (README « Rejouer une leçon réussie »): left as is
 		// when absent.
 		ReplayLimit *int   `json:"replay_limit"`
@@ -336,10 +340,9 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.UpdateRules(world, req.MinStars, req.FreePlay, req.BattleLives)
 	if req.DailyLimit != nil {
-		s.store.SetDailyLimit(*req.DailyLimit, req.DailyLessons, req.DailyMissions)
-	}
-	if req.CalculLessons != nil {
-		s.store.SetCalculLessons(*req.CalculLessons)
+		s.store.SetDailyLimit(*req.DailyLimit)
+		s.store.SetDailyGoals(progress.WorldLecture, req.DailyLessons, req.DailyMissions)
+		s.store.SetDailyGoals(progress.WorldCalcul, req.CalculLessons, req.CalculMissions)
 	}
 	if req.ReplayLimit != nil {
 		s.store.SetReplayLimit(*req.ReplayLimit, req.ReplayPer)

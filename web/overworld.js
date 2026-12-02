@@ -563,8 +563,8 @@ const Overworld = {
           (s.bag && s.bag.berry) ? el('span', { class: 'chip chip-extra' }, `🍓 ${s.bag.berry}`) : null,
           Trainer.chip(),
           // The day's objective, when the parent set a daily limit.
-          s.daily ? el('span', { class: `chip daily-chip ${s.daily.over ? 'over' : ''}` },
-            s.daily.over ? '🌙' : s.daily.lessons_over ? '📅 ✓' : `📅 ${s.daily.done}/${s.daily.goal}`) : null,
+          dailyIn() ? el('span', { class: `chip daily-chip ${dailyIn().over ? 'over' : ''}` },
+            dailyIn().over ? '🌙' : dailyIn().lessons_over ? '📅 ✓' : `📅 ${dailyIn().done}/${dailyIn().goal}`) : null,
         ].filter(Boolean)),
         s.event && !World.calcul ? el('button', { class: 'btn-icon exam-btn', title: 'Examen surprise', onclick: () => this.examDialog(s.event) }, '🎓') : null,
         // The door between the two adventures: 🔢 to the calcul world, 📖 back.
@@ -572,7 +572,7 @@ const Overworld = {
           World.calcul ? '📖' : '🔢') : null,
         el('button', { class: 'btn-icon', title: 'Mon équipe', onclick: () => Team.open() }, '👥'),
         el('button', { class: 'btn-icon quest-btn', title: 'Missions', onclick: () => Quests.panel() },
-          `📜 ${(s.quests || []).filter((q) => q.done).length}/${(s.quests || []).length}`),
+          `📜 ${((s.quests || {})[World.cur] || []).filter((q) => q.done).length}/${((s.quests || {})[World.cur] || []).length}`),
         // dex-btn: hidden on a phone — the Pokédex is also a place on the map (📘).
         el('button', { class: 'btn-icon dex-btn', title: 'Pokédex', onclick: () => App.pokedex() }, '📘'),
         el('button', { class: 'btn-icon', title: 'Menu', onclick: () => App.menu() }, '☰'),

@@ -248,13 +248,28 @@ function itemLabel(id) {
   const kind = id.slice(0, i), rest = id.slice(i + 1);
   const read = { son: '🔊 ', syl: '🔤 ', mot: '📖 ', phrase: '📝 ' }[kind];
   if (read) return read + rest;
+  // The keys' formats are curriculum/maths.go's generators; decimals are in thousandths.
   const n = rest.split(/[^\d]+/).filter(Boolean);
+  const dec = (m) => { const v = Number(m); const f = String(v % 1000).padStart(3, '0').replace(/0+$/, ''); return f ? `${Math.floor(v / 1000)},${f}` : String(Math.floor(v / 1000)); };
+  const most = () => (rest.startsWith('max') ? 'le plus grand' : 'le plus petit');
+  const suite = () => {
+    const [a, b, hole] = n.map(Number);
+    return 'suite ' + [0, 1, 2, 3].map((i) => (i === hole ? '?' : a + i * (b - a))).join(', ');
+  };
   const calc = {
     add: () => `${n[0]} + ${n[1]}`, sub: () => `${n[0]} − ${n[1]}`, cpl: () => `${n[0]} + ? = ${n[1]}`,
     dbl: () => `${n[0]} + ${n[0]}`, moit: () => `moitié de ${n[0]}`, mul: () => `${n[0]} × ${n[1]}`,
     div: () => `${n[0]} ÷ ${n[1]}`, cpt: () => `compter ${n[0]}`, nb: () => `nombre dicté : ${n[0]}`,
     mon: () => `monnaie : ${n[0]} €`, hr: () => `heure : ${n[0]} h${n[1] === '00' ? '' : ` ${n[1]}`}`,
     diz: () => `dizaines et unités : ${n[0]}`, pb: () => `problème ${rest}`,
+    cmp: () => `${most()} : ${n.join(', ')}`, suite,
+    mult: () => `un multiple de ${n[0]} : ${n[1]}`, divr: () => `${n[0]} ÷ ${n[1]}, avec le reste`,
+    frac: () => `la fraction ${n[0]}/${n[1]}`, fde: () => `${n[0]}/${n[1]} de ${n[2]}`,
+    fadd: () => `${n[0]}/${n[2]} + ${n[1]}/${n[2]}`, fdec: () => `${n[0]}/${n[1]} en nombre décimal`,
+    dcmp: () => `${most()} : ${n.map(dec).join(' ; ')}`,
+    dadd: () => `${dec(n[0])} + ${dec(n[1])}`, dsub: () => `${dec(n[0])} − ${dec(n[1])}`,
+    dmul: () => `${dec(n[0])} × ${n[1]}`, ddiv: () => `${dec(n[0])} ÷ ${n[1]}`,
+    pct: () => `${n[0]} % de ${n[1]}`, piste: () => `placer ${rest} sur la droite graduée`,
   }[kind];
   return '🔢 ' + (calc ? calc() : id);
 }
@@ -542,81 +557,73 @@ function dangerTab(list) {
       'Seuls les mots, syllabes et phrases à lire changent ; choisis ce que l\'école utilise.'),
   ));
 
-  // The daily limit (README « La limite du jour »): yes/no, the number of
-  // objectives of the day (the lessons included) and each world's lessons.
+  // The daily limit (README « La limite du jour »): yes/no, then each world's
+  // objectives of the day and its lessons among them — the same two choices.
   const set = s.settings || {};
-  const goals = s.daily_goals || { lecture: 2, calcul: 0 };
+  const goals = s.daily_goals || { lecture: 2, calcul: 2 };
+  const missions = s.daily_missions || { lecture: 3, calcul: 3 };
   const dailyOn = el('input', { type: 'checkbox' });
   dailyOn.checked = !!set.daily_limit;
   const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-  const dailyGoals = el('select', {},
-    [1, 2, 3, 4, 5, 6, 7].map((n) => {
-      const o = el('option', { value: String(n) }, n === 1 ? '1 objectif (les leçons seulement)' : `${n} objectifs`);
-      if (n === (set.daily_missions || 3)) o.selected = true;
-      return o;
-    }),
-  );
-  const dailyN = el('select', {},
-    [1, 2, 3, 4, 5].map((n) => {
-      const o = el('option', { value: String(n) }, plural(n, 'leçon'));
-      if (n === goals.lecture) o.selected = true;
-      return o;
-    }),
-  );
-  // Calcul gets what reading leaves under five lessons a day.
-  const calculN = el('select', {});
-  const fillCalcul = (value) => {
-    const most = 5 - Number(dailyN.value);
-    calculN.innerHTML = '';
-    for (let n = 0; n <= most; n++) {
-      const o = el('option', { value: String(n) }, n === 0 ? 'Aucune (le calcul reste ouvert, sans compter)' : plural(n, 'leçon'));
-      if (n === Math.min(value, most)) o.selected = true;
-      calculN.append(o);
-    }
-  };
-  fillCalcul(goals.calcul);
-  const dailySay = el('p', { style: 'font-weight:700;margin-top:8px' });
+  const pick = (values, current, label) => el('select', {}, values.map((n) => {
+    const o = el('option', { value: String(n) }, label(n));
+    if (n === current) o.selected = true;
+    return o;
+  }));
+  const worlds = [{ id: 'lecture', name: '📖 Lecture', noun: 'lecture' }]
+    .concat(hasCalcul() ? [{ id: 'calcul', name: '🔢 Calcul', noun: 'calcul' }] : []);
+  for (const w of worlds) {
+    w.goals = pick([1, 2, 3, 4, 5, 6, 7], missions[w.id] || 3,
+      (n) => (n === 1 ? '1 objectif (les leçons seulement)' : `${n} objectifs`));
+    w.lessons = pick([1, 2, 3, 4, 5], goals[w.id] || 2, (n) => plural(n, 'leçon'));
+    w.say = el('p', { style: 'font-weight:700;margin:6px 0 0' });
+  }
   const paintDaily = () => {
-    dailyGoals.disabled = dailyN.disabled = calculN.disabled = !dailyOn.checked;
-    const n = Number(dailyGoals.value);
-    const others = n - 1;
-    const calcul = Number(calculN.value);
-    dailySay.textContent = !dailyOn.checked
-      ? 'Pas de limite : il joue autant qu\'il veut.'
-      : `Chaque jour, ${plural(n, 'objectif')} : ${plural(Number(dailyN.value), 'leçon')} de lecture` +
-        (calcul ? ` et ${plural(calcul, 'leçon')} de calcul` : '') +
-        (others ? ` + ${plural(others, 'mission')} au hasard` : '') +
-        '. Les leçons d\'un monde faites : plus de routes dans ce monde. Tous les objectifs faits : plus rien jusqu\'au lendemain.';
+    for (const w of worlds) {
+      w.goals.disabled = w.lessons.disabled = !dailyOn.checked;
+      const n = Number(w.goals.value), others = n - 1;
+      w.say.textContent = !dailyOn.checked ? ''
+        : `Chaque jour en ${w.noun}, ${plural(n, 'objectif')} : ${plural(Number(w.lessons.value), 'leçon')}` +
+          (others ? ` + ${plural(others, 'mission')} au hasard` : '') + '.';
+    }
+    dailySay.textContent = dailyOn.checked
+      ? 'Chaque monde a ses objectifs : ses leçons faites, plus de routes dans ce monde ; tous ses objectifs faits, plus rien dans ce monde jusqu\'au lendemain — l\'autre monde reste ouvert.'
+      : 'Pas de limite : il joue autant qu\'il veut.';
   };
-  paintDaily();
+  const dailySay = el('p', { style: 'font-weight:700;margin-top:8px' });
   // One save call carries a world's rules; the daily limit rides with reading's.
   const rulesOf = (w) => (s.rules && s.rules[w]) || { min_stars: 0, free_play: false, battle_lives: 3 };
+  const byId = Object.fromEntries(worlds.map((w) => [w.id, w]));
   const saveDaily = () => act('api/admin/settings', {
     ...rulesOf('lecture'),
     daily_limit: dailyOn.checked,
-    daily_lessons: Number(dailyN.value),
-    daily_missions: Number(dailyGoals.value),
-    calcul_lessons: Number(calculN.value),
+    daily_lessons: Number(byId.lecture.lessons.value),
+    daily_missions: Number(byId.lecture.goals.value),
+    ...(byId.calcul ? { calcul_lessons: Number(byId.calcul.lessons.value), calcul_missions: Number(byId.calcul.goals.value) } : {}),
   });
-  dailyN.addEventListener('change', () => { fillCalcul(Number(calculN.value)); paintDaily(); saveDaily(); });
-  [dailyOn, dailyGoals, calculN].forEach((c) => c.addEventListener('change', () => { paintDaily(); saveDaily(); }));
+  [dailyOn, ...worlds.flatMap((w) => [w.goals, w.lessons])].forEach((c) => c.addEventListener('change', () => { paintDaily(); saveDaily(); }));
+  paintDaily();
   const today = s.today || {};
   const doneToday = (n) => `${plural(n, 'leçon')} faite${n > 1 ? 's' : ''}`;
+  const doneIn = { lecture: (today.lessons || 0) - (today.calcul || 0), calcul: today.calcul || 0 };
   list.append(el('div', { class: 'section', 'data-page': 'rules' },
     el('h2', {}, 'Limite du jour'),
     el('div', { class: 'namebox' },
-      el('label', { style: 'display:flex;align-items:center;gap:8px' }, dailyOn, 'Limiter la journée'),
+      el('label', { class: 'check' }, dailyOn, 'Limiter la journée'),
     ),
-    el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, 'Objectifs du jour : '), dailyGoals),
-    el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, '📖 Leçons de lecture : '), dailyN),
-    hasCalcul() ? el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, '🔢 Leçons de calcul : '), calculN) : null,
     dailySay,
+    el('div', { class: 'daily-worlds' }, worlds.map((w) => el('div', { class: 'daily-world' },
+      el('h3', {}, w.name),
+      el('div', { class: 'namebox' }, el('label', {}, 'Objectifs du jour : '), w.goals),
+      el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, 'dont leçons : '), w.lessons),
+      w.say,
+      el('p', { class: 'muted' }, `Aujourd'hui : ${doneToday(doneIn[w.id])}.`)))),
     el('p', { style: 'color:#6a7180;font-size:13px;margin-top:4px' },
-      'Les objectifs sont les missions du jour (📜) : la première est toujours les leçons, les autres ' +
-      'sont tirées au hasard (attraper des Pokémon, battre un Dresseur, jouer à un mini-jeu…). Une leçon ' +
+      'Les objectifs sont les missions du jour (📜) de chaque monde : la première est toujours ses leçons, les autres ' +
+      'sont tirées au hasard (attraper des Pokémon, battre un Dresseur, jouer à un mini-jeu…). Donner une baie au ' +
+      'partenaire compte dans les deux mondes ; lire des mots et le livre, seulement en lecture. Une leçon ' +
       '= une route terminée ou un examen ; une route déjà réussie (avec les étoiles demandées) et rejouée ne compte pas, ' +
-      'sauf quand tout ce monde est réussi. Cinq leçons par jour au plus, les deux mondes ensemble. ' +
-      `Aujourd'hui : ${doneToday((today.lessons || 0) - (today.calcul || 0))} en lecture, ${doneToday(today.calcul || 0)} en calcul.`),
+      'sauf quand tout ce monde est réussi.'),
   ));
 
   // Replaying a lesson already passed (README « Rejouer une leçon réussie »):

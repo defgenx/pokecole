@@ -31,7 +31,8 @@ func finish(t *testing.T, srv *httptest.Server, id string, stars int) resultResp
 // without the stars asked still is.
 func TestReplayOfAPassedLessonIsNoLesson(t *testing.T) {
 	srv, store := serverAt(t, "ep05")
-	store.SetDailyLimit(true, 2, 0)
+	store.SetDailyLimit(true)
+	store.SetDailyGoals(progress.WorldLecture, 2, 0)
 	store.UpdateRules(progress.WorldLecture, 3, false, 3)
 
 	finish(t, srv, "ep01", 5) // ep01 was passed already: a replay
@@ -84,5 +85,48 @@ func TestReplayLimit(t *testing.T) {
 	}
 	if c := code("ep02"); c != http.StatusOK {
 		t.Fatalf("ep02 never replayed today: %d", c)
+	}
+}
+
+// Replays and the daily limit are independent: a passed route stays open
+// once the day's objectives are done, counts for no mission, and only the
+// replay limit closes it.
+func TestReplayIsOutsideTheDailyLimit(t *testing.T) {
+	srv, store := serverAt(t, "ep05")
+	code := func(id string) int { return getJSON(t, srv.URL+"/api/session/"+id, nil) }
+	store.SetDailyLimit(true)
+	store.SetDailyGoals(progress.WorldLecture, 1, 1) // the lessons alone
+	store.UpdateRules(progress.WorldLecture, 3, false, 3)
+
+	finish(t, srv, "ep06", 5) // a new route: the day's lesson
+	if !store.Snapshot().DayOverIn(progress.WorldLecture, time.Now()) {
+		t.Fatal("one lesson of one objective: reading's day is over")
+	}
+	if c := code("ep07"); c != http.StatusForbidden {
+		t.Fatalf("a new route after the day: %d", c)
+	}
+	if c := code("ep01"); c != http.StatusOK {
+		t.Fatalf("a replay after the day: %d", c)
+	}
+	var st stateView
+	getJSON(t, srv.URL+"/api/state", &st)
+	replay := map[string]bool{}
+	for _, e := range st.Episodes {
+		replay[e.ID] = e.Replay
+	}
+	if !replay["ep01"] || replay["ep07"] {
+		t.Fatalf("replay: ep01 %v, ep07 %v", replay["ep01"], replay["ep07"])
+	}
+	before := store.Snapshot().Today
+	if res := finish(t, srv, "ep01", 5); len(res.QuestsDone) != 0 {
+		t.Fatalf("a replay paid missions: %+v", res.QuestsDone)
+	}
+	after := store.Snapshot().Today
+	if after.Lessons != before.Lessons || after.Progress["route"] != before.Progress["route"] || after.Progress["stars5"] != before.Progress["stars5"] {
+		t.Fatal("a replay counted for the day")
+	}
+	store.SetReplayLimit(1, progress.ReplayPerDay)
+	if c := code("ep02"); c != http.StatusForbidden {
+		t.Fatalf("the replay limit after the day: %d", c)
 	}
 }

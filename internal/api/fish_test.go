@@ -122,10 +122,11 @@ func TestFreePlayOpensEveryPlace(t *testing.T) {
 // The daily limit: once the objective is reached, nothing more starts today.
 func TestDailyLimitStopsTheDay(t *testing.T) {
 	srv, store := serverAt(t, "ep05")
-	store.SetDailyLimit(true, 1, 0)
+	store.SetDailyLimit(true)
+	store.SetDailyGoals(progress.WorldLecture, 1, 0)
 	var st stateView
 	getJSON(t, srv.URL+"/api/state", &st)
-	if st.Daily == nil || st.Daily.Over || st.Daily.Goal != 1 {
+	if st.Daily == nil || st.Daily.Worlds["lecture"].Over || st.Daily.Worlds["lecture"].Goal != 1 {
 		t.Fatalf("before any lesson: %+v", st.Daily)
 	}
 	if code := getJSON(t, srv.URL+"/api/session/ep06", nil); code != http.StatusOK {
@@ -147,11 +148,11 @@ func TestDailyLimitStopsTheDay(t *testing.T) {
 		t.Fatalf("the lessons mission was not paid: %+v", res.QuestsDone)
 	}
 	getJSON(t, srv.URL+"/api/state", &st)
-	if st.Daily == nil || !st.Daily.LessonsOver || st.Daily.Over || st.Daily.Done != 1 {
+	if d := st.Daily.Worlds["lecture"]; !d.LessonsOver || d.Over || d.Done != 1 || st.Daily.Worlds["calcul"].LessonsOver {
 		t.Fatalf("after the lessons: %+v", st.Daily)
 	}
 	lessonMission := false
-	for _, q := range st.Quests {
+	for _, q := range st.Quests["lecture"] {
 		if q.ID == lessonQuest && q.Done && q.Goal == 1 {
 			lessonMission = true
 		}
@@ -166,20 +167,23 @@ func TestDailyLimitStopsTheDay(t *testing.T) {
 	if code := getJSON(t, srv.URL+"/api/session/tour", nil); code != http.StatusOK {
 		t.Errorf("the Tower before the missions are done: %d", code)
 	}
-	// Every mission done: nothing more at all.
+	// Every reading mission done: nothing more in reading; calcul keeps its day.
 	for _, q := range store.Snapshot().Today.Quests {
-		store.Claim(q)
+		store.Claim(progress.WorldLecture, q)
 	}
 	getJSON(t, srv.URL+"/api/state", &st)
-	if !st.Daily.Over {
-		t.Fatalf("every mission done: %+v", st.Daily)
+	if !st.Daily.Worlds["lecture"].Over || st.Daily.Worlds["calcul"].Over || st.Daily.Over {
+		t.Fatalf("every reading mission done: %+v", st.Daily)
 	}
 	for _, path := range []string{"/api/session/ep07", "/api/session/tour", "/api/session/dresseur-0-0"} {
 		if code := getJSON(t, srv.URL+path, nil); code != http.StatusForbidden {
 			t.Errorf("%s after every mission: %d", path, code)
 		}
 	}
-	store.SetDailyLimit(false, 1, 0)
+	if code := getJSON(t, srv.URL+"/api/session/c01", nil); code != http.StatusOK {
+		t.Errorf("a calcul route once reading's day is over: %d", code)
+	}
+	store.SetDailyLimit(false)
 	if code := getJSON(t, srv.URL+"/api/session/ep07", nil); code != http.StatusOK {
 		t.Fatalf("limit off: %d", code)
 	}
@@ -192,19 +196,25 @@ func TestMissionsOnlyWhatIsPossible(t *testing.T) {
 	_ = srv
 	s := New(mustCur(t), store, "../../web", "/")
 	st := store.Snapshot()
-	if s.questPossible("fish", st) {
+	if s.questPossible("fish", progress.WorldLecture, st) {
 		t.Fatal("fishing mission without the rod")
 	}
-	if !s.questPossible("book", st) || !s.questPossible("tower", st) {
+	if !s.questPossible("book", progress.WorldLecture, st) || !s.questPossible("tower", progress.WorldLecture, st) {
 		t.Fatal("book and Tower are open at ep20")
 	}
-	for _, id := range s.questsFor("2026-11-25", st) {
+	for _, id := range s.questsFor("2026-11-25", progress.WorldLecture, st) {
 		if id == "fish" {
 			t.Fatal("fish drawn without the rod")
 		}
 	}
+	// Reading words and the book are reading's; calcul's Tower waits for its first route.
+	for _, id := range s.questsFor("2026-11-25", progress.WorldCalcul, st) {
+		if id == "words" || id == "book" || id == "tower" {
+			t.Fatalf("%s drawn in calcul", id)
+		}
+	}
 	store.CompleteEpisode("ep14", 4, time.Now())
-	if !s.questPossible("fish", store.Snapshot()) {
+	if !s.questPossible("fish", progress.WorldLecture, store.Snapshot()) {
 		t.Fatal("no fishing mission with the rod")
 	}
 }

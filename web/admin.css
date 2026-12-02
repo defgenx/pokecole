@@ -347,3 +347,36 @@ button.rec.big { font-size: 20px; padding: 18px 34px; border-radius: 18px; }
   .sheet-lines { display: flex; flex-direction: column; gap: 10pt; font-size: 20pt; }
   .sheet-calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt 20pt; font-size: 22pt; font-variant-numeric: tabular-nums; }
 }
+
+/* Form controls: one look for every select, field, checkbox and radio of the admin. */
+.admin select,
+.admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+.admin textarea {
+  font: inherit; font-size: 14px; color: var(--ink);
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); transition: border-color .15s, box-shadow .15s;
+}
+.admin select {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235d6473' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.admin select:hover, .admin input:hover, .admin textarea:hover { border-color: #b9c0cf; }
+.admin select:focus, .admin input:focus, .admin textarea:focus {
+  outline: none; border-color: var(--series-1); box-shadow: 0 0 0 3px rgba(37, 125, 224, .18);
+}
+.admin select:disabled, .admin input:disabled, .admin textarea:disabled {
+  opacity: .55; cursor: not-allowed; background-color: var(--surface-2);
+}
+.admin input[type=checkbox], .admin input[type=radio] {
+  width: 18px; height: 18px; margin: 0; accent-color: var(--series-1); cursor: pointer; flex: none;
+}
+.admin label.check { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.admin .namebox label { color: var(--text-2); font-size: 14px; }
+.admin .row select.small { padding: 6px 30px 6px 10px; font-size: 13px; background-position: right 10px center; }
+
+/* The daily limit: one card per world, the same choices in each. */
+.daily-worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+.daily-world { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.daily-world h3 { margin: 0 0 10px; font-size: 15px; }
+.daily-world .muted { color: var(--muted); font-size: 13px; margin: 6px 0 0; }

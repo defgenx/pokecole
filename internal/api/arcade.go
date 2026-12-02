@@ -226,15 +226,15 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request) {
 	if req.Game == "livre" { // reading the book earns a ticket
 		tickets = s.payTicket()
 	}
-	done := append(s.progress("arcade", 1), s.progress("words", words)...)
+	done := append(s.progress(world, "arcade", 1), s.progress(world, "words", words)...)
 	if beaten {
-		done = append(done, s.progress("record", 1)...)
+		done = append(done, s.progress(world, "record", 1)...)
 	}
 	if req.Level >= questLevel {
-		done = append(done, s.progress("level", 1)...)
+		done = append(done, s.progress(world, "level", 1)...)
 	}
 	if req.Game == "livre" {
-		done = append(done, s.progress("book", 1)...)
+		done = append(done, s.progress(world, "book", 1)...)
 	}
 	tev, m := s.settle()
 	if err := s.store.Save(); err != nil {

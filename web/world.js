@@ -638,7 +638,7 @@ const Quests = {
   /* The day's missions (README « Les missions du jour »), read out one by one; tapping a row reads it
      again. Opened from the 📜 button on the map. */
   panel() {
-    const qs = (App.state && App.state.quests) || [];
+    const qs = ((App.state && App.state.quests) || {})[World.cur] || [];
     const box = el('div', { class: 'quest-panel' },
       el('div', { class: 'quest-head' }, el('b', {}, '📜 Missions du jour'),
         el('button', { class: 'btn-icon', onclick: () => box.remove() }, '✕')),
@@ -701,17 +701,17 @@ Object.assign(Partner, {
 
 /* Every celebration an answer can carry, in order: the partner's level or
    evolution, finished missions, a trainer level, a Pokédex milestone. */
-let dayOverSaid = false;
+const dayOverSaid = {};
 
 async function celebrateAll(res) {
   if (!res) return;
   await Partner.celebrate(res.partner_event);
   await Quests.celebrate(res.quests_done);
-  // The daily limit: the mission that closed the day says so, once.
-  if (dayOver() && !dayOverSaid) {
-    dayOverSaid = true;
+  // The daily limit: the mission that closed a world's day says so, once.
+  if (dayOver() && !dayOverSaid[World.cur]) {
+    dayOverSaid[World.cur] = true;
     Sfx.fanfare();
-    await say('Bravo, toutes tes missions du jour sont faites ! Reviens demain.');
+    await say(dayOverLine());
   }
   await Trainer.celebrate(res.trainer_event);
   if (res.milestone) {

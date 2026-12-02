@@ -206,8 +206,10 @@ type episodeView struct {
 	Badge     string   `json:"badge,omitempty"`
 	// Gate: the entry exam (event id) still to pass before this door opens.
 	Gate string `json:"gate,omitempty"`
-	// ReplayClosed: already passed, and replayed as often as the parent
-	// allows today.
+	// Replay: already passed, so playing it is a replay — open after the
+	// day's objectives (README « Rejouer une leçon réussie »). ReplayClosed:
+	// replayed as often as the parent allows today.
+	Replay       bool `json:"replay,omitempty"`
 	ReplayClosed bool `json:"replay_closed,omitempty"`
 	// Level: the school year of a calcul route (CP, CE1, CE2).
 	Level string `json:"level,omitempty"`
@@ -269,15 +271,15 @@ type stateView struct {
 	// first route is done, Caught counts only among the available.
 	WildCalcul wildCount `json:"wild_calcul"`
 
-	Trainer trainerView    `json:"trainer"`
-	Players int            `json:"players"` // how many players share the game
-	Named   bool           `json:"named"`   // false: still the default "Dresseur", ask the name
-	TeamN   int            `json:"team_size"`
-	Bag     map[string]int `json:"bag"`
-	Found   []string       `json:"found"`  // hidden objects picked today
-	Beaten  []string       `json:"beaten"` // trainers beaten today
-	Hungry  bool           `json:"hungry"` // the partner wants its berry
-	Quests  []questView    `json:"quests"`
+	Trainer trainerView            `json:"trainer"`
+	Players int                    `json:"players"` // how many players share the game
+	Named   bool                   `json:"named"`   // false: still the default "Dresseur", ask the name
+	TeamN   int                    `json:"team_size"`
+	Bag     map[string]int         `json:"bag"`
+	Found   []string               `json:"found"`  // hidden objects picked today
+	Beaten  []string               `json:"beaten"` // trainers beaten today
+	Hungry  bool                   `json:"hungry"` // the partner wants its berry
+	Quests  map[string][]questView `json:"quests"` // each world's missions of the day
 	// Event is today's surprise exam on the map; Games the open mini-games.
 	Event *eventView `json:"event,omitempty"`
 	Games []string   `json:"games"`
@@ -286,7 +288,7 @@ type stateView struct {
 	// the early unlocks the map still has to announce.
 	RodLent bool       `json:"rod_lent,omitempty"`
 	Gifts   []giftView `json:"gifts"`
-	// Daily: the day's objective when the parent turned the limit on.
+	// Daily: each world's day when the parent turned the limit on.
 	Daily *dailyView `json:"daily,omitempty"`
 	Font  string     `json:"font,omitempty"` // reading font (admin setting)
 	// Exams lists every surprise exam and where he stands (menu « Examens »).
@@ -346,7 +348,10 @@ func (s *Server) state() stateView {
 	if st.Partner == nil {
 		out.Starters = s.starters()
 	}
-	out.Quests = s.questViews()
+	out.Quests = map[string][]questView{}
+	for _, w := range []string{progress.WorldLecture, progress.WorldCalcul} {
+		out.Quests[w] = s.questViews(w)
+	}
 	out.Event = s.eventToday(st)
 	out.Font = st.Settings.Font
 	out.Exams = s.examCards(st)
@@ -374,10 +379,11 @@ func (s *Server) state() stateView {
 	out.Gifts = s.gifts(st)
 	if st.Settings.DailyLimit {
 		now := time.Now()
-		out.Daily = &dailyView{Goal: st.Settings.DailyTotal(), Done: st.LessonsDone(now),
-			LessonsOver: st.LessonsOver(now), Over: st.DayOver(now),
-			LectureOver: st.LessonsOverIn(progress.WorldLecture, now),
-			CalculOver:  st.LessonsOverIn(progress.WorldCalcul, now)}
+		out.Daily = &dailyView{Over: st.DayOver(now), Worlds: map[string]dailyWorld{}}
+		for _, w := range []string{progress.WorldLecture, progress.WorldCalcul} {
+			out.Daily.Worlds[w] = dailyWorld{Goal: st.Settings.DailyGoalIn(w), Done: st.LessonsDoneIn(w, now),
+				LessonsOver: st.LessonsOverIn(w, now), Over: st.DayOverIn(w, now)}
+		}
 	}
 	out.Games = s.cur.GamesOpen(st)
 	if out.Games == nil {
@@ -452,6 +458,7 @@ func (s *Server) state() stateView {
 				Done: stat.Completions > 0,
 			})
 		}
+		v.Replay = s.isReplay(st, &ep)
 		v.ReplayClosed = st.ReplayClosed(progress.WorldLecture, ep.ID, time.Now())
 		out.Episodes = append(out.Episodes, v)
 		if stat.Completions > 0 || st.Settings.FreePlay {
@@ -539,6 +546,7 @@ func (s *Server) mathsState(st progress.State, out *stateView) {
 			v.Badge = ep.Badge.ID
 			out.Badges = append(out.Badges, badgeView{ID: ep.Badge.ID, Name: ep.Badge.Name, Done: stat.Completions > 0})
 		}
+		v.Replay = s.isReplay(st, &ep)
 		v.ReplayClosed = st.ReplayClosed(progress.WorldCalcul, ep.ID, time.Now())
 		out.Maths = append(out.Maths, v)
 		if unlocked && out.MathsNext == "" && stat.Completions == 0 {
@@ -563,12 +571,15 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
-	if s.dayOver(w) {
-		return
-	}
 	id := r.PathValue("id")
 	if id == "next" {
 		id = s.state().NextID
+	}
+	// A replay is no lesson of the day: the daily limit leaves it open.
+	ep, isEp := s.cur.Episode(id)
+	replay := isEp && s.isReplay(s.store.Snapshot(), ep)
+	if !replay && s.dayOver(w, s.sessionWorld(id)) {
+		return
 	}
 	if region, n, ok := curriculum.ParseTrainer(id); ok {
 		build := s.cur.BuildTrainer
@@ -615,12 +626,11 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, s.speedy(sess))
 		return
 	}
-	ep, ok := s.cur.Episode(id)
-	if !ok {
+	if !isEp {
 		http.Error(w, "épisode inconnu", http.StatusNotFound)
 		return
 	}
-	if s.lessonsOver(w, ep.World()) {
+	if !replay && s.lessonsOver(w, ep.World()) {
 		return
 	}
 	if s.store.Snapshot().ReplayClosed(ep.World(), ep.ID, time.Now()) {
@@ -730,14 +740,15 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.store.AddTimes(times)
-	world := progress.WorldLecture
+	world := s.sessionWorld(id)
+	// The time at the Tower and against trainers counts for reading
+	// (README « Deux mondes, deux réglages »).
+	logWorld := progress.WorldLecture
 	if ep != nil {
-		world = ep.World()
+		logWorld = ep.World()
 	}
-	s.store.LogSession(req.ElapsedMS, world, now)
-	// A lesson he had already passed is a replay: no lesson of the day —
-	// unless nothing is left to pass in that world.
-	replay := ep != nil && s.store.Snapshot().Passed(world, ep.ID) && s.toPass(s.store.Snapshot(), world)
+	s.store.LogSession(req.ElapsedMS, logWorld, now)
+	replay := ep != nil && s.isReplay(s.store.Snapshot(), ep)
 
 	right := 0
 	for _, it := range req.Items {
@@ -768,7 +779,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 			res.TrainerWon = true
 			res.Balls = trainerBalls
 			res.PartnerEvent = s.award(trainerXP + right)
-			res.QuestsDone = append(res.QuestsDone, s.progress("trainer", 1)...)
+			res.QuestsDone = append(res.QuestsDone, s.progress(world, "trainer", 1)...)
 		}
 	} else if isTower {
 		// Clearing a floor means at least half the words were built without a
@@ -777,7 +788,7 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		st0 := s.store.Snapshot()
 		if req.Rounds > 0 && req.Points >= res.TowerNeed && req.Floor == s.store.Snapshot().TowerFloor+1 {
 			res.TowerPassed = true
-			res.QuestsDone = append(res.QuestsDone, s.progress("tower", 1)...)
+			res.QuestsDone = append(res.QuestsDone, s.progress(world, "tower", 1)...)
 			s.store.ClearFloor(req.Floor)
 			if id := s.cur.TowerRewardFor(req.Floor); id != 0 && s.store.Catch(id) {
 				res.NewCatches = append(res.NewCatches, id)
@@ -813,24 +824,14 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 	if res.Balls > 0 {
 		s.store.AddBalls(res.Balls)
 	}
-	res.QuestsDone = append(res.QuestsDone, s.progress("words", words)...)
-	if req.Completed && replay {
-		s.store.AddReplay(ep.ID, now, s.questsFor)
-	} else if req.Completed && (ep != nil || isExamID) {
-		s.store.AddLesson(world, now, s.questsFor)
-		res.QuestsDone = append(res.QuestsDone, s.progress(lessonQuest, 1)...)
-	}
-	if req.Tera {
-		res.QuestsDone = append(res.QuestsDone, s.progress("tera", 1)...)
-	}
-	if req.Flawless && (req.Completed || res.TowerPassed) {
-		res.QuestsDone = append(res.QuestsDone, s.progress("flawless", 1)...)
-	}
-	if req.Completed && ep != nil && req.Stars >= progress.MaxStars {
-		res.QuestsDone = append(res.QuestsDone, s.progress("stars5", 1)...)
-	}
-	if req.Completed && ep != nil {
-		res.QuestsDone = append(res.QuestsDone, s.progress("route", 1)...)
+	// A replay counts for nothing of the day: no lesson, no mission — only
+	// the replay limit (README « Rejouer une leçon réussie »).
+	if replay {
+		if req.Completed {
+			s.store.AddReplay(ep.ID, now, s.questsFor)
+		}
+	} else {
+		res.QuestsDone = append(res.QuestsDone, s.dayMissions(world, req, res, ep != nil, isExamID, words, now)...)
 	}
 	tev, m := s.settle()
 	res.TrainerEvent, res.Milestone = tev, milestoneLine(s, m)
@@ -855,6 +856,35 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 
 // toPass reports that a world still has a lesson he has not passed: until
 // then a replay is not a lesson of the day.
+// dayMissions counts a session (not a replay) towards its world's day: the
+// lesson, then the missions it completes.
+func (s *Server) dayMissions(world string, req resultRequest, res resultResponse, isEp, isExam bool, words int, now time.Time) []questView {
+	done := s.progress(world, "words", words)
+	if req.Completed && (isEp || isExam) {
+		s.store.AddLesson(world, now, s.questsFor)
+		done = append(done, s.progress(world, lessonQuest, 1)...)
+	}
+	if req.Tera {
+		done = append(done, s.progress(world, "tera", 1)...)
+	}
+	if req.Flawless && (req.Completed || res.TowerPassed) {
+		done = append(done, s.progress(world, "flawless", 1)...)
+	}
+	if req.Completed && isEp && req.Stars >= progress.MaxStars {
+		done = append(done, s.progress(world, "stars5", 1)...)
+	}
+	if req.Completed && isEp {
+		done = append(done, s.progress(world, "route", 1)...)
+	}
+	return done
+}
+
+// isReplay: a lesson he had already passed is a replay, no lesson of the
+// day — unless nothing is left to pass in its world.
+func (s *Server) isReplay(st progress.State, ep *curriculum.Episode) bool {
+	return st.Passed(ep.World(), ep.ID) && s.toPass(st, ep.World())
+}
+
 func (s *Server) toPass(st progress.State, world string) bool {
 	eps := s.cur.Episodes
 	if world == progress.WorldCalcul {
@@ -998,23 +1028,42 @@ func contains(xs []int, x int) bool {
 	return false
 }
 
-// dailyView is the day under the daily limit: Done of Goal lessons;
-// LessonsOver once they are done (no more routes or exams), Over once every
-// mission is done too (nothing more at all).
+// sessionWorld is the world a session id plays in: a calcul route, the
+// calcul Tower or a calcul trainer; everything else is reading's.
+func (s *Server) sessionWorld(id string) string {
+	if region, _, ok := curriculum.ParseTrainer(id); ok {
+		return regionWorld(region)
+	}
+	if id == curriculum.MathTowerID {
+		return progress.WorldCalcul
+	}
+	if ep, ok := s.cur.Episode(id); ok {
+		return ep.World()
+	}
+	return progress.WorldLecture
+}
+
+// dailyView is the day under the daily limit, each world on its own; Over
+// once both worlds' days are.
 type dailyView struct {
+	Worlds map[string]dailyWorld `json:"worlds"`
+	Over   bool                  `json:"over"`
+}
+
+// dailyWorld is one world's day: Done of Goal lessons; LessonsOver once they
+// are done (no more of its routes or exams), Over once its every mission is
+// done too (nothing more in that world).
+type dailyWorld struct {
 	Goal        int  `json:"goal"`
 	Done        int  `json:"done"`
 	LessonsOver bool `json:"lessons_over"`
 	Over        bool `json:"over"`
-	// Each world closes on its own lessons (README « Deux mondes, deux réglages »).
-	LectureOver bool `json:"lecture_over"`
-	CalculOver  bool `json:"calcul_over"`
 }
 
-// dayOver refuses with 403 once every mission of the day is done under the
-// daily limit (README « La limite du jour »); the client says the same.
-func (s *Server) dayOver(w http.ResponseWriter) bool {
-	if !s.store.Snapshot().DayOver(time.Now()) {
+// dayOver refuses with 403 once every mission of a world's day is done under
+// the daily limit (README « La limite du jour »); the client says the same.
+func (s *Server) dayOver(w http.ResponseWriter, world string) bool {
+	if !s.store.Snapshot().DayOverIn(world, time.Now()) {
 		return false
 	}
 	http.Error(w, "les missions du jour sont faites : à demain", http.StatusForbidden)

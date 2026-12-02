@@ -1505,6 +1505,8 @@ var UIPhrases = []string{
 	// The replay limit (web/app.js replaysDone).
 	"Tu as déjà assez rejoué cette route aujourd'hui ! Essaie une autre route.",
 	"Tu as déjà assez rejoué aujourd'hui ! Essaie une nouvelle route.",
+	"Bravo, toutes tes missions de lecture sont faites ! Tu peux encore jouer au calcul.",
+	"Bravo, toutes tes missions de calcul sont faites ! Tu peux encore aller lire.",
 	// Téracristal (README « Gigamax et Téracristal »)
 	"Fais un coup critique pour remplir ton joyau Téracristal !",
 	"Ton joyau Téracristal brille ! Touche-le pour téracristalliser !",

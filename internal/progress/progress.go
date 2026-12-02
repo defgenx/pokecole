@@ -73,13 +73,13 @@ type Settings struct {
 	// Font is the reading font: "" (the game's), "andika" (print for early
 	// readers) or "cursive" (French school cursive).
 	Font string `json:"font,omitempty"`
-	// DailyLimit stops the day once DailyLessons lessons are done (0 = the
-	// default). README « La limite du jour ».
-	DailyLimit   bool `json:"daily_limit,omitempty"`
-	DailyLessons int  `json:"daily_lessons,omitempty"`
-	// DailyMissions is the day's number of objectives under the limit, the
-	// lessons included (1–6, 0 = DefaultDailyMissions).
-	DailyMissions int `json:"daily_missions,omitempty"`
+	// DailyLimit gives each world its own objectives of the day: DailyMissions
+	// objectives (1–7, the lessons included), DailyLessons of them lessons
+	// (1–5) — reading's; calcul's are CalculMissions and CalculLessons. 0 =
+	// the default. README « La limite du jour ».
+	DailyLimit    bool `json:"daily_limit,omitempty"`
+	DailyLessons  int  `json:"daily_lessons,omitempty"`
+	DailyMissions int  `json:"daily_missions,omitempty"`
 
 	// Granted lists what the parent opened before the story did: "rod" (the
 	// fishing rod), "game:<id>" (a mini-game). README « Débloquer avant l'heure ».
@@ -87,11 +87,9 @@ type Settings struct {
 
 	// Calcul is the calcul adventure's own policy; nil, the rules above apply
 	// to it too. README « Deux mondes, deux réglages ».
-	Calcul *WorldRules `json:"calcul,omitempty"`
-	// CalculLessons is the day's calcul lessons under the limit, next to the
-	// DailyLessons of reading. 0: calcul is no objective and never closes
-	// before the day does.
-	CalculLessons int `json:"calcul_lessons,omitempty"`
+	Calcul         *WorldRules `json:"calcul,omitempty"`
+	CalculLessons  int         `json:"calcul_lessons,omitempty"`
+	CalculMissions int         `json:"calcul_missions,omitempty"`
 
 	// ReplayLimit caps the replays of a lesson already passed, each day: 0 =
 	// no limit. ReplayPer says what it counts: ReplayPerDay (all the replays
@@ -145,22 +143,33 @@ func (st Settings) Rules(world string) WorldRules {
 	return WorldRules{MinStars: st.MinStars, FreePlay: st.FreePlay, BattleLives: st.BattleLives}
 }
 
-// MaxDailyLessons caps the day's lessons, both worlds together: the lessons
-// mission has one voice line per count.
+// MaxDailyLessons caps a world's lessons of the day: the lessons mission has
+// one voice line per count.
 const MaxDailyLessons = 5
 
-// DailyGoalIn is a world's lessons in the day's objective. Reading comes
-// first: calcul gets what is left under MaxDailyLessons.
+// DailyGoalIn is a world's lessons in its objectives of the day.
 func (st Settings) DailyGoalIn(world string) int {
+	n := st.DailyLessons
 	if world == WorldCalcul {
-		return max(0, min(st.CalculLessons, MaxDailyLessons-st.DailyGoal()))
+		n = st.CalculLessons
 	}
-	return st.DailyGoal()
+	if n <= 0 {
+		return DefaultDailyLessons
+	}
+	return min(n, MaxDailyLessons)
 }
 
-// DailyTotal is the lessons mission's goal: both worlds' lessons.
-func (st Settings) DailyTotal() int {
-	return st.DailyGoalIn(WorldLecture) + st.DailyGoalIn(WorldCalcul)
+// DailyObjectivesIn is a world's number of objectives of the day, its
+// lessons included.
+func (st Settings) DailyObjectivesIn(world string) int {
+	n := st.DailyMissions
+	if world == WorldCalcul {
+		n = st.CalculMissions
+	}
+	if n <= 0 {
+		return DefaultDailyMissions
+	}
+	return min(n, MaxDailyMissions)
 }
 
 // gamesVersion: 1 = memory and paires in boards, 2 = a slower La chasse.
@@ -169,29 +178,21 @@ const gamesVersion = 2
 // DefaultDailyMissions: the lessons and two other missions.
 const DefaultDailyMissions = 3
 
-// DailyObjectives is the number of missions of the day under the limit.
-func (st Settings) DailyObjectives() int {
-	if st.DailyMissions <= 0 {
-		return DefaultDailyMissions
-	}
-	return st.DailyMissions
-}
-
 // RouteQuests are the missions only a route can complete (internal/api
 // quests.go): under the daily limit they are never drawn — routes close once
 // the lessons are done, and the lessons mission covers them anyway.
 var RouteQuests = map[string]bool{"route": true, "stars5": true}
 
-// ActiveQuests are the day's missions on screen, in Today.Quests order (the
-// day's shuffle): three without the limit; under it, DailyObjectives − 1 next
-// to the lessons, the route mission left out.
-func (st State) ActiveQuests() []string {
+// ActiveQuestsIn are a world's missions on screen, in the order of its day's
+// shuffle: three without the limit; under it, DailyObjectivesIn − 1 next to
+// the lessons, the route missions left out.
+func (st State) ActiveQuestsIn(world string) []string {
 	n := 3
 	if st.Settings.DailyLimit {
-		n = st.Settings.DailyObjectives() - 1
+		n = st.Settings.DailyObjectivesIn(world) - 1
 	}
 	var out []string
-	for _, q := range st.Today.Quests {
+	for _, q := range st.Today.QuestsIn(world) {
 		if len(out) >= n {
 			break
 		}
@@ -205,14 +206,6 @@ func (st State) ActiveQuests() []string {
 
 // DefaultDailyLessons is the day's objective when the parent set none.
 const DefaultDailyLessons = 2
-
-// DailyGoal is the number of lessons in the day's objective.
-func (st Settings) DailyGoal() int {
-	if st.DailyLessons <= 0 {
-		return DefaultDailyLessons
-	}
-	return st.DailyLessons
-}
 
 // LessonsToday counts the lessons finished today (0 when Today is an older day).
 func (st State) LessonsToday(now time.Time) int {
@@ -234,46 +227,35 @@ func (st State) LessonsTodayIn(world string, now time.Time) int {
 }
 
 // LessonsOverIn reports that the daily limit is on and a world's lessons are
-// done: no more of its routes today. A world with no lessons in the objective
-// (calcul at 0) stays open until the day is over.
+// done: no more of its routes today.
 func (st State) LessonsOverIn(world string, now time.Time) bool {
-	goal := st.Settings.DailyGoalIn(world)
-	return st.Settings.DailyLimit && goal > 0 && st.LessonsTodayIn(world, now) >= goal
+	return st.Settings.DailyLimit && st.LessonsTodayIn(world, now) >= st.Settings.DailyGoalIn(world)
 }
 
-// LessonsDone is what the lessons mission shows: each world's lessons, up to
-// its own goal — a third reading lesson does not stand in for a calcul one.
-func (st State) LessonsDone(now time.Time) int {
-	n := 0
-	for _, w := range []string{WorldLecture, WorldCalcul} {
-		n += min(st.Settings.DailyGoalIn(w), st.LessonsTodayIn(w, now))
-	}
-	return n
+// LessonsDoneIn is what a world's lessons mission shows: its lessons, up to
+// its goal.
+func (st State) LessonsDoneIn(world string, now time.Time) int {
+	return min(st.Settings.DailyGoalIn(world), st.LessonsTodayIn(world, now))
 }
 
-// LessonsOver reports that the daily limit is on and today's lessons are
-// done in both worlds: the lessons mission is complete (the other missions
-// stay open).
-func (st State) LessonsOver(now time.Time) bool {
-	return st.Settings.DailyLimit && st.LessonsDone(now) >= st.Settings.DailyTotal()
-}
-
-// DayOver reports that the lessons AND every other mission of the day are
-// done: nothing more until tomorrow. README « La limite du jour ».
-func (st State) DayOver(now time.Time) bool {
-	if !st.LessonsOver(now) {
+// DayOverIn reports that a world's lessons AND its other missions of the day
+// are done: nothing more in that world until tomorrow; the other world keeps
+// its own day. README « La limite du jour ».
+func (st State) DayOverIn(world string, now time.Time) bool {
+	if !st.LessonsOverIn(world, now) {
 		return false
 	}
-	claimed := map[string]bool{}
-	for _, c := range st.Today.Claimed {
-		claimed[c] = true
-	}
-	for _, q := range st.ActiveQuests() {
-		if !claimed[q] {
+	for _, q := range st.ActiveQuestsIn(world) {
+		if !st.Today.ClaimedIn(world, q) {
 			return false
 		}
 	}
 	return true
+}
+
+// DayOver reports that both worlds' days are over.
+func (st State) DayOver(now time.Time) bool {
+	return st.DayOverIn(WorldLecture, now) && st.DayOverIn(WorldCalcul, now)
 }
 
 // Fonts the reading text can use (web/styles.css, .font-*).
@@ -471,13 +453,47 @@ type Today struct {
 	Found    []string       `json:"found,omitempty"`    // hidden objects picked: "region:x,y"
 	Beaten   []string       `json:"beaten,omitempty"`   // trainers beaten: "region:n"
 	Fed      bool           `json:"fed,omitempty"`      // partner fed a berry
-	Quests   []string       `json:"quests,omitempty"`   // today's mission ids
-	Progress map[string]int `json:"progress,omitempty"` // per mission kind
-	Claimed  []string       `json:"claimed,omitempty"`  // missions already rewarded
-	Event    string         `json:"event,omitempty"`    // exam a parent called up for today
-	Lessons  int            `json:"lessons,omitempty"`  // routes and exams finished today
-	Calcul   int            `json:"calcul,omitempty"`   // those of Lessons that were calcul routes
-	Replays  map[string]int `json:"replays,omitempty"`  // replays of a passed lesson, per episode
+	Quests   []string       `json:"quests,omitempty"`   // today's reading mission ids
+	Progress map[string]int `json:"progress,omitempty"` // per mission kind, in reading
+	Claimed  []string       `json:"claimed,omitempty"`  // reading missions already rewarded
+	// The calcul world's own missions, progress and rewards (QuestsIn…).
+	CalculQuests   []string       `json:"calcul_quests,omitempty"`
+	CalculProgress map[string]int `json:"calcul_progress,omitempty"`
+	CalculClaimed  []string       `json:"calcul_claimed,omitempty"`
+	Event          string         `json:"event,omitempty"`   // exam a parent called up for today
+	Lessons        int            `json:"lessons,omitempty"` // routes and exams finished today
+	Calcul         int            `json:"calcul,omitempty"`  // those of Lessons that were calcul routes
+	Replays        map[string]int `json:"replays,omitempty"` // replays of a passed lesson, per episode
+}
+
+// QuestsIn is a world's mission ids of the day.
+func (t Today) QuestsIn(world string) []string {
+	if world == WorldCalcul {
+		return t.CalculQuests
+	}
+	return t.Quests
+}
+
+// ProgressIn is a world's progress on one mission kind today.
+func (t Today) ProgressIn(world, kind string) int {
+	if world == WorldCalcul {
+		return t.CalculProgress[kind]
+	}
+	return t.Progress[kind]
+}
+
+// ClaimedIn reports that a world's mission was rewarded today.
+func (t Today) ClaimedIn(world, id string) bool {
+	list := t.Claimed
+	if world == WorldCalcul {
+		list = t.CalculClaimed
+	}
+	for _, c := range list {
+		if c == id {
+			return true
+		}
+	}
+	return false
 }
 
 // ExamRecord is the history of one surprise exam: what the parent reads in
@@ -735,6 +751,12 @@ func (s *Store) copyLocked() State {
 	out.Today.Beaten = append([]string(nil), s.state.Today.Beaten...)
 	out.Today.Quests = append([]string(nil), s.state.Today.Quests...)
 	out.Today.Claimed = append([]string(nil), s.state.Today.Claimed...)
+	out.Today.CalculQuests = append([]string(nil), s.state.Today.CalculQuests...)
+	out.Today.CalculClaimed = append([]string(nil), s.state.Today.CalculClaimed...)
+	out.Today.CalculProgress = make(map[string]int, len(s.state.Today.CalculProgress))
+	for k, v := range s.state.Today.CalculProgress {
+		out.Today.CalculProgress[k] = v
+	}
 	out.Today.Replays = make(map[string]int, len(s.state.Today.Replays))
 	for k, v := range s.state.Today.Replays {
 		out.Today.Replays[k] = v
@@ -1037,7 +1059,7 @@ func (s *Store) RecordExam(id string, percent int, passed bool, sections map[str
 }
 
 // CallEvent puts an exam on today's map (from the admin); "" clears it.
-func (s *Store) CallEvent(id string, now time.Time, quests func(day string, st State) []string) {
+func (s *Store) CallEvent(id string, now time.Time, quests QuestDraw) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
@@ -1215,22 +1237,26 @@ func (s *Store) OpenGift(now time.Time, balls int) bool {
 	return true
 }
 
+// QuestDraw picks a world's missions of a day.
+type QuestDraw func(day, world string, st State) []string
+
 // day rolls Today over when the date changed; quests picks the new day's
-// missions. Callers hold the lock.
-func (s *Store) dayLocked(now time.Time, quests func(day string, st State) []string) {
+// missions of each world. Callers hold the lock.
+func (s *Store) dayLocked(now time.Time, quests QuestDraw) {
 	day := now.Format("2006-01-02")
 	if s.state.Today.Day == day {
 		return
 	}
-	s.state.Today = Today{Day: day, Progress: map[string]int{}}
+	s.state.Today = Today{Day: day, Progress: map[string]int{}, CalculProgress: map[string]int{}}
 	if quests != nil {
-		s.state.Today.Quests = quests(day, s.state)
+		s.state.Today.Quests = quests(day, WorldLecture, s.state)
+		s.state.Today.CalculQuests = quests(day, WorldCalcul, s.state)
 	}
 }
 
 // AddLesson counts one finished lesson of a world today (the daily limit's
 // counters).
-func (s *Store) AddLesson(world string, now time.Time, quests func(day string, st State) []string) {
+func (s *Store) AddLesson(world string, now time.Time, quests QuestDraw) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
@@ -1242,7 +1268,7 @@ func (s *Store) AddLesson(world string, now time.Time, quests func(day string, s
 
 // AddReplay counts one replay of a lesson he had already passed: it is no
 // lesson of the day, only what the replay limit counts.
-func (s *Store) AddReplay(id string, now time.Time, quests func(day string, st State) []string) {
+func (s *Store) AddReplay(id string, now time.Time, quests QuestDraw) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
@@ -1306,66 +1332,72 @@ func (s *Store) Tell(id string) {
 	s.state.Told = append(s.state.Told, id)
 }
 
-// SetCalculLessons sets the day's calcul lessons under the limit (0–5).
-func (s *Store) SetCalculLessons(n int) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if n >= 0 && n <= MaxDailyLessons {
-		s.state.Settings.CalculLessons = n
-	}
-}
-
-// SetDailyLimit turns the daily limit on or off, with its number of lessons
-// (1–5) and of objectives of the day (1–6, the lessons included); an out of
-// range value leaves that setting as it was.
-func (s *Store) SetDailyLimit(on bool, lessons, missions int) {
+// SetDailyLimit turns the daily limit on or off.
+func (s *Store) SetDailyLimit(on bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.state.Settings.DailyLimit = on
-	if lessons >= 1 && lessons <= 5 {
-		s.state.Settings.DailyLessons = lessons
+}
+
+// SetDailyGoals sets a world's objectives of the day (1–7) and its lessons
+// among them (1–5); an out of range value leaves that setting as it was.
+func (s *Store) SetDailyGoals(world string, lessons, missions int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l, m := &s.state.Settings.DailyLessons, &s.state.Settings.DailyMissions
+	if world == WorldCalcul {
+		l, m = &s.state.Settings.CalculLessons, &s.state.Settings.CalculMissions
+	}
+	if lessons >= 1 && lessons <= MaxDailyLessons {
+		*l = lessons
 	}
 	if missions >= 1 && missions <= MaxDailyMissions {
-		s.state.Settings.DailyMissions = missions
+		*m = missions
 	}
 }
 
-// MaxDailyMissions caps the day's objectives (the lessons included).
+// MaxDailyMissions caps a world's objectives of the day (the lessons included).
 const MaxDailyMissions = 7
 
 // Roll makes sure Today is today's, with its missions.
-func (s *Store) Roll(now time.Time, quests func(day string, st State) []string) {
+func (s *Store) Roll(now time.Time, quests QuestDraw) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
 }
 
-// Count adds n to a mission kind's progress for today.
-func (s *Store) Count(kind string, n int, now time.Time, quests func(day string, st State) []string) {
+// Count adds n to a world's progress on a mission kind today.
+func (s *Store) Count(world, kind string, n int, now time.Time, quests QuestDraw) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
-	if s.state.Today.Progress == nil {
-		s.state.Today.Progress = map[string]int{}
+	p := &s.state.Today.Progress
+	if world == WorldCalcul {
+		p = &s.state.Today.CalculProgress
 	}
-	s.state.Today.Progress[kind] += n
+	if *p == nil {
+		*p = map[string]int{}
+	}
+	(*p)[kind] += n
 }
 
-// Claim marks a mission rewarded; false if it already was.
-func (s *Store) Claim(id string) bool {
+// Claim marks a world's mission rewarded; false if it already was.
+func (s *Store) Claim(world, id string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for _, c := range s.state.Today.Claimed {
-		if c == id {
-			return false
-		}
+	if s.state.Today.ClaimedIn(world, id) {
+		return false
 	}
-	s.state.Today.Claimed = append(s.state.Today.Claimed, id)
+	if world == WorldCalcul {
+		s.state.Today.CalculClaimed = append(s.state.Today.CalculClaimed, id)
+	} else {
+		s.state.Today.Claimed = append(s.state.Today.Claimed, id)
+	}
 	return true
 }
 
 // Pick records a hidden object picked up today; false if it already was.
-func (s *Store) Pick(spot string, now time.Time, quests func(day string, st State) []string) bool {
+func (s *Store) Pick(spot string, now time.Time, quests QuestDraw) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
@@ -1379,7 +1411,7 @@ func (s *Store) Pick(spot string, now time.Time, quests func(day string, st Stat
 }
 
 // Beat records a trainer beaten today; false if already beaten.
-func (s *Store) Beat(trainer string, now time.Time, quests func(day string, st State) []string) bool {
+func (s *Store) Beat(trainer string, now time.Time, quests QuestDraw) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)
@@ -1424,7 +1456,7 @@ func (s *Store) AddItem(item string, n int) bool {
 }
 
 // Feed spends a berry on the partner, once a day.
-func (s *Store) Feed(now time.Time, quests func(day string, st State) []string) bool {
+func (s *Store) Feed(now time.Time, quests QuestDraw) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.dayLocked(now, quests)

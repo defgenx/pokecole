@@ -48,40 +48,62 @@ var questDefs = []questDef{
 // questLevel is the mini-game level the "level" mission asks for.
 const questLevel = 3
 
-// questPossible reports whether a mission can be done with this save today,
-// so the day is never held open by one that cannot (fishing without the rod).
-// Called under the store's lock: st and s.cur only, never s.store.
-func (s *Server) questPossible(id string, st progress.State) bool {
-	open := s.cur.LastDone(st) >= 0 // Tower, trainers, grass, games
+// questPossible reports whether a mission can be done in a world with this
+// save today, so its day is never held open by one that cannot (fishing
+// without the rod). Called under the store's lock: st and s.cur only, never
+// s.store.
+func (s *Server) questPossible(id, world string, st progress.State) bool {
 	games := map[string]bool{}
 	for _, g := range s.cur.GamesOpen(st) {
-		games[g] = true
+		if curriculum.MathGame(g) == (world == progress.WorldCalcul) {
+			games[g] = true
+		}
 	}
+	if world == progress.WorldCalcul {
+		open := s.cur.MathOpen(st) // Tower, trainers, hidden objects
+		wild := s.cur.MathWild(st)
+		switch id {
+		case "catch", "fish":
+			for _, p := range s.cur.Arcade {
+				if wild[p.ID] && p.Water == (id == "fish") && (id == "catch" || s.cur.HasRod(st)) {
+					return true
+				}
+			}
+			return false
+		case "words", "book": // reading only
+			return false
+		case "arcade", "record", "level":
+			return len(games) > 0
+		case "trainer", "tera", "tower", "find":
+			return open
+		}
+		return true
+	}
+	open := s.cur.LastDone(st) >= 0 // Tower, trainers, grass, games
 	switch id {
 	case "catch":
-		return open && len(s.cur.WildPool(s.cur.LastDone(st))) > 0 || len(s.cur.MathWild(st)) > 0
+		return open && len(s.cur.WildPool(s.cur.LastDone(st))) > 0
 	case "fish":
 		return s.cur.HasRod(st)
 	case "book":
 		return games["livre"]
 	case "arcade", "record", "level":
 		return open && len(games) > 0
-	case "trainer", "tera", "tower":
-		return open || s.cur.MathOpen(st)
-	case "find":
+	case "trainer", "tera", "tower", "find":
 		return open
 	}
 	return true
 }
 
-// lessonQuest is the daily limit's mission id; its progress is Today.Lessons.
+// lessonQuest is the daily limit's mission id; its progress is the world's
+// lessons of the day.
 const lessonQuest = "lessons"
 
-// questsFor shuffles the missions possible today, the same all day: the ones
-// on screen are a prefix of it (progress.State.ActiveQuests).
-func (s *Server) questsFor(day string, st progress.State) []string {
+// questsFor shuffles the missions possible in a world today, the same all
+// day: the ones on screen are a prefix of it (progress.State.ActiveQuestsIn).
+func (s *Server) questsFor(day, world string, st progress.State) []string {
 	h := fnv.New64a()
-	h.Write([]byte(day))
+	h.Write([]byte(day + ":" + world))
 	rng := rand.New(rand.NewPCG(h.Sum64(), 0x9e57))
 	ids := make([]string, len(questDefs))
 	for i, q := range questDefs {
@@ -90,7 +112,7 @@ func (s *Server) questsFor(day string, st progress.State) []string {
 	rng.Shuffle(len(ids), func(i, j int) { ids[i], ids[j] = ids[j], ids[i] })
 	var out []string
 	for _, id := range ids {
-		if s.questPossible(id, st) {
+		if s.questPossible(id, world, st) {
 			out = append(out, id)
 		}
 	}
@@ -116,53 +138,52 @@ type questView struct {
 	Reward   string `json:"reward"`
 }
 
-func (s *Server) questViews() []questView {
+// questViews are a world's missions of the day.
+func (s *Server) questViews(world string) []questView {
 	s.store.Roll(time.Now(), s.questsFor)
 	st := s.store.Snapshot()
-	claimed := map[string]bool{}
-	for _, c := range st.Today.Claimed {
-		claimed[c] = true
-	}
 	var out []questView
 	// The daily limit's lessons come first: the parent's objective of the day.
 	if st.Settings.DailyLimit {
-		goal, done := st.Settings.DailyTotal(), st.LessonsDone(time.Now())
+		goal, done := st.Settings.DailyGoalIn(world), st.LessonsDoneIn(world, time.Now())
 		text := curriculum.LessonQuestPhrases[min(goal, len(curriculum.LessonQuestPhrases))-1]
 		out = append(out, questView{
 			ID: lessonQuest, Text: text, Audio: speech.URL(text, speech.StyleNormal),
 			// Done also without the claim: lessons counted before the limit was on.
 			Goal: goal, Progress: done,
-			Done: claimed[lessonQuest] || done >= goal, Reward: "balls",
+			Done: st.Today.ClaimedIn(world, lessonQuest) || done >= goal, Reward: "balls",
 		})
 	}
-	for _, id := range st.ActiveQuests() {
+	for _, id := range st.ActiveQuestsIn(world) {
 		q, ok := questDefOf(id)
 		if !ok {
 			continue
 		}
 		out = append(out, questView{
 			ID: q.ID, Text: q.Text, Audio: speech.URL(q.Text, speech.StyleNormal),
-			Goal: q.Goal, Progress: min(q.Goal, st.Today.Progress[q.ID]), Done: claimed[q.ID], Reward: q.Reward,
+			Goal: q.Goal, Progress: min(q.Goal, st.Today.ProgressIn(world, q.ID)),
+			Done: st.Today.ClaimedIn(world, q.ID), Reward: q.Reward,
 		})
 	}
 	return out
 }
 
-// progress counts an event towards today's missions and pays out every
-// mission it completes; the result is what to celebrate on screen.
-func (s *Server) progress(kind string, n int) []questView {
+// progress counts an event of a world towards its missions of the day and
+// pays out every mission it completes; the result is what to celebrate on
+// screen.
+func (s *Server) progress(world, kind string, n int) []questView {
 	if n <= 0 || s.store.Snapshot().Partner == nil {
 		return nil
 	}
-	s.store.Count(kind, n, time.Now(), s.questsFor)
+	s.store.Count(world, kind, n, time.Now(), s.questsFor)
 	var done []questView
-	for _, q := range s.questViews() {
+	for _, q := range s.questViews(world) {
 		// Claim, not Done, says whether it was paid: the lessons mission shows
 		// done as soon as the count is reached.
 		if q.ID != kind || q.Progress < q.Goal {
 			continue
 		}
-		if !s.store.Claim(q.ID) {
+		if !s.store.Claim(world, q.ID) {
 			continue
 		}
 		s.give(q.Reward)
@@ -171,6 +192,12 @@ func (s *Server) progress(kind string, n int) []questView {
 		done = append(done, q)
 	}
 	return done
+}
+
+// progressBoth counts an event that belongs to no world (feeding the
+// partner) in both.
+func (s *Server) progressBoth(kind string, n int) []questView {
+	return append(s.progress(progress.WorldLecture, kind, n), s.progress(progress.WorldCalcul, kind, n)...)
 }
 
 // give pays one reward: two Poké Balls, a berry or a Super Ball.
@@ -184,6 +211,15 @@ func (s *Server) give(reward string) {
 }
 
 /* ------------------------------------------------------- hidden objects --- */
+
+// regionWorld is the world of a region number: the calcul ones sit after
+// curriculum.MathRegionBase.
+func regionWorld(region int) string {
+	if region >= curriculum.MathRegionBase {
+		return progress.WorldCalcul
+	}
+	return progress.WorldLecture
+}
 
 // objectsPerRegion is how many sparkles each region's map shows a day.
 const objectsPerRegion = 2
@@ -250,7 +286,7 @@ func (s *Server) handleFind(w http.ResponseWriter, r *http.Request) {
 		s.store.AddItem("berry", 1)
 		rw.Line = s.line(curriculum.FoundBerry, curriculum.FoundBerry)
 	}
-	done := s.progress("find", 1)
+	done := s.progress(regionWorld(req.Region), "find", 1)
 	tev, m := s.settle()
 	s.save()
 	writeJSON(w, http.StatusOK, map[string]any{"reward": rw, "partner_event": ev, "quests_done": done,
@@ -272,7 +308,7 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ev := s.award(berryXP)
-	done := s.progress("feed", 1)
+	done := s.progressBoth("feed", 1)
 	tev, m := s.settle()
 	s.save()
 	writeJSON(w, http.StatusOK, map[string]any{"partner_event": ev, "quests_done": done,

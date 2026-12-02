@@ -339,9 +339,6 @@ func catchChance(slips, attempt int, shiny bool) float64 {
 // handleWildCatch throws one Poké Ball. It is spent either way; the roll
 // lives here, so the odds are the server's.
 func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
-	if s.dayOver(w) {
-		return
-	}
 	var req struct {
 		ID      int  `json:"id"`
 		Shiny   bool `json:"shiny"`
@@ -360,11 +357,14 @@ func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "corps invalide", http.StatusBadRequest)
 		return
 	}
-	st := s.store.Snapshot()
-	allowed, water := false, false
 	if req.World != progress.WorldCalcul {
 		req.World = progress.WorldLecture
 	}
+	if s.dayOver(w, req.World) {
+		return
+	}
+	st := s.store.Snapshot()
+	allowed, water := false, false
 	for _, v := range s.wildViews(st, req.World) {
 		if v.ID == req.ID && v.Available && (!v.Water || s.cur.HasRod(st)) {
 			allowed, water = true, v.Water
@@ -414,7 +414,7 @@ func (s *Server) handleWildCatch(w http.ResponseWriter, r *http.Request) {
 	if water {
 		mission = "fish"
 	}
-	done := s.progress(mission, 1)
+	done := s.progress(req.World, mission, 1)
 	tev, m := s.settle()
 	s.save()
 	writeJSON(w, http.StatusOK, map[string]any{"caught": true, "new": isNew, "chance": chance, "partner_event": ev,

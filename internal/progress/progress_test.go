@@ -337,19 +337,22 @@ func TestBoardGameRecordsDroppedOnce(t *testing.T) {
 func TestDayOverIsToday(t *testing.T) {
 	now := time.Date(2026, 11, 25, 18, 0, 0, 0, time.Local)
 	st := State{Settings: Settings{DailyLimit: true, DailyLessons: 2}, Today: Today{Day: "2026-11-24", Lessons: 5}}
-	if st.DayOver(now) {
+	if st.DayOverIn(WorldLecture, now) {
 		t.Fatal("yesterday's lessons closed today")
 	}
 	st.Today = Today{Day: "2026-11-25", Lessons: 2, Quests: []string{"catch", "feed"}, Claimed: []string{"catch"}}
-	if !st.LessonsOver(now) || st.DayOver(now) {
+	if !st.LessonsOverIn(WorldLecture, now) || st.DayOverIn(WorldLecture, now) {
 		t.Fatal("lessons done, a mission left: routes close, the day stays open")
 	}
 	st.Today.Claimed = append(st.Today.Claimed, "feed")
-	if !st.DayOver(now) {
+	if !st.DayOverIn(WorldLecture, now) {
 		t.Fatal("every mission done but the day is open")
 	}
+	if st.DayOverIn(WorldCalcul, now) || st.DayOver(now) {
+		t.Fatal("reading's day closed calcul's")
+	}
 	st.Settings.DailyLimit = false
-	if st.DayOver(now) {
+	if st.DayOverIn(WorldLecture, now) {
 		t.Fatal("limit off but the day is closed")
 	}
 }
@@ -362,15 +365,15 @@ func TestDailyObjectives(t *testing.T) {
 		Settings: Settings{DailyLimit: true, DailyLessons: 1, DailyMissions: 3},
 		Today:    Today{Day: "2026-11-25", Lessons: 1, Quests: []string{"route", "catch", "feed", "find"}},
 	}
-	if got := st.ActiveQuests(); len(got) != 2 || got[0] != "catch" || got[1] != "feed" {
+	if got := st.ActiveQuestsIn(WorldLecture); len(got) != 2 || got[0] != "catch" || got[1] != "feed" {
 		t.Fatalf("3 objectives: %v, want the lessons + catch, feed", got)
 	}
 	st.Settings.DailyMissions = 1
-	if len(st.ActiveQuests()) != 0 || !st.DayOver(now) {
+	if len(st.ActiveQuestsIn(WorldLecture)) != 0 || !st.DayOverIn(WorldLecture, now) {
 		t.Fatal("1 objective = the lessons alone: the day must end with them")
 	}
 	st.Settings.DailyLimit = false
-	if got := st.ActiveQuests(); len(got) != 3 || got[0] != "route" {
+	if got := st.ActiveQuestsIn(WorldLecture); len(got) != 3 || got[0] != "route" {
 		t.Fatalf("no limit: the usual three missions, got %v", got)
 	}
 }

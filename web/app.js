@@ -1020,37 +1020,56 @@ function readChips(words, onTap) {
   });
 }
 
-/* The daily limit (README « La limite du jour »). The parent's lessons are
-   one of the day's missions: once they are done, no more routes or exams
-   (lessonsOver); once EVERY mission is done, nothing more at all (dayOver) —
-   Tower, trainers, games, grass, fishing. Checked at every way in; the
-   server refuses too. */
-function dayOver() {
-  return !!(App.state && App.state.daily && App.state.daily.over);
-}
-// lessonsOver(): every lesson of the day is done. lessonsOver(id): the world
-// of that route is closed for today — each adventure has its own lessons.
-function lessonsOver(id) {
+/* The daily limit (README « La limite du jour »), each world on its own. Its
+   lessons are one of its missions: once they are done, no more of its routes
+   or exams (lessonsOver); once EVERY mission of the world is done, nothing
+   more in it (dayOver) — Tower, trainers, games, grass, fishing. Checked at
+   every way in; the server refuses too. */
+function dailyIn(w = World.cur) {
   const d = App.state && App.state.daily;
-  if (!d) return false;
-  if (id === undefined) return !!d.lessons_over;
-  const calcul = (App.state.maths || []).some((e) => e.id === id);
-  return !!(calcul ? d.calcul_over : d.lecture_over);
+  return (d && d.worlds && d.worlds[w]) || null;
+}
+function dayOver(w = World.cur) { const d = dailyIn(w); return !!(d && d.over); }
+// sessionWorld: the world a session id plays in (server sessionWorld).
+function sessionWorld(id) {
+  const s = App.state || {};
+  const t = /^dresseur-(\d+)-/.exec(String(id));
+  if (t) return Number(t[1]) >= 100 ? 'calcul' : 'lecture';
+  if (id === 'tour-calcul' || (s.maths || []).some((e) => e.id === id)) return 'calcul';
+  return 'lecture';
+}
+// lessonsOver(): the lessons of the world he is in are done; lessonsOver(id):
+// those of that route's world.
+function lessonsOver(id) {
+  const d = dailyIn(id === undefined ? World.cur : sessionWorld(id));
+  return !!(d && d.lessons_over);
+}
+// The other world, and whether its day is still open.
+const otherWorld = (w = World.cur) => (w === 'calcul' ? 'lecture' : 'calcul');
+const otherOpen = (w = World.cur) => World.has && !dayOver(otherWorld(w));
+// dayOverLine: what the voice says once a world's day is done.
+function dayOverLine(w = World.cur) {
+  if (!otherOpen(w)) return 'Bravo, toutes tes missions du jour sont faites ! Reviens demain.';
+  return w === 'calcul' ? 'Bravo, toutes tes missions de calcul sont faites ! Tu peux encore aller lire.'
+    : 'Bravo, toutes tes missions de lecture sont faites ! Tu peux encore jouer au calcul.';
 }
 // A session that is a lesson: a route or an exam (not the Tower or a trainer).
 const isLesson = (id) => !String(id).startsWith('tour') && !String(id).startsWith('dresseur-');
 
-function dayDone() {
+function dayDone(w = World.cur) {
   Voice.stop();
+  const open = otherOpen(w);
+  const go = () => { World.set(otherWorld(w)); App.home(); };
   App.screen(
     App.topbar(),
     el('div', { class: 'page' },
       el('div', { class: 'act day-done' },
         el('div', { class: 'day-moon' }, '🌙'),
-        el('h2', {}, 'C\'est fini pour aujourd\'hui !'),
+        el('h2', {}, open ? (w === 'calcul' ? 'Fini pour le calcul aujourd\'hui !' : 'Fini pour la lecture aujourd\'hui !') : 'C\'est fini pour aujourd\'hui !'),
         el('div', { class: 'score' }, '📜 Toutes les missions sont faites'),
-        hint('Bravo, toutes tes missions du jour sont faites ! Reviens demain.'),
-        el('button', { class: 'btn btn-go', onclick: () => App.home() }, 'CARTE 🗺️'),
+        hint(dayOverLine(w)),
+        open ? el('button', { class: 'btn btn-huge btn-go', onclick: go }, w === 'calcul' ? '📖 LECTURE' : '🔢 CALCUL') : null,
+        el('button', { class: open ? 'btn btn-ghost' : 'btn btn-go', onclick: () => App.home() }, 'CARTE 🗺️'),
       ),
     ),
   );
@@ -1084,9 +1103,9 @@ function replaysDone(id) {
   );
 }
 
-function lessonsDone() {
+function lessonsDone(w = World.cur) {
   Voice.stop();
-  const d = App.state.daily;
+  const d = dailyIn(w);
   App.screen(
     App.topbar(),
     el('div', { class: 'page' },
@@ -1119,8 +1138,10 @@ const Session = {
   async start(id) {
     Voice.stop();
     this.startedAt = Date.now();
-    if (dayOver()) return dayDone();
-    if (isLesson(id) && lessonsOver(id)) return lessonsDone();
+    // A replay of a passed lesson is no lesson of the day: the limit leaves it open.
+    const replay = [...(App.state.episodes || []), ...(App.state.maths || [])].some((e) => e.id === id && e.replay);
+    if (!replay && dayOver(sessionWorld(id))) return dayDone(sessionWorld(id));
+    if (!replay && isLesson(id) && lessonsOver(id)) return lessonsDone(sessionWorld(id));
     if (replayClosed(id)) return replaysDone(id);
     App.screen(el('div', { class: 'loading' }, pokeball('spin-fast')));
     try {

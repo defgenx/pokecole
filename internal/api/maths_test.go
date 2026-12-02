@@ -187,7 +187,10 @@ func TestAdminSeesAndSetsEachWorld(t *testing.T) {
 	}
 	store.AddLesson(progress.WorldCalcul, now, nil)
 	st = srv.state()
-	if st.Daily == nil || !st.Daily.CalculOver || st.Daily.LectureOver || st.Daily.LessonsOver || st.Daily.Goal != 2 || st.Daily.Done != 1 {
+	if st.Daily == nil {
+		t.Fatal("no daily view")
+	}
+	if c, l := st.Daily.Worlds[progress.WorldCalcul], st.Daily.Worlds[progress.WorldLecture]; !c.LessonsOver || c.Goal != 1 || c.Done != 1 || l.LessonsOver || l.Done != 0 {
 		t.Errorf("daily %+v", st.Daily)
 	}
 }
