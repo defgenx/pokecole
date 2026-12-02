@@ -20,7 +20,33 @@ var elevenModel = "eleven_v4"
 
 // elevenRev is part of each clip's signature in voices.json: bump it after
 // changing the settings below and the next run remakes (and pays for) them.
-const elevenRev = 2
+// A short line has its own (shortRev): its French context came later, and
+// only those clips had to be remade.
+const (
+	elevenRev = 2
+	shortRev  = 3
+)
+
+// clipRev is the settings revision a clip is made with.
+func clipRev(text string, style speech.Style) int {
+	if shortLine(text, style) {
+		return shortRev
+	}
+	return elevenRev
+}
+
+// shortLine is a lone word or a sentence of three words at most ("Super !",
+// "Pikachu", "Normal"): too little French in it for the model to know the
+// language, and the same spelling in English reads with an English accent.
+func shortLine(text string, style speech.Style) bool {
+	switch style {
+	case speech.StyleWord:
+		return true
+	case speech.StyleNormal:
+		return len(strings.Fields(strings.Trim(text, " !?.,"))) <= 3
+	}
+	return false
+}
 
 // errQuota stops the whole run: once the credits are gone, every further
 // request would fail too.
@@ -67,6 +93,11 @@ func elevenSpeak(text, voice string, style speech.Style, out string) error {
 	if style == speech.StyleWord && !strings.ContainsAny(text, " .!?") {
 		body["apply_text_normalization"] = "off"
 	}
+	// A short line gets the unspoken French context too: "Pikachu",
+	// "Normal" or "Super !" came out with an English accent.
+	if shortLine(text, style) {
+		body["previous_text"] = frenchLineContext
+	}
 	// Forcing French matters for bare syllables ("ta", "pi"), which a model
 	// left to detect the language may read in English. Only the v2.5+ models
 	// accept the field; multilingual_v2 rejects it.
@@ -105,8 +136,12 @@ func elevenSpeak(text, voice string, style speech.Style, out string) error {
 }
 
 // frenchContext is sent as previous_text: it is not spoken, it tells the
-// model the next sound is French.
-const frenchContext = "Écoute bien ce son, en français :"
+// model the next sound is French. frenchLineContext does the same for a
+// short word or line.
+const (
+	frenchContext     = "Écoute bien ce son, en français :"
+	frenchLineContext = "Une maîtresse française dit, avec l'accent français :"
+)
 
 var circumflexed = map[rune]rune{'a': 'â', 'i': 'î', 'o': 'ô', 'u': 'û', 'A': 'Â', 'I': 'Î', 'O': 'Ô', 'U': 'Û'}
 

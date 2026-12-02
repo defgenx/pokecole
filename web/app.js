@@ -1056,6 +1056,34 @@ function dayDone() {
   );
 }
 
+// replayClosed: a lesson he already passed, replayed as often as the parent
+// allows today (README « Rejouer une leçon réussie »).
+function replayClosed(id) {
+  const s = App.state || {};
+  return [...(s.episodes || []), ...(s.maths || [])].some((e) => e.id === id && e.replay_closed);
+}
+
+function replaysDone(id) {
+  Voice.stop();
+  const perLesson = (App.state || {}).replay_per === 'lesson';
+  const next = (App.state.maths || []).some((e) => e.id === id) ? App.state.maths_next : App.state.next_episode;
+  const fresh = next && next !== id && !replayClosed(next);
+  App.screen(
+    App.topbar(),
+    el('div', { class: 'page' },
+      el('div', { class: 'act day-done' },
+        el('div', { class: 'day-moon' }, '🔁'),
+        el('h2', {}, 'Déjà réussie !'),
+        perLesson
+          ? hint('Tu as déjà assez rejoué cette route aujourd\'hui ! Essaie une autre route.')
+          : hint('Tu as déjà assez rejoué aujourd\'hui ! Essaie une nouvelle route.'),
+        fresh ? el('button', { class: 'btn btn-huge btn-go', onclick: () => Session.start(next) }, 'NOUVELLE ROUTE ▶') : null,
+        el('button', { class: fresh ? 'btn btn-ghost' : 'btn btn-huge btn-go', onclick: () => App.home() }, 'CARTE 🗺️'),
+      ),
+    ),
+  );
+}
+
 function lessonsDone() {
   Voice.stop();
   const d = App.state.daily;
@@ -1093,6 +1121,7 @@ const Session = {
     this.startedAt = Date.now();
     if (dayOver()) return dayDone();
     if (isLesson(id) && lessonsOver(id)) return lessonsDone();
+    if (replayClosed(id)) return replaysDone(id);
     App.screen(el('div', { class: 'loading' }, pokeball('spin-fast')));
     try {
       this.data = await api(`api/session/${id}`);

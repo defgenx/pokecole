@@ -614,8 +614,50 @@ function dangerTab(list) {
     el('p', { style: 'color:#6a7180;font-size:13px;margin-top:4px' },
       'Les objectifs sont les missions du jour (📜) : la première est toujours les leçons, les autres ' +
       'sont tirées au hasard (attraper des Pokémon, battre un Dresseur, jouer à un mini-jeu…). Une leçon ' +
-      '= une route terminée (rejouée ou non) ou un examen. Cinq leçons par jour au plus, les deux mondes ensemble. ' +
+      '= une route terminée ou un examen ; une route déjà réussie (avec les étoiles demandées) et rejouée ne compte pas, ' +
+      'sauf quand tout ce monde est réussi. Cinq leçons par jour au plus, les deux mondes ensemble. ' +
       `Aujourd'hui : ${doneToday((today.lessons || 0) - (today.calcul || 0))} en lecture, ${doneToday(today.calcul || 0)} en calcul.`),
+  ));
+
+  // Replaying a lesson already passed (README « Rejouer une leçon réussie »):
+  // no limit by default, else so many a day, in all or per lesson.
+  const replayN = el('select', {},
+    [0, 1, 2, 3, 4, 5, 10].map((n) => {
+      const o = el('option', { value: String(n) }, n === 0 ? 'Sans limite' : `${n} fois`);
+      if (n === (set.replay_limit || 0)) o.selected = true;
+      return o;
+    }),
+  );
+  const replayPer = el('select', {},
+    [['day', 'par jour, toutes les leçons ensemble'], ['lesson', 'par jour et par leçon']].map(([v, label]) => {
+      const o = el('option', { value: v }, label);
+      if (v === (set.replay_per || 'day')) o.selected = true;
+      return o;
+    }),
+  );
+  const replaySay = el('p', { style: 'font-weight:700;margin-top:8px' });
+  const paintReplay = () => {
+    const n = Number(replayN.value);
+    replayPer.disabled = n === 0;
+    replaySay.textContent = n === 0
+      ? 'Il rejoue les leçons réussies autant qu\'il veut.'
+      : replayPer.value === 'lesson'
+        ? `Chaque leçon réussie se rejoue ${n} fois par jour au plus.`
+        : `${n} reprise${n > 1 ? 's' : ''} de leçons réussies par jour au plus, toutes ensemble.`;
+  };
+  paintReplay();
+  const saveReplay = () => act('api/admin/settings', {
+    ...rulesOf('lecture'), replay_limit: Number(replayN.value), replay_per: replayPer.value,
+  });
+  [replayN, replayPer].forEach((c) => c.addEventListener('change', () => { paintReplay(); saveReplay(); }));
+  list.append(el('div', { class: 'section', 'data-page': 'rules' },
+    el('h2', {}, 'Rejouer une leçon réussie'),
+    el('div', { class: 'namebox' }, el('label', {}, 'Reprises : '), replayN, replayPer),
+    replaySay,
+    el('p', { style: 'color:#6a7180;font-size:13px;margin-top:4px' },
+      'Une leçon réussie (terminée avec les étoiles demandées) peut se rejouer : elle ne compte pas dans les leçons du jour. ' +
+      'Ce réglage dit combien de fois, les deux mondes ensemble. Une leçon pas encore réussie se rejoue toujours. ' +
+      `Aujourd'hui : ${today.replays || 0} reprise${(today.replays || 0) > 1 ? 's' : ''}.`),
   ));
 
   // Each adventure's own policy: what "done enough to move on" means, and

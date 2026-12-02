@@ -370,9 +370,18 @@ sons et les syllabes :
 - la **normalisation coupée** : c'est elle qui transformait « dre » en
   *Docteure* et « min » en *minute*.
 
+**Les mots seuls et les lignes courtes** ont le même problème : un mot qui
+s'écrit pareil en anglais (« Pikachu », « Normal », « Cascade ») ou une ligne
+comme « Super ! » sortait avec l'accent anglais. Tout mot seul, et toute
+phrase de trois mots au plus, reçoit donc lui aussi un contexte français non
+prononcé (« Une maîtresse française dit, avec l'accent français : »,
+`shortLine` dans `elevenlabs.go`). Une phrase plus longue porte assez de
+français en elle-même.
+
 Le modèle `eleven_multilingual_v2` a été écarté (rendu cassé à l'écoute).
-Changer un réglage ? Incrémente `elevenRev` : la prochaine génération refait
-(et repaie) les clips concernés.
+Changer un réglage ? Incrémente sa révision (`elevenRev`, ou `shortRev` pour
+les lignes courtes) : la prochaine génération refait (et repaie) les clips
+concernés, et eux seuls.
 
 ### Contrôler la prononciation : `pokecontent audit`
 
@@ -561,8 +570,9 @@ Réglage **« Limiter la journée »** (oui / non) — sans lui, il joue autant 
 veut — puis deux nombres : **les objectifs du jour** (1 à 7, 3 par défaut :
 `DailyMissions`) et, **dont, les leçons** (1 à 5, 2 par défaut). L'admin le dit en
 une phrase : « Chaque jour, 3 objectifs : 2 leçons + 2 missions au hasard. ». Une
-leçon = une route terminée, rejouée ou non, ou un examen (`Today.Lessons`, remis
-à zéro chaque jour).
+leçon = une route terminée ou un examen (`Today.Lessons`, remis à zéro chaque
+jour) — **pas une route déjà réussie qu'il rejoue** (voir « Rejouer une leçon
+réussie »).
 
 **Les objectifs sont les missions du jour** (📜) : la première est toujours les
 leçons (« Fais deux leçons aujourd'hui. », payée comme les autres), les autres
@@ -588,6 +598,31 @@ captures) une fois la journée finie. L'onglet Réglages montre les leçons fait
 aujourd'hui. Une mission impossible ce jour-là (plus de Poké Balls pour
 « Attrape deux Pokémon ») garde la journée ouverte : les routes, elles, restent
 fermées. Indépendant du mode libre.
+
+### Rejouer une leçon réussie
+
+Une route **réussie** est une route terminée avec les étoiles que sa règle
+demande pour passer à la suite (`State.Passed` : le seuil global de son monde,
+ou celui de l'épisode). La rejouer est une **reprise**, pas une leçon :
+
+- elle ne compte pas dans les leçons du jour ni dans leur mission ; elle est
+  comptée à part (`Today.Replays`, par épisode). Une route terminée sans les
+  étoiles demandées, elle, compte toujours : la refaire, c'est travailler à
+  la réussir.
+- Exception : quand **tout un monde est réussi**, il n'y a plus que des
+  reprises — elles redeviennent des leçons, sinon la limite du jour ne se
+  fermerait jamais.
+- Le reste ne change pas : étoiles, Poké Balls, expérience, mission
+  « Termine une route ».
+
+**Le réglage « Reprises »** (Règles du jeu, à côté de la limite du jour) :
+**sans limite** par défaut, ou 1 à 10 reprises, **par jour** (toutes les
+leçons ensemble) ou **par jour et par leçon**, les deux mondes ensemble
+(`Settings.ReplayLimit`, `ReplayPer`). La limite atteinte, la route réussie
+refuse de démarrer (403, `ReplayClosed`) et la tablette dit « Tu as déjà assez
+rejoué aujourd'hui ! Essaie une nouvelle route. » (ou « … cette route … » par
+leçon), avec un bouton vers la prochaine route. Le réglage est indépendant de
+la limite du jour.
 
 ### Débloquer avant l'heure
 

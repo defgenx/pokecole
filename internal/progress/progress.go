@@ -92,7 +92,22 @@ type Settings struct {
 	// DailyLessons of reading. 0: calcul is no objective and never closes
 	// before the day does.
 	CalculLessons int `json:"calcul_lessons,omitempty"`
+
+	// ReplayLimit caps the replays of a lesson already passed, each day: 0 =
+	// no limit. ReplayPer says what it counts: ReplayPerDay (all the replays
+	// of the day, the default) or ReplayPerLesson (each lesson's own).
+	// README « Rejouer une leçon réussie ».
+	ReplayLimit int    `json:"replay_limit,omitempty"`
+	ReplayPer   string `json:"replay_per,omitempty"`
 }
+
+// What Settings.ReplayLimit counts.
+const (
+	ReplayPerDay    = "day"
+	ReplayPerLesson = "lesson"
+	// MaxReplayLimit is the highest limit the parent can pick.
+	MaxReplayLimit = 10
+)
 
 // Has reports whether the parent granted an unlock.
 func (st Settings) Has(id string) bool {
@@ -330,6 +345,42 @@ func (s Settings) MinStarsIn(world, id string) int {
 	return s.Rules(world).MinStars
 }
 
+// Passed reports that an episode already earned what moving on asks: done,
+// with the stars its world (or the episode itself) requires.
+func (st State) Passed(world, id string) bool {
+	e := st.Episodes[id]
+	return e.Completions > 0 && e.BestStars >= st.Settings.MinStarsIn(world, id)
+}
+
+// ReplaysToday is today's replay count: of one episode, or of all when id
+// is "".
+func (st State) ReplaysToday(id string, now time.Time) int {
+	if st.Today.Day != now.Format("2006-01-02") {
+		return 0
+	}
+	if id != "" {
+		return st.Today.Replays[id]
+	}
+	n := 0
+	for _, v := range st.Today.Replays {
+		n += v
+	}
+	return n
+}
+
+// ReplayClosed reports that a passed episode cannot be replayed again today:
+// the parent's replay limit is reached, for that lesson or for the day.
+func (st State) ReplayClosed(world, id string, now time.Time) bool {
+	limit := st.Settings.ReplayLimit
+	if limit <= 0 || !st.Passed(world, id) {
+		return false
+	}
+	if st.Settings.ReplayPer == ReplayPerLesson {
+		return st.ReplaysToday(id, now) >= limit
+	}
+	return st.ReplaysToday("", now) >= limit
+}
+
 // State is the whole savegame.
 type State struct {
 	Name  string `json:"name"`
@@ -426,6 +477,7 @@ type Today struct {
 	Event    string         `json:"event,omitempty"`    // exam a parent called up for today
 	Lessons  int            `json:"lessons,omitempty"`  // routes and exams finished today
 	Calcul   int            `json:"calcul,omitempty"`   // those of Lessons that were calcul routes
+	Replays  map[string]int `json:"replays,omitempty"`  // replays of a passed lesson, per episode
 }
 
 // ExamRecord is the history of one surprise exam: what the parent reads in
@@ -683,6 +735,10 @@ func (s *Store) copyLocked() State {
 	out.Today.Beaten = append([]string(nil), s.state.Today.Beaten...)
 	out.Today.Quests = append([]string(nil), s.state.Today.Quests...)
 	out.Today.Claimed = append([]string(nil), s.state.Today.Claimed...)
+	out.Today.Replays = make(map[string]int, len(s.state.Today.Replays))
+	for k, v := range s.state.Today.Replays {
+		out.Today.Replays[k] = v
+	}
 	out.Today.Progress = make(map[string]int, len(s.state.Today.Progress))
 	for k, v := range s.state.Today.Progress {
 		out.Today.Progress[k] = v
@@ -1181,6 +1237,31 @@ func (s *Store) AddLesson(world string, now time.Time, quests func(day string, s
 	s.state.Today.Lessons++
 	if world == WorldCalcul {
 		s.state.Today.Calcul++
+	}
+}
+
+// AddReplay counts one replay of a lesson he had already passed: it is no
+// lesson of the day, only what the replay limit counts.
+func (s *Store) AddReplay(id string, now time.Time, quests func(day string, st State) []string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.dayLocked(now, quests)
+	if s.state.Today.Replays == nil {
+		s.state.Today.Replays = map[string]int{}
+	}
+	s.state.Today.Replays[id]++
+}
+
+// SetReplayLimit sets the replay limit (0 = none, up to MaxReplayLimit) and
+// what it counts; an out of range value leaves the setting as it was.
+func (s *Store) SetReplayLimit(limit int, per string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if limit >= 0 && limit <= MaxReplayLimit {
+		s.state.Settings.ReplayLimit = limit
+	}
+	if per == ReplayPerDay || per == ReplayPerLesson {
+		s.state.Settings.ReplayPer = per
 	}
 }
 

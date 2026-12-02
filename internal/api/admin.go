@@ -79,7 +79,8 @@ type adminSummary struct {
 	DailyGoals map[string]int                 `json:"daily_goals"`
 	Today      struct {
 		Lessons int `json:"lessons"`
-		Calcul  int `json:"calcul"` // those of Lessons that were calcul routes
+		Calcul  int `json:"calcul"`  // those of Lessons that were calcul routes
+		Replays int `json:"replays"` // replays of a passed lesson
 	} `json:"today"` // the daily limit's counters
 	Episodes []adminEpisodeView            `json:"episodes"`
 	Items    []adminItemView               `json:"items"`
@@ -120,6 +121,7 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 	out.Unlocks = s.unlocks(st)
 	out.Today.Lessons = st.LessonsToday(time.Now())
 	out.Today.Calcul = st.LessonsTodayIn(progress.WorldCalcul, time.Now())
+	out.Today.Replays = st.ReplaysToday("", time.Now())
 	out.Rules, out.DailyGoals = map[string]progress.WorldRules{}, map[string]int{}
 	for _, w := range []string{progress.WorldLecture, progress.WorldCalcul} {
 		out.Rules[w] = st.Settings.Rules(w)
@@ -317,6 +319,10 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 		DailyLimit    *bool `json:"daily_limit"`
 		DailyLessons  int   `json:"daily_lessons"`
 		DailyMissions int   `json:"daily_missions"`
+		// The replay limit (README « Rejouer une leçon réussie »): left as is
+		// when absent.
+		ReplayLimit *int   `json:"replay_limit"`
+		ReplayPer   string `json:"replay_per"`
 	}
 	err := json.NewDecoder(r.Body).Decode(&req)
 	livesOK := req.BattleLives == -1 || (req.BattleLives >= 2 && req.BattleLives <= 5)
@@ -334,6 +340,9 @@ func (s *Server) handleAdminSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.CalculLessons != nil {
 		s.store.SetCalculLessons(*req.CalculLessons)
+	}
+	if req.ReplayLimit != nil {
+		s.store.SetReplayLimit(*req.ReplayLimit, req.ReplayPer)
 	}
 	s.adminDone(w)
 }

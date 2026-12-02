@@ -213,7 +213,6 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 		return err
 	}
 	man := loadManifest(outDir)
-	sig := signature(voice)
 
 	// Teaching order inside each style (SpeechTexts walks route 1 first), so a
 	// budget that runs out leaves the late content for next time.
@@ -222,7 +221,7 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 		key := speech.Key(it.Text, it.Style)
 		_, err := os.Stat(filepath.Join(outDir, key+speech.Ext))
 		exists := err == nil
-		if exists && (!force || man.get(key) == sig) {
+		if exists && (!force || man.get(key) == signature(voice, it.Text, it.Style)) {
 			continue
 		}
 		jobs = append(jobs, job{text: it.Text, style: it.Style, key: key})
@@ -250,7 +249,7 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 	}
 	if dryRun {
 		fmt.Printf("  %s : %d ligne(s) à faire (%d caractères) ; ce passage : %d ligne(s), %d caractères\n",
-			sig, pending, total, len(jobs), planned)
+			voice, pending, total, len(jobs), planned)
 		return nil
 	}
 	if len(jobs) == 0 {
@@ -258,7 +257,7 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 		return nil
 	}
 	fmt.Printf("  génération de %d fichier(s), %d caractères (reste à faire après : %d) — %s…\n",
-		len(jobs), planned, total-planned, sig)
+		len(jobs), planned, total-planned, voice)
 
 	tmpDir, err := os.MkdirTemp("", "pokecole-voice")
 	if err != nil {
@@ -287,7 +286,7 @@ func genAudio(cur *curriculum.Curriculum, root, voice string, workers int, force
 					stopped.Store(true)
 				}
 				if err == nil {
-					man.set(j.key, sig)
+					man.set(j.key, signature(voice, j.text, j.style))
 				}
 				mu.Lock()
 				done++

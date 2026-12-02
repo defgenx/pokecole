@@ -12,10 +12,10 @@ import (
 // .env.local), saved as the MP3 the service returns — trimmed of its trailing
 // silence, never re-encoded. README, « La voix ».
 
-// signature names the voice that made a clip, for voices.json. Bump elevenRev
-// to deliberately remake every clip after a settings change.
-func signature(voice string) string {
-	return fmt.Sprintf("elevenlabs:%s:%s:r%d", voice, elevenModel, elevenRev)
+// signature names the voice and settings that made a clip, for voices.json.
+// Bump a revision (elevenlabs.go) to deliberately remake its clips.
+func signature(voice, text string, style speech.Style) string {
+	return fmt.Sprintf("elevenlabs:%s:%s:r%d", voice, elevenModel, clipRev(text, style))
 }
 
 // synth speaks one text into web/audio/<key>.mp3.

@@ -206,6 +206,9 @@ type episodeView struct {
 	Badge     string   `json:"badge,omitempty"`
 	// Gate: the entry exam (event id) still to pass before this door opens.
 	Gate string `json:"gate,omitempty"`
+	// ReplayClosed: already passed, and replayed as often as the parent
+	// allows today.
+	ReplayClosed bool `json:"replay_closed,omitempty"`
 	// Level: the school year of a calcul route (CP, CE1, CE2).
 	Level string `json:"level,omitempty"`
 }
@@ -233,12 +236,15 @@ type pokemonView struct {
 }
 
 type stateView struct {
-	Name    string `json:"name"`
-	Stars   int    `json:"stars"`
-	Streak  int    `json:"streak"`
-	NextID  string `json:"next_episode"`
-	AllDone bool   `json:"all_done"`
-	Tower   bool   `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
+	Name   string `json:"name"`
+	Stars  int    `json:"stars"`
+	Streak int    `json:"streak"`
+	NextID string `json:"next_episode"`
+	// ReplayPer: what the replay limit counts (progress.ReplayPerDay or
+	// ReplayPerLesson), for the line the child hears.
+	ReplayPer string `json:"replay_per,omitempty"`
+	AllDone   bool   `json:"all_done"`
+	Tower     bool   `json:"tower"` // Tour de Combat unlocked (≥1 episode done)
 	// MathTower: the calcul world's Tower and trainers are open (its first
 	// route done).
 	MathTower  bool           `json:"math_tower"`
@@ -362,6 +368,7 @@ func (s *Server) state() stateView {
 		}
 	}
 	out.MathTower = s.cur.MathOpen(st)
+	out.ReplayPer = st.Settings.ReplayPer
 	out.Rod = s.cur.HasRod(st)
 	out.RodLent = s.cur.RodLent(st)
 	out.Gifts = s.gifts(st)
@@ -445,6 +452,7 @@ func (s *Server) state() stateView {
 				Done: stat.Completions > 0,
 			})
 		}
+		v.ReplayClosed = st.ReplayClosed(progress.WorldLecture, ep.ID, time.Now())
 		out.Episodes = append(out.Episodes, v)
 		if stat.Completions > 0 || st.Settings.FreePlay {
 			out.Tower = true
@@ -531,6 +539,7 @@ func (s *Server) mathsState(st progress.State, out *stateView) {
 			v.Badge = ep.Badge.ID
 			out.Badges = append(out.Badges, badgeView{ID: ep.Badge.ID, Name: ep.Badge.Name, Done: stat.Completions > 0})
 		}
+		v.ReplayClosed = st.ReplayClosed(progress.WorldCalcul, ep.ID, time.Now())
 		out.Maths = append(out.Maths, v)
 		if unlocked && out.MathsNext == "" && stat.Completions == 0 {
 			out.MathsNext = ep.ID
@@ -612,6 +621,10 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.lessonsOver(w, ep.World()) {
+		return
+	}
+	if s.store.Snapshot().ReplayClosed(ep.World(), ep.ID, time.Now()) {
+		http.Error(w, "assez rejoué aujourd'hui : essaie une nouvelle route", http.StatusForbidden)
 		return
 	}
 	// A closed door plays its entry exam.
@@ -722,6 +735,9 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		world = ep.World()
 	}
 	s.store.LogSession(req.ElapsedMS, world, now)
+	// A lesson he had already passed is a replay: no lesson of the day —
+	// unless nothing is left to pass in that world.
+	replay := ep != nil && s.store.Snapshot().Passed(world, ep.ID) && s.toPass(s.store.Snapshot(), world)
 
 	right := 0
 	for _, it := range req.Items {
@@ -798,7 +814,9 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		s.store.AddBalls(res.Balls)
 	}
 	res.QuestsDone = append(res.QuestsDone, s.progress("words", words)...)
-	if req.Completed && (ep != nil || isExamID) {
+	if req.Completed && replay {
+		s.store.AddReplay(ep.ID, now, s.questsFor)
+	} else if req.Completed && (ep != nil || isExamID) {
 		s.store.AddLesson(world, now, s.questsFor)
 		res.QuestsDone = append(res.QuestsDone, s.progress(lessonQuest, 1)...)
 	}
@@ -833,6 +851,21 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+// toPass reports that a world still has a lesson he has not passed: until
+// then a replay is not a lesson of the day.
+func (s *Server) toPass(st progress.State, world string) bool {
+	eps := s.cur.Episodes
+	if world == progress.WorldCalcul {
+		eps = s.cur.Maths
+	}
+	for _, ep := range eps {
+		if !st.Passed(world, ep.ID) {
+			return true
+		}
+	}
+	return false
 }
 
 // mathRegionCount counts the calcul world's regions the same way.
