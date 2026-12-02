@@ -55,9 +55,10 @@ type adminPokemonView struct {
 }
 
 type adminSummary struct {
-	Locked     bool              `json:"locked"`      // private: a picture code guards it
-	LockFails  int               `json:"lock_fails"`  // wrong codes since the last right one
-	LockClosed bool              `json:"lock_closed"` // too many: closed until reopened
+	Locked     bool              `json:"locked"`              // private: a picture code guards it
+	LockFails  int               `json:"lock_fails"`          // wrong codes since the last right one
+	LockClosed bool              `json:"lock_closed"`         // too many: closed until reopened
+	LockUntil  time.Time         `json:"lock_until,omitzero"` // no try before this (a wait under way)
 	Name       string            `json:"name"`
 	Stars      int               `json:"stars"`
 	Streak     int               `json:"streak"`
@@ -121,6 +122,9 @@ func (s *Server) handleAdminSummary(w http.ResponseWriter, r *http.Request) {
 	}
 	out.Bag = map[string]int{"balls": st.Balls, "superball": st.Bag["superball"], "berry": st.Bag["berry"], "ticket": st.Bag["ticket"]}
 	out.Unlocks = s.unlocks(st)
+	if st.Lock != nil && st.Lock.Until.After(now) {
+		out.LockUntil = st.Lock.Until
+	}
 	out.Today.Lessons = st.LessonsToday(time.Now())
 	out.Today.Calcul = st.LessonsTodayIn(progress.WorldCalcul, time.Now())
 	out.Today.Replays = st.ReplaysToday("", time.Now())

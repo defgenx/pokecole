@@ -306,3 +306,45 @@ func TestPrivatePlayerNeedsItsCode(t *testing.T) {
 		}
 	}
 }
+
+// The admin sees a wait under way after wrong codes, and unlocking clears it
+// at once — not only once the player is closed.
+func TestAdminUnlocksAWait(t *testing.T) {
+	cur, err := curriculum.Load(filepath.Join("../..", "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := progress.Open(filepath.Join(t.TempDir(), "p.json"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := New(cur, store, filepath.Join("../..", "web"), "/")
+	srv.store = store
+	summary := func() adminSummary {
+		rec := httptest.NewRecorder()
+		srv.handleAdminSummary(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		var sum adminSummary
+		if err := json.Unmarshal(rec.Body.Bytes(), &sum); err != nil {
+			t.Fatal(err)
+		}
+		return sum
+	}
+	store.SetLock([]int{1, 133, 39, 52})
+	for range 5 {
+		store.TryLock([]int{52, 52, 52, 52})
+	}
+	if sum := summary(); sum.LockFails != 5 || sum.LockClosed || sum.LockUntil.IsZero() {
+		t.Fatalf("five wrong codes: %d fails, closed %v, until %v", sum.LockFails, sum.LockClosed, sum.LockUntil)
+	}
+	rec := httptest.NewRecorder()
+	srv.handleAdminLock(rec, httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"reopen":true}`)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("unlock: %d %s", rec.Code, rec.Body)
+	}
+	if sum := summary(); sum.LockFails != 0 || !sum.LockUntil.IsZero() || !sum.Locked {
+		t.Fatalf("unlocked: %+v", sum)
+	}
+	if r, _ := store.TryLock([]int{1, 133, 39, 52}); r != progress.LockOpen {
+		t.Fatalf("the right code after unlocking: %v", r)
+	}
+}

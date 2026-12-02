@@ -99,8 +99,9 @@ s'ouvre d'un toucher, comme avant ; « Rendre public » retire le code.
   les appareils**.
 - Codes faux, comptés dans la sauvegarde (un redémarrage ne les efface pas) :
   après 5, cinq minutes d'attente ; après 10, une heure ; à **15, le joueur
-  est fermé** jusqu'à ce qu'un parent clique **🔓 Rouvrir** dans l'admin (le
-  code et les appareils restent). Quelqu'un qui essaie depuis Internet a donc
+  est fermé**. Dès le premier code faux, l'admin (👤 Joueur) montre le compte,
+  l'heure de fin d'une attente en cours, et **🔓 Débloquer maintenant** : les
+  essais faux et l'attente sont effacés (le code et les appareils restent). Quelqu'un qui essaie depuis Internet a donc
   au plus 15 chances sur 6561 (0,2 %). Les appareils déjà entrés continuent de
   jouer : les essais d'un autre ne bloquent jamais la tablette de l'enfant.
 - Chaque essai est vérifié et compté d'un seul coup : une rafale d'essais
