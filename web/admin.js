@@ -139,6 +139,22 @@ function tabs() {
       },
     }, el('span', { class: 'nav-icon' }, icon), label));
   });
+  // On a phone the menu is one row that scrolls sideways: keep the page shown in view.
+  requestAnimationFrame(() => {
+    const on = $('.nav-item.on', nav);
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 12;
+  });
+}
+
+// labelTables gives each cell its column's name (data-label), which a phone
+// shows once the table's rows become cards (admin.css).
+function labelTables(root) {
+  root.querySelectorAll('table.rec-table').forEach((t) => {
+    const head = [...t.querySelectorAll('tr:first-child th')].map((th) => th.textContent.trim());
+    t.querySelectorAll('tr').forEach((tr) => [...tr.children].forEach((td, i) => {
+      if (td.tagName === 'TD' && head[i]) td.dataset.label = head[i];
+    }));
+  });
 }
 
 // headTools: the page header's actions — the save as a file, to keep or compare.
@@ -886,6 +902,7 @@ function render() {
     episodes: episodesTab, items: itemsTab, pokedex: pokedexTab, exams: examsTab, fluency: fluencyTab,
     rules: (l) => settingsPage(l, 'rules'), games: (l) => settingsPage(l, 'games'), player: (l) => settingsPage(l, 'player'),
   })[state.tab](list);
+  labelTables(list);
 }
 
 /* ------------------------------------------------------------------ boot --- */

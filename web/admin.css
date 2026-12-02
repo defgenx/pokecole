@@ -267,6 +267,51 @@ svg.viz .hit:hover + .hit { fill: transparent; }
   .page-head h1 { font-size: 21px; }
 }
 
+/* Phone (iPhone and the like): one column, nothing wider than the screen. */
+@media (max-width: 600px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  /* The top bar scrolls away with the page; brand and players share a row. */
+  .side { position: static; flex-wrap: wrap; gap: 8px 10px; min-width: 0; }
+  .side-brand small { display: none; }
+  .side .players { flex: 1 1 0; min-width: 0; margin-left: 0; scrollbar-width: none; }
+  .side .player-chip { padding: 5px 10px; font-size: 13px; }
+  .content { padding: 14px 12px 28px; }
+  .admin #list > .section, .admin #list > .row-group { padding: 2px 14px 14px; border-radius: 14px; }
+  .page-head h1 { font-size: 19px; }
+  .head-tools { width: 100%; flex-wrap: wrap; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { padding: 12px; }
+  .kpi-value { font-size: 21px; }
+  .cards { gap: 12px; }
+  .card { padding: 14px; }
+  .search { min-width: 0; flex: 1 1 100%; }
+  .namebox { flex-wrap: wrap; }
+  .namebox input { min-width: 0; flex: 1 1 160px; }
+  .region-head { flex-wrap: wrap; gap: 4px 10px; }
+  .region-head b { min-width: 0; }
+  .progress { flex-basis: 100%; max-width: none; }
+  /* A row (a route, an item, a reading): its title on a line of its own, its
+     tools wrapping under it. */
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .row > :first-child { flex: 1 1 100%; min-width: 0; }
+  .row .meta { white-space: normal; }
+  .row select.small { max-width: 100%; }
+  /* A table's rows become cards, each value under its column's name
+     (data-label, admin.js labelTables). */
+  .rec-table, .rec-table tbody { display: block; }
+  .rec-table tr:has(> th) { display: none; }
+  .rec-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; border-top: 1px solid #eceef3; }
+  .rec-table td { border: 0; padding: 0; }
+  .rec-table td:first-child { flex: 1 1 100%; font-weight: 700; }
+  .rec-table td[data-label]:not(:first-child)::before { content: attr(data-label) " : "; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .rec-table td:empty { display: none; }
+  .studio-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .facts-wrap { overflow-x: auto; }
+  .lock-slots { flex-wrap: wrap; }
+  .hbar { grid-template-columns: minmax(0, 48%) 1fr auto; gap: 8px; }
+  .hbar-value { min-width: 28px; }
+}
+
 /* ============================================================ studio voix === */
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primary:hover { filter: brightness(1.05); }

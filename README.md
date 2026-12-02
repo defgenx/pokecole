@@ -486,8 +486,11 @@ Google reste obligatoire. `make test` teste les deux builds.
 
 **L'espace parent** : une barre latérale (le joueur affiché, puis les pages
 groupées **Suivi** / **Collection** / **Réglages** ; la page ouverte est
-retenue sur l'appareil ; sur un téléphone, la barre passe en haut et les
-pages défilent de côté) et, en haut de chaque page, **📥 Exporter** (tout ce
+retenue sur l'appareil ; sur un téléphone (largeur ≤ 600 px), la barre passe
+en haut, défile avec la page, et ses pages défilent de côté jusqu'à la page
+ouverte ; les tuiles vont par deux, chaque ligne (route, objet) met son titre
+seul sur sa ligne et ses boutons dessous, et les tableaux deviennent des
+fiches, chaque valeur précédée du nom de sa colonne) et, en haut de chaque page, **📥 Exporter** (tout ce
 que la page sait de ce joueur, en JSON). Les pages :
 
 - **📊 Tableau de bord** — sept tuiles (aujourd'hui, la semaine et son écart
