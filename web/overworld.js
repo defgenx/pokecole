@@ -492,8 +492,6 @@ const Overworld = {
   // Through the door: the other adventure's map, at its next stop.
   switchWorld() {
     World.set(World.calcul ? 'lecture' : 'calcul');
-    this.region = null;
-    this.pos = null;
     this.announce = World.calcul ? spoken('Bienvenue dans le monde du calcul !') : spoken('Retour au monde de la lecture !');
     this.open();
   },

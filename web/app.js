@@ -231,7 +231,10 @@ const World = {
   load() {
     try { if (localStorage.getItem('pokecole-world') === 'calcul') this.cur = 'calcul'; } catch (_) {}
   },
+  // Another world: the map forgets the region it showed (a region number of
+  // the other world) and opens where that world's next route is.
   set(w) {
+    if (w !== this.cur && typeof Overworld !== 'undefined') { Overworld.region = null; Overworld.pos = null; }
     this.cur = w;
     try { localStorage.setItem('pokecole-world', w); } catch (_) {}
   },
@@ -1059,7 +1062,7 @@ const isLesson = (id) => !String(id).startsWith('tour') && !String(id).startsWit
 function dayDone(w = World.cur) {
   Voice.stop();
   const open = otherOpen(w);
-  const go = () => { World.set(otherWorld(w)); App.home(); };
+  const go = () => { if (World.cur !== w) World.set(w); Overworld.switchWorld(); };
   App.screen(
     App.topbar(),
     el('div', { class: 'page' },
