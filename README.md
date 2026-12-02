@@ -668,8 +668,9 @@ Statistiques, du Parcours et des Révisions (retenu sur l'appareil).
   lecture ne remplace pas celle de calcul. À **0 leçon de calcul** (le réglage
   d'origine), le calcul n'est pas un objectif : il reste ouvert jusqu'à la fin
   de la journée, sans compter.
-- La police de lecture, la Tour, les mini-jeux et les examens n'existent que
-  côté lecture : ils n'ont pas de réglage calcul.
+- La police de lecture et les examens n'existent que côté lecture : ils
+  n'ont pas de réglage calcul. La Tour, les Dresseurs et les mini-jeux sont
+  dans les deux mondes, avec les mêmes réglages.
 
 ### Se connecter avec Google
 
