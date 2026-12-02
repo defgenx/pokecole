@@ -75,10 +75,18 @@ func TestEveryServedClipExists(t *testing.T) {
 	if b, err := os.ReadFile(filepath.Join(root, "web", "audio", "voices.json")); err == nil {
 		_ = json.Unmarshal(b, &voices)
 	}
+	// The track's voice and model; the revision ends the signature and is
+	// each clip's own (pokecontent clipRev), so it is not compared.
+	track := func(sig string) string {
+		if i := strings.LastIndex(sig, ":r"); i > 0 {
+			return sig[:i]
+		}
+		return sig
+	}
 	want := ""
-	for _, v := range voices { // the track's voice: whichever made most clips
+	for _, v := range voices {
 		if strings.HasPrefix(v, "elevenlabs:") {
-			want = v
+			want = track(v)
 			break
 		}
 	}
@@ -88,7 +96,7 @@ func TestEveryServedClipExists(t *testing.T) {
 		key := strings.TrimSuffix(strings.TrimPrefix(u, "audio/"), speech.Ext)
 		if _, err := os.Stat(filepath.Join(root, "web", u)); err != nil {
 			bad = append(bad, from+": manquant "+u)
-		} else if want != "" && voices[key] != want {
+		} else if want != "" && track(voices[key]) != want {
 			bad = append(bad, from+": "+u+" fait par "+voices[key])
 		}
 	}
