@@ -503,7 +503,13 @@ que la page sait de ce joueur, en JSON). Les pages :
   haute**, **📘 Pokédex** (une grille d'images, filtres Tous / Attrapés /
   Manquants, recherche).
 - **⚙️ Règles du jeu**, **🎮 Jeux, objets, déblocages**, **👤 Joueur** — les
-  réglages, chacun sur sa page.
+  réglages, chacun sur sa page. Les Règles du jeu tiennent en trois parties,
+  une carte par monde quand chaque monde a son réglage :
+  **Avancer dans l'aventure** (étoiles pour débloquer la route suivante, mode
+  libre, vies en combat — puis, dessous, les reprises d'une leçon réussie, ce
+  « réussie » dépendant des étoiles demandées), **La journée** (la limite du
+  jour, objectifs et leçons de chaque monde) et **Les mots à lire** (la
+  police).
 
 ### Statistiques
 
@@ -639,7 +645,7 @@ ou celui de l'épisode). La rejouer est une **reprise**, pas une leçon :
   fermerait jamais.
 - Le reste ne change pas : étoiles, Poké Balls, expérience.
 
-**Le réglage « Reprises »** (Règles du jeu, à côté de la limite du jour) :
+**Le réglage « Reprises »** (Règles du jeu, sous « Avancer dans l'aventure ») :
 **sans limite** par défaut, ou 1 à 10 reprises, **par jour** (toutes les
 leçons ensemble) ou **par jour et par leçon**, les deux mondes ensemble
 (`Settings.ReplayLimit`, `ReplayPer`). La limite atteinte, la route réussie

@@ -540,109 +540,49 @@ function dangerTab(list) {
 
   lockSection(list, s);
 
-  // The reading font: what school uses is what he should see.
-  const font = el('select', {},
-    [['', 'Police du jeu'], ['andika', 'Andika — lettres d\'école (a et g simples)'], ['cursive', 'Cursive (écriture attachée de l\'école)']]
-      .map(([v, label]) => {
-        const o = el('option', { value: v }, label);
-        if (v === ((s.settings && s.settings.font) || '')) o.selected = true;
-        return o;
-      }),
-  );
-  font.addEventListener('change', () => act('api/admin/font', { font: font.value }));
-  list.append(el('div', { class: 'section', 'data-page': 'rules' },
-    el('h2', {}, 'Police de lecture'),
-    el('div', { class: 'namebox' }, el('label', {}, 'Les mots à lire s\'écrivent en : '), font),
-    el('p', { style: 'color:#6a7180;font-size:13px;margin-top:8px' },
-      'Seuls les mots, syllabes et phrases à lire changent ; choisis ce que l\'école utilise.'),
-  ));
-
-  // The daily limit (README « La limite du jour »): yes/no, then each world's
-  // objectives of the day and its lessons among them — the same two choices.
+  /* The rules page (README « Règles du jeu »), in three parts: how he moves
+     on in each adventure (and replays what he passed), how much of a day,
+     and how the words to read look. */
   const set = s.settings || {};
-  const goals = s.daily_goals || { lecture: 2, calcul: 2 };
-  const missions = s.daily_missions || { lecture: 3, calcul: 3 };
-  const dailyOn = el('input', { type: 'checkbox' });
-  dailyOn.checked = !!set.daily_limit;
   const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-  const pick = (values, current, label) => el('select', {}, values.map((n) => {
-    const o = el('option', { value: String(n) }, label(n));
-    if (n === current) o.selected = true;
+  const help = (text) => el('p', { class: 'help' }, text);
+  const pick = (values, current, label) => el('select', {}, values.map((v) => {
+    const o = el('option', { value: String(v) }, label(v));
+    if (String(v) === String(current)) o.selected = true;
     return o;
   }));
+  const field = (label, control) => el('div', { class: 'field' }, el('label', {}, label), control);
   const worlds = [{ id: 'lecture', name: '📖 Lecture', noun: 'lecture' }]
     .concat(hasCalcul() ? [{ id: 'calcul', name: '🔢 Calcul', noun: 'calcul' }] : []);
-  for (const w of worlds) {
-    w.goals = pick([1, 2, 3, 4, 5, 6, 7], missions[w.id] || 3,
-      (n) => (n === 1 ? '1 objectif (les leçons seulement)' : `${n} objectifs`));
-    w.lessons = pick([1, 2, 3, 4, 5], goals[w.id] || 2, (n) => plural(n, 'leçon'));
-    w.say = el('p', { style: 'font-weight:700;margin:6px 0 0' });
-  }
-  const paintDaily = () => {
-    for (const w of worlds) {
-      w.goals.disabled = w.lessons.disabled = !dailyOn.checked;
-      const n = Number(w.goals.value), others = n - 1;
-      w.say.textContent = !dailyOn.checked ? ''
-        : `Chaque jour en ${w.noun}, ${plural(n, 'objectif')} : ${plural(Number(w.lessons.value), 'leçon')}` +
-          (others ? ` + ${plural(others, 'mission')} au hasard` : '') + '.';
-    }
-    dailySay.textContent = dailyOn.checked
-      ? 'Chaque monde a ses objectifs : ses leçons faites, plus de routes dans ce monde ; tous ses objectifs faits, plus rien dans ce monde jusqu\'au lendemain — l\'autre monde reste ouvert.'
-      : 'Pas de limite : il joue autant qu\'il veut.';
-  };
-  const dailySay = el('p', { style: 'font-weight:700;margin-top:8px' });
-  // One save call carries a world's rules; the daily limit rides with reading's.
+  // One save call carries a world's rules; the day and the replays ride with reading's.
   const rulesOf = (w) => (s.rules && s.rules[w]) || { min_stars: 0, free_play: false, battle_lives: 3 };
-  const byId = Object.fromEntries(worlds.map((w) => [w.id, w]));
-  const saveDaily = () => act('api/admin/settings', {
-    ...rulesOf('lecture'),
-    daily_limit: dailyOn.checked,
-    daily_lessons: Number(byId.lecture.lessons.value),
-    daily_missions: Number(byId.lecture.goals.value),
-    ...(byId.calcul ? { calcul_lessons: Number(byId.calcul.lessons.value), calcul_missions: Number(byId.calcul.goals.value) } : {}),
-  });
-  [dailyOn, ...worlds.flatMap((w) => [w.goals, w.lessons])].forEach((c) => c.addEventListener('change', () => { paintDaily(); saveDaily(); }));
-  paintDaily();
   const today = s.today || {};
-  const doneToday = (n) => `${plural(n, 'leçon')} faite${n > 1 ? 's' : ''}`;
-  const doneIn = { lecture: (today.lessons || 0) - (today.calcul || 0), calcul: today.calcul || 0 };
-  list.append(el('div', { class: 'section', 'data-page': 'rules' },
-    el('h2', {}, 'Limite du jour'),
-    el('div', { class: 'namebox' },
-      el('label', { class: 'check' }, dailyOn, 'Limiter la journée'),
-    ),
-    dailySay,
-    el('div', { class: 'daily-worlds' }, worlds.map((w) => el('div', { class: 'daily-world' },
-      el('h3', {}, w.name),
-      el('div', { class: 'namebox' }, el('label', {}, 'Objectifs du jour : '), w.goals),
-      el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, 'dont leçons : '), w.lessons),
-      w.say,
-      el('p', { class: 'muted' }, `Aujourd'hui : ${doneToday(doneIn[w.id])}.`)))),
-    el('p', { style: 'color:#6a7180;font-size:13px;margin-top:4px' },
-      'Les objectifs sont les missions du jour (📜) de chaque monde : la première est toujours ses leçons, les autres ' +
-      'sont tirées au hasard (attraper des Pokémon, battre un Dresseur, jouer à un mini-jeu…). Donner une baie au ' +
-      'partenaire compte dans les deux mondes ; lire des mots et le livre, seulement en lecture. Une leçon ' +
-      '= une route terminée ou un examen ; une route déjà réussie (avec les étoiles demandées) et rejouée ne compte pas, ' +
-      'sauf quand tout ce monde est réussi.'),
-  ));
 
-  // Replaying a lesson already passed (README « Rejouer une leçon réussie »):
-  // no limit by default, else so many a day, in all or per lesson.
-  const replayN = el('select', {},
-    [0, 1, 2, 3, 4, 5, 10].map((n) => {
-      const o = el('option', { value: String(n) }, n === 0 ? 'Sans limite' : `${n} fois`);
-      if (n === (set.replay_limit || 0)) o.selected = true;
-      return o;
-    }),
-  );
-  const replayPer = el('select', {},
-    [['day', 'par jour, toutes les leçons ensemble'], ['lesson', 'par jour et par leçon']].map(([v, label]) => {
-      const o = el('option', { value: v }, label);
-      if (v === (set.replay_per || 'day')) o.selected = true;
-      return o;
-    }),
-  );
-  const replaySay = el('p', { style: 'font-weight:700;margin-top:8px' });
+  // 1. Moving on: each world's own policy, then replays of what he passed.
+  const STARS = [['0', 'Terminer la route suffit'], ['1', 'Au moins ★'], ['2', 'Au moins ★★'], ['3', 'Au moins ★★★'], ['4', 'Au moins ★★★★'], ['5', '★★★★★ obligatoires']];
+  const LIVES = [['-1', 'Illimitées (jamais de défaite)'], ['2', '2 vies'], ['3', '3 vies'], ['4', '4 vies'], ['5', '5 vies']];
+  const ruleCard = (w) => {
+    const r = rulesOf(w.id);
+    const minStars = pick(STARS.map(([v]) => v), r.min_stars, (v) => STARS.find(([k]) => k === v)[1]);
+    const lives = pick(LIVES.map(([v]) => v), r.battle_lives || 3, (v) => LIVES.find(([k]) => k === v)[1]);
+    const freePlay = el('input', { type: 'checkbox' });
+    freePlay.checked = !!r.free_play;
+    const apply = () => act('api/admin/settings', {
+      world: w.id, min_stars: Number(minStars.value), free_play: freePlay.checked, battle_lives: Number(lives.value),
+    });
+    [minStars, freePlay, lives].forEach((c) => c.addEventListener('change', apply));
+    return el('div', { class: 'world-card' },
+      el('h3', {}, w.name),
+      w.id === 'calcul' && !set.calcul ? help('Suit pour l\'instant les règles de la lecture ; le premier réglage changé ici lui donne les siennes.') : null,
+      field('Pour débloquer la route suivante', minStars),
+      el('label', { class: 'check' }, freePlay, 'Mode libre : tout est débloqué'),
+      field('Erreurs permises en combat', lives));
+  };
+
+  const replayN = pick([0, 1, 2, 3, 4, 5, 10], set.replay_limit || 0, (n) => (n === 0 ? 'Sans limite' : `${n} fois`));
+  const replayPer = pick(['day', 'lesson'], set.replay_per || 'day',
+    (v) => (v === 'lesson' ? 'par jour et par leçon' : 'par jour, toutes les leçons ensemble'));
+  const replaySay = el('p', { class: 'summary' });
   const paintReplay = () => {
     const n = Number(replayN.value);
     replayPer.disabled = n === 0;
@@ -653,66 +593,86 @@ function dangerTab(list) {
         : `${n} reprise${n > 1 ? 's' : ''} de leçons réussies par jour au plus, toutes ensemble.`;
   };
   paintReplay();
-  const saveReplay = () => act('api/admin/settings', {
-    ...rulesOf('lecture'), replay_limit: Number(replayN.value), replay_per: replayPer.value,
-  });
-  [replayN, replayPer].forEach((c) => c.addEventListener('change', () => { paintReplay(); saveReplay(); }));
+  [replayN, replayPer].forEach((c) => c.addEventListener('change', () => {
+    paintReplay();
+    act('api/admin/settings', { ...rulesOf('lecture'), replay_limit: Number(replayN.value), replay_per: replayPer.value });
+  }));
+
   list.append(el('div', { class: 'section', 'data-page': 'rules' },
-    el('h2', {}, 'Rejouer une leçon réussie'),
-    el('div', { class: 'namebox' }, el('label', {}, 'Reprises : '), replayN, replayPer),
-    replaySay,
-    el('p', { style: 'color:#6a7180;font-size:13px;margin-top:4px' },
-      'Une leçon réussie (terminée avec les étoiles demandées) peut se rejouer : elle ne compte pas dans les leçons du jour. ' +
-      'Ce réglage dit combien de fois, les deux mondes ensemble. Une leçon pas encore réussie se rejoue toujours. ' +
-      `Aujourd'hui : ${today.replays || 0} reprise${(today.replays || 0) > 1 ? 's' : ''}.`),
+    el('h2', {}, 'Avancer dans l\'aventure'),
+    help('Chaque monde a ses règles. Exiger des étoiles fait des rediffusions une partie du parcours ; chaque route peut ' +
+      'aussi avoir son propre seuil dans Parcours (« ★ pour la suite »). En combat, chaque erreur coûte un cœur ; à zéro, ' +
+      'la route recommence du début (l\'étage, pour la Tour).'),
+    el('div', { class: 'world-cards' }, worlds.map(ruleCard)),
+    el('div', { class: 'subsection' },
+      el('h3', {}, '🔁 Rejouer une leçon réussie'),
+      el('div', { class: 'field-row' }, field('Reprises', replayN), replayPer),
+      replaySay,
+      help('Une leçon réussie (terminée avec les étoiles demandées ci-dessus) se rejoue en dehors de la limite du jour : ' +
+        'elle ne compte ni comme leçon ni pour les missions, et reste ouverte une fois la journée finie. Les deux mondes ensemble ; ' +
+        `une leçon pas encore réussie se rejoue toujours. Aujourd'hui : ${plural(today.replays || 0, 'reprise')}.`)),
   ));
 
-  // Each adventure's own policy: what "done enough to move on" means, and
-  // how many mistakes a battle forgives.
-  const worldRules = (world, title, own) => {
-    const r = rulesOf(world);
-    const minStars = el('select', {},
-      [['0', 'Terminer la route suffit'], ['1', 'Au moins ★'], ['2', 'Au moins ★★'], ['3', 'Au moins ★★★'], ['4', 'Au moins ★★★★'], ['5', '★★★★★ obligatoires']]
-        .map(([v, label]) => {
-          const o = el('option', { value: v }, label);
-          if (Number(v) === r.min_stars) o.selected = true;
-          return o;
-        }),
-    );
-    const freePlay = el('input', { type: 'checkbox' });
-    freePlay.checked = !!r.free_play;
-    const lives = el('select', {},
-      [['-1', 'Illimitées (jamais de défaite)'], ['2', '2 vies'], ['3', '3 vies'], ['4', '4 vies'], ['5', '5 vies']]
-        .map(([v, label]) => {
-          const o = el('option', { value: v }, label);
-          if (Number(v) === (r.battle_lives || 3)) o.selected = true;
-          return o;
-        }),
-    );
-    const apply = () => act('api/admin/settings', {
-      world, min_stars: Number(minStars.value), free_play: freePlay.checked, battle_lives: Number(lives.value),
-    });
-    [minStars, freePlay, lives].forEach((c) => c.addEventListener('change', apply));
-    const section = el('div', { class: 'section', 'data-page': 'rules' },
-      el('h2', {}, title),
-      own ? null : el('p', { style: 'color:#6a7180;font-size:13px;margin-bottom:8px' },
-        'Pour l\'instant, le calcul suit les règles de la lecture. Le premier réglage changé ici lui donne les siennes.'),
-      el('div', { class: 'namebox' }, el('label', {}, 'Pour débloquer la route suivante : '), minStars),
-      el('div', { class: 'namebox', style: 'margin-top:8px' },
-        el('label', { style: 'display:flex;align-items:center;gap:8px' },
-          freePlay, 'Tout débloquer (mode libre — l\'ordre reste conseillé, plus imposé)')),
-      el('div', { class: 'namebox', style: 'margin-top:8px' }, el('label', {}, 'Erreurs permises en combat : '), lives),
-    );
-    list.append(section);
+  // 2. The day (README « La limite du jour »): yes/no, then each world's
+  // objectives of the day and its lessons among them — the same two choices.
+  const goals = s.daily_goals || { lecture: 2, calcul: 2 };
+  const missions = s.daily_missions || { lecture: 3, calcul: 3 };
+  const dailyOn = el('input', { type: 'checkbox' });
+  dailyOn.checked = !!set.daily_limit;
+  const dailySay = el('p', { class: 'summary' });
+  const doneIn = { lecture: (today.lessons || 0) - (today.calcul || 0), calcul: today.calcul || 0 };
+  for (const w of worlds) {
+    w.goals = pick([1, 2, 3, 4, 5, 6, 7], missions[w.id] || 3,
+      (n) => (n === 1 ? '1 objectif (les leçons seulement)' : `${n} objectifs`));
+    w.lessons = pick([1, 2, 3, 4, 5], goals[w.id] || 2, (n) => plural(n, 'leçon'));
+    w.say = el('p', { class: 'summary' });
+  }
+  const paintDaily = () => {
+    for (const w of worlds) {
+      w.goals.disabled = w.lessons.disabled = !dailyOn.checked;
+      const n = Number(w.goals.value), others = n - 1;
+      w.say.textContent = !dailyOn.checked ? ''
+        : `${plural(Number(w.lessons.value), 'leçon')}` + (others ? ` + ${plural(others, 'mission')} au hasard` : '') + '.';
+    }
+    dailySay.textContent = dailyOn.checked
+      ? 'Chaque monde a ses objectifs. Ses leçons faites : plus de nouvelles routes dans ce monde. Tous ses objectifs faits : plus rien dans ce monde jusqu\'au lendemain — l\'autre monde reste ouvert.'
+      : 'Pas de limite : il joue autant qu\'il veut.';
   };
-  worldRules('lecture', '📖 Règles de la lecture', true);
-  if (hasCalcul()) worldRules('calcul', '🔢 Règles du calcul', !!set.calcul);
+  const byId = Object.fromEntries(worlds.map((w) => [w.id, w]));
+  const saveDaily = () => act('api/admin/settings', {
+    ...rulesOf('lecture'),
+    daily_limit: dailyOn.checked,
+    daily_lessons: Number(byId.lecture.lessons.value),
+    daily_missions: Number(byId.lecture.goals.value),
+    ...(byId.calcul ? { calcul_lessons: Number(byId.calcul.lessons.value), calcul_missions: Number(byId.calcul.goals.value) } : {}),
+  });
+  [dailyOn, ...worlds.flatMap((w) => [w.goals, w.lessons])].forEach((c) => c.addEventListener('change', () => { paintDaily(); saveDaily(); }));
+  paintDaily();
   list.append(el('div', { class: 'section', 'data-page': 'rules' },
-    el('p', { style: 'color:#6a7180;font-size:13px' },
-      'Exiger des étoiles fait des rediffusions une partie du parcours ; le mode libre laisse jouer ' +
-      'n\'importe quelle route. Chaque route peut avoir son propre seuil dans Parcours (« ★ pour la suite »). ' +
-      'En combat, chaque erreur coûte un cœur ; à zéro : défaite, et la route recommence du début ' +
-      '(l\'étage, pour la Tour, qui suit les règles de la lecture). Appliqué immédiatement.'),
+    el('h2', {}, 'La journée'),
+    el('label', { class: 'check' }, dailyOn, 'Limiter la journée'),
+    dailySay,
+    el('div', { class: 'world-cards' }, worlds.map((w) => el('div', { class: 'world-card' },
+      el('h3', {}, w.name),
+      field('Objectifs du jour', w.goals),
+      field('dont leçons', w.lessons),
+      w.say,
+      help(`Aujourd'hui : ${plural(doneIn[w.id], 'leçon')} faite${doneIn[w.id] > 1 ? 's' : ''}.`)))),
+    help('Les objectifs sont les missions du jour (📜) de chaque monde : la première est toujours ses leçons, les autres ' +
+      'sont tirées au hasard (attraper des Pokémon, battre un Dresseur, jouer à un mini-jeu…). Donner une baie au ' +
+      'partenaire compte dans les deux mondes ; lire des mots et le livre, seulement en lecture. Une leçon = une route ' +
+      'terminée ou un examen, pas une reprise.'),
+  ));
+
+  // 3. How the words to read look: what school uses is what he should see.
+  const font = pick(['', 'andika', 'cursive'], (set.font) || '', (v) => ({
+    '': 'Police du jeu', andika: 'Andika — lettres d\'école (a et g simples)', cursive: 'Cursive (écriture attachée de l\'école)',
+  })[v]);
+  font.addEventListener('change', () => act('api/admin/font', { font: font.value }));
+  list.append(el('div', { class: 'section', 'data-page': 'rules' },
+    el('h2', {}, 'Les mots à lire'),
+    field('Police', font),
+    help('Seuls les mots, syllabes et phrases à lire changent ; choisis ce que l\'école utilise.'),
   ));
 
   // Every mini-game, played or not: its best score with its unit, whether it
