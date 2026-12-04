@@ -685,7 +685,6 @@ type resultResponse struct {
 	// Tower verdict: whether the floor was cleared, and the recomputed target.
 	TowerPassed bool `json:"tower_passed"`
 	TowerNeed   int  `json:"tower_need"`
-	NewShiny    int  `json:"new_shiny,omitempty"` // a guardian floor's shiny legendary
 	// What the session paid: Poké Balls, game tickets, the partner's experience.
 	Balls        int           `json:"balls_won"`
 	Tickets      int           `json:"tickets_won,omitempty"`
@@ -785,20 +784,12 @@ func (s *Server) handleResult(w http.ResponseWriter, r *http.Request) {
 		// Clearing a floor means at least half the words were built without a
 		// single wrong tap; only the very next floor can be cleared.
 		res.TowerNeed = curriculum.TowerNeed(req.Rounds)
-		st0 := s.store.Snapshot()
 		if req.Rounds > 0 && req.Points >= res.TowerNeed && req.Floor == s.store.Snapshot().TowerFloor+1 {
 			res.TowerPassed = true
 			res.QuestsDone = append(res.QuestsDone, s.progress(world, "tower", 1)...)
 			s.store.ClearFloor(req.Floor)
 			if id := s.cur.TowerRewardFor(req.Floor); id != 0 && s.store.Catch(id) {
 				res.NewCatches = append(res.NewCatches, id)
-			}
-			// A beaten guardian he already has joins in its shiny form.
-			if guard, ok := s.cur.TowerOpponent(req.Floor, st0); ok && req.Floor%curriculum.GuardianEvery == 0 {
-				if contains(st0.Pokedex, guard.ID) && !contains(st0.Shiny, guard.ID) {
-					s.store.MarkShiny(guard.ID)
-					res.NewShiny = guard.ID
-				}
 			}
 			res.Balls = towerBalls
 			res.Tickets = s.payTicket()

@@ -507,7 +507,7 @@ function pokedexTab(list) {
   const shinies = dex.filter((p) => p.shiny).length;
   list.append(el('div', { class: 'kpis' },
     kpi('Attrapés', `${caught} / ${dex.length}`, `${Math.round((caught / dex.length) * 100)} % du Pokédex`),
-    kpi('Chromatiques', `✨ ${shinies}`, 'gagnés en rejouant une route'),
+    kpi('Chromatiques', `✨ ${shinies}`, 'attrapés en rejouant une route'),
   ));
   state.dexFilter = state.dexFilter || 'all';
   const search = el('input', { class: 'search', placeholder: 'Chercher un Pokémon…', value: state.dexSearch || '' });
@@ -521,6 +521,10 @@ function pokedexTab(list) {
         el('img', { src: `sprites/art/${p.id}.png`, alt: '', loading: 'lazy' }),
         el('b', {}, p.name),
         el('small', {}, `#${p.id}${p.shiny ? ' · ✨' : ''}`),
+        p.shiny ? el('button', {
+          class: 'small', title: 'Il reste attrapé, sous sa forme normale',
+          onclick: () => act(`api/admin/pokedex/${p.id}`, { caught: true, normal: true }),
+        }, '✨ → normal') : null,
         el('button', {
           class: `small ${p.caught ? 'danger' : ''}`,
           onclick: () => act(`api/admin/pokedex/${p.id}`, { caught: !p.caught }),

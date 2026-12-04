@@ -298,14 +298,19 @@ func (s *Server) handleAdminPokedex(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Caught bool `json:"caught"`
+		// Normal: keep it caught, in its normal form (a shiny given by mistake).
+		Normal bool `json:"normal"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "corps invalide", http.StatusBadRequest)
 		return
 	}
-	if req.Caught {
+	switch {
+	case req.Normal:
+		s.store.Unshiny(id)
+	case req.Caught:
 		s.store.Catch(id)
-	} else {
+	default:
 		s.store.Uncatch(id)
 	}
 	s.adminDone(w)

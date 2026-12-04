@@ -1325,10 +1325,6 @@ const Session = {
               el('div', { class: 'catchrow' },
                 catches.map((id) => el('img', { src: `sprites/art/${id}.png`, alt: '' }))),
             ) : null,
-            res.new_shiny ? el('div', { class: 'newcatch' },
-              el('span', { class: 'score' }, '✨ Ton légendaire devient chromatique !'),
-              el('div', { class: 'catchrow' }, asShiny(el('img', { src: `sprites/art/${res.new_shiny}.png`, alt: '' }))),
-            ) : null,
             ballsWon(res.balls_won),
             ticketsWon(res.tickets_won),
             Partner.gainRow(res.partner_event),
@@ -1342,7 +1338,6 @@ const Session = {
       if (passed) { Sfx.fanfare(); confetti(); } else { Sfx.wrong(); }
       await say(passed ? 'Super !' : 'Essaie encore, tu y es presque.');
       if (catches.length) await say('Un Pokémon rare de la Tour rejoint ton Pokédex !');
-      if (res.new_shiny) { confetti(120); await say('Incroyable ! Ton Pokémon légendaire devient chromatique !'); }
       if (res.balls_won) await say('Tu gagnes des Poké Balls !');
       await celebrateAll(res);
       return;

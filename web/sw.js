@@ -13,7 +13,7 @@
 // v6: world map, battle lives, gigamax, new regions and games.
 // v7: neural voice track (same URLs, new audio) and the arcade roster.
 // v59: Pokécole — the calcul adventure and its screens.
-const CACHE = 'pokecole-v80';
+const CACHE = 'pokecole-v81';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './reading.js', './app.js', './styles.css', './icons.js', './sfx.js', './world.js', './games.js', './calcul-games.js', './trace.js', './overworld.js', './fonts/andika-regular.woff2', './fonts/andika-bold.woff2', './fonts/playwrite-fr-moderne.woff2'])));

@@ -1209,7 +1209,7 @@ func (c *Curriculum) BuildMathSession(ep *Episode, st progress.State, now time.T
 		})
 	}
 	if r := c.reward(ep.RewardPokemon); r != nil {
-		if st.Episodes[ep.ID].Completions > 0 && rand.IntN(6) == 0 {
+		if shinyRoll(st, ep) {
 			r.Shiny = true
 		}
 		s.Activities = append(s.Activities, Activity{Kind: "recompense", Title: "Tu l'as attrapé !", Reward: r})

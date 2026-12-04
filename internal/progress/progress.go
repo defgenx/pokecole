@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -909,6 +910,14 @@ func (s *Store) Uncatch(id int) {
 		}
 	}
 	s.state.Shiny = sh
+}
+
+// Unshiny puts a caught Pokémon back in its normal form (admin repair tool).
+func (s *Store) Unshiny(id int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.state.Shiny = slices.DeleteFunc(s.state.Shiny, func(got int) bool { return got == id })
 }
 
 // MarkShiny records that a Pokémon was caught in its shiny form.

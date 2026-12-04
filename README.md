@@ -49,6 +49,11 @@ le bouton 📘 aussi, le Pokédex étant un lieu de la carte. Les boutons ne
 rétrécissent jamais ; si un écran très étroit manque encore de place, c'est la
 bande des scores qui défile. Tout tient sans défilement à partir de 360 px.
 
+Sur un écran bas (hauteur ≤ 860 px, toute tablette en paysage), l'image de la
+récompense rétrécit avec la hauteur, et le bouton **TERMINER** des écrans de
+capture et de badge reste collé en bas de l'écran : le légendaire d'une arène,
+grand dessin et longue description, ne le pousse plus hors de l'écran.
+
 En **paysage**, la mise en page change vraiment : arène de combat à gauche et
 mots à droite (plus de défilement en plein combat), carte des routes sur deux
 colonnes, actions et vitrine à badges côte à côte, et les très grands corps de
@@ -543,7 +548,8 @@ Les pages ci-dessous agissent immédiatement sur la sauvegarde du joueur affich�
   0 à 2 — dix syllabes, douze mots et quatre phrases à relire à voix haute,
   douze calculs à écrire au crayon (`3 + 4 = ____`). Elle suit le monde
   affiché ; rien n'est envoyé au serveur (`printSheet`, `web/admin.js`).
-- **Pokédex** : attraper / retirer n'importe quel Pokémon à la main.
+- **Pokédex** : attraper / retirer n'importe quel Pokémon à la main ; **✨ →
+  normal** remet un chromatique sous sa forme normale.
 - **Réglages** : renommer l'enfant sans redémarrer ; **la politique de
   déblocage** — terminer suffit (défaut), ou exiger de ★ à ★★★★★ avant de
   débloquer la suite, ou tout débloquer (**mode libre** : toutes les routes et
@@ -1405,11 +1411,19 @@ réguliers, phrases sujet-verbe-complément, aucune notion de CE1 (pas de
 - **Pokémon chromatiques ✨** (« Les chromatiques ») : rejouer un épisode déjà
   terminé donne 1 chance sur 6 d'attraper la version chromatique de sa
   récompense — une seconde collection, plus lente, par-dessus le Pokédex.
+  **Un Pokémon n'est chromatique que s'il a été attrapé chromatique** : le
+  tirage n'a lieu que si la récompense est déjà dans le Pokédex (`shinyRoll`),
+  donc un Pokémon attrapé pour la première fois — le légendaire d'une arène
+  avec son badge — arrive toujours sous sa forme normale, et l'écran de la
+  récompense annonce le chromatique quand il tombe. Rien ne rend un Pokémon
+  chromatique sans capture : battre un gardien de la Tour qu'il possède ne le
+  change plus. Dans l'admin (page Pokédex), **✨ → normal** remet un
+  chromatique sous sa forme normale, toujours attrapé.
   Compteur ✨ sur l'accueil. Un chromatique s'affiche avec **son artwork
   chromatique officiel** (`sprites/art/shiny/`, que `pokecontent sprites`
   télécharge pour tous les Pokémon du cours et d'`arcade.json`) et un halo
   doré, partout : la rencontre dans les herbes ou à la pêche, la capture, la
-  récompense, le gardien de la Tour, les deux Pokédex, le Pokémon doré de la
+  récompense, les deux Pokédex, le Pokémon doré de la
   chasse (`asShiny` dans `web/app.js`). Si le fichier manque, l'image normale
   revient avec l'ancienne teinte (`shiny-tint`).
 - **🗼 Tour de Combat, par étages** : dès le premier épisode terminé. Chaque

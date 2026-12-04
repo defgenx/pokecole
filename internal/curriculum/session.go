@@ -3,6 +3,7 @@ package curriculum
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -438,8 +439,9 @@ func (c *Curriculum) BuildSession(ep *Episode, st progress.State, now time.Time)
 
 	if r := c.reward(ep.RewardPokemon); r != nil {
 		// A replayed episode has a 1-in-6 chance of a shiny catch: the surprise
-		// that keeps a finished route worth reading again.
-		if st.Episodes[ep.ID].Completions > 0 && rand.IntN(6) == 0 {
+		// that keeps a finished route worth reading again. Never on a Pokémon's
+		// first catch: a new one always joins in its normal form.
+		if shinyRoll(st, ep) {
 			r.Shiny = true
 		}
 		s.Activities = append(s.Activities, Activity{
@@ -1088,6 +1090,12 @@ func fairDictee(tray []string) bool {
 	return len(tray) > 1
 }
 
+// shinyRoll: a replayed route's reward comes out shiny 1 time in 6, only
+// once that Pokémon is in his Pokédex (README « Les chromatiques »).
+func shinyRoll(st progress.State, ep *Episode) bool {
+	return st.Episodes[ep.ID].Completions > 0 && slices.Contains(st.Pokedex, ep.RewardPokemon) && rand.IntN(6) == 0
+}
+
 func (c *Curriculum) reward(id int) *Reward {
 	p, ok := c.Pokemon[id]
 	if !ok {
@@ -1143,8 +1151,7 @@ type TowerInfo struct {
 }
 
 // GuardianEvery: every tenth floor is guarded by a legendary — a longer
-// fight, and a rare reward (the ladder puts its best Pokémon on these floors,
-// and a guardian already in the Pokédex joins in its shiny form).
+// fight, and a rare reward (the ladder puts its best Pokémon on these floors).
 const GuardianEvery = 10
 
 // TowerGuardianTaunt is spoken when a guardian floor opens.
@@ -1160,7 +1167,7 @@ func towerTitle(floor int, guardian bool) string {
 // TowerOpponent is the floor's opponent: a different one per floor, drawn
 // from the whole roster (seeded by the floor, so a retried floor is the same
 // fight), and a legendary on every guardian floor — one he has caught when
-// possible, so beating it can make it shiny.
+// possible, so he meets his own legendaries again.
 func (c *Curriculum) TowerOpponent(floor int, st progress.State) (Pokemon, bool) {
 	rng := rand.New(rand.NewPCG(uint64(floor), 0x70e7))
 	if floor%GuardianEvery == 0 {
@@ -1608,7 +1615,6 @@ var UIPhrases = []string{
 	"Tu gagnes des Poké Balls !",
 	"Un Pokémon rare de la Tour rejoint ton Pokédex !",
 	"Nouveau record !",
-	"Incroyable ! Ton Pokémon légendaire devient chromatique !",
 	"Il rejoint ton Pokédex sauvage !",
 
 	// Screens of world.js.
