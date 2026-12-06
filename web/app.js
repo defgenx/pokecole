@@ -348,12 +348,13 @@ function companionId() {
 }
 
 /* Les chromatiques (README): the official shiny artwork, sprites/art/shiny/
-   (pokecontent sprites). asShiny(img) swaps a picture to it; if that file is
-   missing, the normal picture comes back with the old tint. */
+   (pokecontent sprites). asShiny(img, on) swaps a picture to it; if that file is
+   missing, the normal picture comes back with the old tint. `on` has no
+   default: the API omits a false `shiny`, and undefined must stay normal. */
 function shinySrc(src) {
   return String(src).replace(/sprites\/art\/(\d+)\.png$/, 'sprites/art/shiny/$1.png');
 }
-function asShiny(img, on = true) {
+function asShiny(img, on) {
   if (!on || !img) return img;
   const normal = img.getAttribute('src');
   img.classList.add('shiny');
